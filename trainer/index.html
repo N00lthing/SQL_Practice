@@ -112,12 +112,40 @@ aside .note{font-size:14px;color:var(--mut);margin:0 0 12px}
 .tlinks{display:flex;gap:16px;margin:10px 0 0;font-size:14px}
 .tlinks button{background:none;border:0;color:var(--ink);font:600 14px "Schibsted Grotesk",sans-serif;cursor:pointer;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
 .reset{margin-top:18px}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.tab{padding:12px 14px 14px;grid-template-columns:minmax(0,1fr)}.ring{display:none}.tab p{font-size:13px}.stats{gap:16px}.st b{font-size:20px}.cbody{padding:16px 14px}.opts{grid-template-columns:minmax(0,1fr)}pre{font-size:13px}pre .r{padding-left:40px}pre .r::before{width:28px}.bl{font-size:13px}.ln{font-size:13px}.ln u{width:28px}}
+body.theory .wrap{grid-template-columns:minmax(0,1fr)}
+body.theory aside,body.theory #quizView{display:none}body.practice #refView{display:none}
+.big{grid-row:1/3;grid-column:2;font:800 34px/1 "Schibsted Grotesk",sans-serif;text-align:right}.big small{display:block;font-size:12px;font-weight:600}
+#refView{display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px;align-items:start}
+.rnav{position:sticky;top:16px;display:grid;gap:2px}
+.rnav input{font:16px "Schibsted Grotesk",sans-serif;width:100%;min-height:46px;padding:0 14px;border:2px solid var(--ink);border-radius:11px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+.rnav button{text-align:left;border:0;background:none;color:var(--ink);font:14px/1.3 "Schibsted Grotesk",sans-serif;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:38px}
+.rnav button:hover{background:var(--surf)}.rnav button.on{background:var(--pink);font-weight:600}
+.ref{scroll-margin-top:16px;padding-bottom:34px;margin-bottom:34px;border-bottom:2px solid var(--line)}
+.ref h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+.ref .intro{max-width:70ch;margin:0 0 18px;font-size:17px}
+.ref h3{font-size:18px;margin:22px 0 8px;font-weight:800}
+.ref .rnote{font-size:14px;color:var(--mut);margin:8px 0 0;max-width:70ch}
+.tw{overflow-x:auto;border:1.5px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:10px 14px;background:var(--surf);border-bottom:1.5px solid var(--line)}
+td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:first-child td{border-top:0}
+th:nth-child(1){width:20%}th:nth-child(2){width:50%}td.nm{font-weight:600}
+.mc{position:relative;background:var(--code);color:var(--codeink);border-radius:8px;padding:8px 12px;font:13.5px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.cp{opacity:0;transition:opacity .15s}.mc:hover .cp,.cp:focus-visible{opacity:1}@media(hover:none){.cp{opacity:1}.mc{padding-right:92px}}
+.cp{position:absolute;top:4px;right:4px;border:0;background:#2e4038;color:#bcd2c7;font:600 12px "Schibsted Grotesk",sans-serif;border-radius:6px;padding:0 8px;min-height:28px;cursor:pointer}
+.cp:hover{background:#2e4038;color:#fff}
+.rfoot{margin-top:16px}
+mark{background:#ffe36e;color:#000;border-radius:3px}
+.backbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.nores{padding:30px 0;color:var(--mut)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#refView{grid-template-columns:minmax(0,1fr);gap:16px}.rnav{position:static;display:flex;overflow-x:auto;gap:6px;flex-wrap:nowrap}.rnav input{flex:0 0 100%;margin:0}.rnav{flex-wrap:wrap}.rnav .rl{display:flex;overflow-x:auto;gap:6px;width:100%;padding-bottom:4px}.rnav .rl button{flex:none;border:1.5px solid var(--line);border-radius:999px;white-space:nowrap}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0;width:auto}.stack td.nm{font-size:16px}.stack td:empty{display:none}tbody tr:first-child{border-top:0}}
+@media(max-width:600px){.tab{padding:12px 14px 14px;grid-template-columns:minmax(0,1fr)}.ring{display:none}.tab p{font-size:13px}.big{display:none}.stats{gap:16px}.st b{font-size:20px}.cbody{padding:16px 14px}.opts{grid-template-columns:minmax(0,1fr)}pre{font-size:13px}pre .r{padding-left:40px}pre .r::before{width:28px}.bl{font-size:13px}.ln{font-size:13px}.ln u{width:28px}}
 @media(prefers-reduced-motion:no-preference){.card.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}}
 </style>
 </head>
-<body class="practice">
+<body class="theory">
 <header>
   <div class="hin">
     <div class="hrow">
@@ -126,37 +154,44 @@ aside .note{font-size:14px;color:var(--mut);margin:0 0 12px}
         <p class="sub" id="sub">Усі теми з дошки SQL у Trello</p>
       </div>
       <div class="stats">
-        <div class="st"><b id="sDone">0</b><span>засвоєно в режимі</span></div>
+        <div class="st"><b id="sDone">0</b><span>засвоєно</span></div>
         <div class="st"><b id="sAcc">—</b><span>точність</span></div>
         <div class="st"><b id="sStreak">0</b><span>серія</span></div>
       </div>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab t" role="tab" id="tabT" data-tab="theory" type="button">
-        <h2>Теорія</h2><p id="tT">Питання з вибором і порядок дій</p>
-        <svg class="ring" viewBox="0 0 58 58"><circle class="bgc" cx="29" cy="29" r="24"/><circle class="fgc" id="rT" cx="29" cy="29" r="24" transform="rotate(-90 29 29)"/><text id="rTt" x="29" y="34" text-anchor="middle">0%</text></svg>
+        <h2>Теорія</h2><p id="tT">Довідник: пояснення й таблиці команд</p>
+        <div class="big" id="bigT">0<small>команд</small></div>
       </button>
       <button class="tab p" role="tab" id="tabP" data-tab="practice" type="button">
-        <h2>Практика</h2><p id="tP">Код з пропусками і пошук помилок</p>
+        <h2>Практика</h2><p id="tP">Завдання</p>
         <svg class="ring" viewBox="0 0 58 58"><circle class="bgc" cx="29" cy="29" r="24"/><circle class="fgc" id="rP" cx="29" cy="29" r="24" transform="rotate(-90 29 29)"/><text id="rPt" x="29" y="34" text-anchor="middle">0%</text></svg>
       </button>
     </div>
   </div>
 </header>
 <div class="strip"></div>
+<button class="btn backbar" id="back" type="button" hidden>← Повернутися до завдання</button>
 
 <div class="wrap">
   <main>
+    <div id="quizView">
     <div class="bar" id="modes"></div>
     <div class="card" id="card"></div>
-    <p class="keys" id="keys"></p>
+    <p class="keys" id="keys">Enter — перевірити / далі · 1–4 — вибір варіанта · у пропусках регістр не важливий</p>
+    </div>
+    <div id="refView">
+      <nav class="rnav"><input id="q" type="search" placeholder="Пошук: JOIN, LAG, NULL…" aria-label="Пошук по довіднику"><div class="rl" id="rl"></div></nav>
+      <div id="refBody"></div>
+    </div>
   </main>
   <aside>
     <h2>Теми</h2>
-    <p class="note">Розділи дошки. Познач, що ганяти; смужка — частка правильно розв'язаних завдань у цьому режимі.</p>
+    <p class="note">Розділи дошки. Познач, що ганяти; смужка — частка правильно розв'язаних завдань.</p>
     <div class="topics" id="topics"></div>
     <div class="tlinks"><button id="allOn" type="button">Усі теми</button><button id="allOff" type="button">Жодної</button></div>
-    <div class="reset"><button class="chip" id="resetBtn" type="button">Скинути прогрес режиму</button></div>
+    <div class="reset"><button class="chip" id="resetBtn" type="button">Скинути прогрес</button></div>
   </aside>
 </div>
 
@@ -769,57 +804,607 @@ M(14,"Як ставитися до SQL, який написав AI?",["Пере�
 M(14,"Як зробити інкрементальне завантаження ідемпотентним?",["Стабільний business key + MERGE/UPSERT + контроль watermark","Завжди INSERT без перевірок","DELETE усієї таблиці перед кожним запуском","Вимкнути constraints"],"Повторний запуск не створить дублікатів.");
 
 
-const KINDS={fill:"Пропуски",mc:"Питання",bug:"Знайди помилку",ord:"Порядок"};
-const SEC={theory:{kinds:["mc","ord"],name:"Теорія"},practice:{kinds:["fill","bug"],name:"Практика"}};
-const LS="sqlTrainer.v1";
-let st={p:{},tab:"practice",sel:{theory:TOPICS.map((_,i)=>i),practice:TOPICS.map((_,i)=>i)},mode:{theory:"all",practice:"all"},errOnly:{theory:false,practice:false},streak:0};
-try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.p){st.p=s.p;if(s.sel&&!Array.isArray(s.sel))st=Object.assign(st,s)}}catch(e){}
+const REF=[];
+const R=(t,intro,tables)=>REF.push({t,intro,tables});
+const T=(h,rows,note)=>({h,rows,note});
+
+R(0,"Готові заготовки «відкрив → скопіював → підставив свої назви». Основний діалект — PostgreSQL, відмінності для SQL Server — у поясненнях. Перед UPDATE / DELETE / MERGE спочатку запусти той самий WHERE як SELECT.",[
+T("Вибірка, фільтри, дати",[
+["Пагінація",`ORDER BY order_id
+LIMIT 20 OFFSET 40;`,"3-тя сторінка по 20. SQL Server: `OFFSET 40 ROWS FETCH NEXT 20 ROWS ONLY`"],
+["Останні N днів",`WHERE order_date >= CURRENT_DATE - INTERVAL '30 days'`,"SQL Server: `DATEADD(day, -30, CAST(GETDATE() AS date))`"],
+["Поточний місяць",`WHERE d >= DATE_TRUNC('month', CURRENT_DATE)
+  AND d <  DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month'`,"Діапазон [start, end) по «голій» колонці — працює індекс"],
+["Конкретний рік",`WHERE d >= '2026-01-01' AND d < '2027-01-01'`,"Не `EXTRACT(YEAR FROM d) = 2026` — так індекс не працює"],
+["Пошук без регістру",`WHERE name ILIKE 'an%'`,"SQL Server: `LOWER(name) LIKE 'an%'`"],
+]),
+T("Агрегати та групи",[
+["Метрики по місяцях",`SELECT DATE_TRUNC('month', d)::date AS month,
+       COUNT(*), SUM(amount)
+FROM orders
+GROUP BY 1 ORDER BY 1;`,"`GROUP BY 1` — за першою колонкою SELECT. SQL Server 2022+: `DATETRUNC(month, d)`"],
+["Дні без «дір»",`FROM generate_series(CURRENT_DATE - 13, CURRENT_DATE,
+                     INTERVAL '1 day') AS d
+LEFT JOIN orders o ON o.order_date = d::date`,"+ `COALESCE(SUM(o.amount), 0)` замість NULL"],
+["Умовна агрегація (pivot)",`COUNT(*) FILTER (WHERE status = 'delivered')
+SUM(CASE WHEN status <> 'cancelled' THEN amount ELSE 0 END)`,"FILTER — PostgreSQL, CASE — універсально"],
+["Сегменти через CASE",`CASE WHEN amount >= 1000 THEN 'high'
+     WHEN amount >= 100  THEN 'medium'
+     ELSE 'low' END AS order_size`,"Найвужча умова — першою"],
+]),
+T("Дублікати та записи без пари",[
+["Знайти дублікати",`SELECT email, COUNT(*)
+FROM customers
+GROUP BY email HAVING COUNT(*) > 1;`,""],
+["Показати всі рядки-дублікати",`COUNT(*) OVER (PARTITION BY email) AS dup_cnt
+… WHERE dup_cnt > 1`,"Віконний COUNT не згортає рядки"],
+["Видалити, залишивши найсвіжіший",`DELETE FROM t WHERE pk IN (
+  SELECT pk FROM (
+    SELECT pk, ROW_NUMBER() OVER (PARTITION BY key
+                ORDER BY updated_at DESC) AS rn
+    FROM t) x
+  WHERE rn > 1);`,"Роби в транзакції: спершу ROLLBACK, потім COMMIT"],
+["Anti-join",`WHERE NOT EXISTS (
+  SELECT 1 FROM orders o
+  WHERE o.customer_id = c.customer_id)`,"Не `NOT IN (subquery)`: один NULL → порожній результат"],
+]),
+T("Window-патерни",[
+["Top-N у кожній групі",`SELECT * FROM (
+  SELECT t.*, ROW_NUMBER() OVER (PARTITION BY g
+                ORDER BY v DESC) AS rn
+  FROM t) x
+WHERE rn <= 2;`,"N = 1 → останній / найкращий запис. RANK / DENSE_RANK — з нічиїми"],
+["Останній запис по ключу (PG)",`SELECT DISTINCT ON (customer_id) *
+FROM orders
+ORDER BY customer_id, order_date DESC;`,""],
+["Running total",`SUM(revenue) OVER (ORDER BY order_date)`,""],
+["Ковзне середнє за 7",`AVG(x) OVER (ORDER BY d
+  ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`,"6 попередніх + поточний"],
+["Частка від загального",`x * 100.0 / SUM(x) OVER ()`,"`OVER (PARTITION BY category)` — частка в групі"],
+["MoM у %",`(v - LAG(v) OVER (ORDER BY m)) * 100.0
+  / NULLIF(LAG(v) OVER (ORDER BY m), 0)`,"YoY для помісячних: `LAG(v, 12)`. NULLIF — захист від /0"],
+["Інтервал між подіями",`d - LAG(d) OVER (PARTITION BY customer_id ORDER BY d)`,""],
+["Gaps & islands (серії днів)",`d - (ROW_NUMBER() OVER (PARTITION BY u
+       ORDER BY d))::int AS island`,"Поки дні підряд, різниця стала → ключ «острова»"],
+["Сесії (30 хв тиші)",`CASE WHEN ts - LAG(ts) OVER (…) <= INTERVAL '30 minutes'
+     THEN 0 ELSE 1 END AS is_new
+SUM(is_new) OVER (PARTITION BY u ORDER BY ts) AS session_id`,""],
+["Когорти / retention",`DATE_TRUNC('month', MIN(d)) AS cohort_month
+FIRST_VALUE(n) OVER (PARTITION BY cohort_month
+                     ORDER BY month_n)`,"Розмір когорти — місяць 0"],
+]),
+T("Зміни даних і ETL",[
+["Безпечна зміна",`BEGIN;
+SELECT * FROM t WHERE cond;  -- що зачепиш
+UPDATE t SET c = v WHERE cond;
+COMMIT;  -- або ROLLBACK`,"UPDATE / DELETE без WHERE змінює всю таблицю"],
+["UPSERT (PG)",`INSERT INTO t (key, c) SELECT key, c FROM stg
+ON CONFLICT (key) DO UPDATE SET c = EXCLUDED.c;`,"EXCLUDED — рядок, який намагались вставити"],
+["Оновлювати лише змінені",`WHERE (t.a, t.b) IS DISTINCT FROM (EXCLUDED.a, EXCLUDED.b)`,"NULL-safe порівняння"],
+["Watermark",`WHERE created_at > (SELECT last_loaded_at
+                    FROM etl_watermarks WHERE table_name = 't')`,"Потім `SET last_loaded_at = MAX(created_at)`"],
+["Пакет DQ-перевірок",`SELECT 'not_null: c' AS check_name, COUNT(*) AS failed_rows
+FROM t WHERE c IS NULL
+UNION ALL
+SELECT 'unique: key', COUNT(*) FROM (…HAVING COUNT(*) > 1) d`,"failed_rows має бути 0"],
+["Рекурсивна ієрархія",`WITH RECURSIVE tree AS (
+  SELECT id, parent_id, 1 AS level FROM t WHERE parent_id IS NULL
+  UNION ALL
+  SELECT c.id, c.parent_id, tree.level + 1
+  FROM t c JOIN tree ON c.parent_id = tree.id)
+SELECT * FROM tree;`,"SQL Server: без слова RECURSIVE, конкатенація через +"],
+])]);
+
+R(1,"SQL — Structured Query Language для роботи з реляційними БД (PostgreSQL, MySQL, SQL Server). Ієрархія: Server → Database → Schema → Table.",[
+T("Поняття",[
+["База даних","","Організоване сховище даних"],
+["Таблиця","","Набір пов'язаних записів"],
+["Рядок","","Один запис"],
+["Колонка","","Одна характеристика запису"],
+["Schema",`SELECT * FROM Sales.Orders;`,"Логічний простір для таблиць та інших об'єктів"],
+["DBMS","","Система між клієнтом/застосунком і БД, що керує нею"],
+["Типи БД","","Relational, document, key-value, graph, column-based"],
+]),
+T("Категорії команд",[
+["DQL — читання",`SELECT col FROM t;`,"SELECT"],
+["DML — зміна даних",`INSERT … / UPDATE … / DELETE … / MERGE …`,"INSERT, UPDATE, DELETE, MERGE"],
+["DDL — структура",`CREATE TABLE … / ALTER TABLE … / DROP TABLE …`,"CREATE, ALTER, DROP, TRUNCATE"],
+["TCL — транзакції",`BEGIN; … COMMIT;  -- або ROLLBACK`,"BEGIN / START TRANSACTION, COMMIT, ROLLBACK, SAVEPOINT"],
+["DCL — права",`GRANT SELECT ON t TO role;
+REVOKE SELECT ON t FROM role;`,"GRANT, REVOKE"],
+],"Життєвий цикл: CREATE TABLE → INSERT → SELECT → UPDATE → COMMIT.")]);
+
+R(2,"Тип визначає, що можна зберігати і як з цим працювати. Для Data Engineer найважливіші точні числа, часові типи, JSONB та UUID. NULL — це «невідомо», а не нуль і не порожній рядок.",[
+T("Числа",[
+["SMALLINT / INTEGER / BIGINT",`id BIGINT`,"Цілі числа, від малого до великого"],
+["NUMERIC(p, s) / DECIMAL",`price NUMERIC(10,2)`,"Точне десяткове — для грошей"],
+["REAL / DOUBLE PRECISION",`ratio DOUBLE PRECISION`,"Плаваюча точка, можливі похибки"],
+]),
+T("Текст, дата, логіка",[
+["CHAR(n)",`country_code CHAR(2)`,"Фіксована довжина, доповнюється пробілами"],
+["VARCHAR(n) / TEXT",`name VARCHAR(100)`,"Змінна довжина / без обмеження"],
+["DATE / TIME",`created_date DATE`,"Лише дата / лише час"],
+["TIMESTAMP / TIMESTAMPTZ",`created_at TIMESTAMPTZ`,"TZ — з часовим поясом, однозначний момент"],
+["INTERVAL",`d + INTERVAL '7 days'`,"Тривалість"],
+["BOOLEAN",`is_active BOOLEAN`,"TRUE / FALSE / NULL"],
+]),
+T("Спеціальні",[
+["JSONB",`metadata JSONB`,"Бінарний JSON, можна індексувати"],
+["ARRAY",`tags TEXT[]`,"Масив значень"],
+["UUID",`external_id UUID`,"Глобально унікальний ідентифікатор"],
+["Інші","","ENUM, BYTEA, RANGE, INET, CIDR, XML, BIT / VARBIT"],
+]),
+T("Перетворення",[
+["CAST",`CAST('2026-09-06' AS DATE)`,"Стандарт"],
+["::",`'42'::int`,"Коротко в PostgreSQL"],
+["CONVERT",`CONVERT(INT, '42')`,"SQL Server, з опційним style"],
+],"Порядок вивчення: INTEGER → BIGINT → NUMERIC → VARCHAR → TEXT → BOOLEAN → DATE → TIMESTAMP → TIMESTAMPTZ → INTERVAL → JSONB → ARRAY → UUID.")]);
+
+R(3,"DML змінює дані в рядках. Завжди вказуй список колонок в INSERT, а перед UPDATE / DELETE перевір умову через SELECT.",[
+T("Команди",[
+["INSERT — один рядок",`INSERT INTO t (c1, c2)
+VALUES (v1, v2);`,"Кількість колонок = кількість значень"],
+["INSERT — кілька рядків",`INSERT INTO users (name, email) VALUES
+  ('Anna', 'anna@example.com'),
+  ('Max',  'max@example.com');`,""],
+["INSERT … SELECT",`INSERT INTO archive_orders (id, amount)
+SELECT id, amount FROM orders
+WHERE created_at < '2025-01-01';`,"Без VALUES"],
+["UPDATE",`UPDATE customers
+SET status = 'active', score = 100
+WHERE customer_id = 42;`,"Без WHERE — усі рядки!"],
+["DELETE",`DELETE FROM sessions
+WHERE expires_at < CURRENT_DATE;`,"Без WHERE — усі рядки!"],
+["RETURNING (PG)",`UPDATE … RETURNING order_id, status;`,"SQL Server: `OUTPUT inserted.order_id`"],
+["UPSERT (PG)",`INSERT INTO t (id, value) VALUES (1, 'new')
+ON CONFLICT (id) DO UPDATE SET value = EXCLUDED.value;`,"Потрібен унікальний ключ"],
+["MERGE",`MERGE INTO target t USING source s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET value = s.value
+WHEN NOT MATCHED THEN INSERT (id, value) VALUES (s.id, s.value);`,"PostgreSQL 15+, SQL Server (там закінчується ;)"],
+["Копія структури (PG)",`CREATE TABLE orders_archive (LIKE orders);`,"Колонки й типи без даних"],
+])]);
+
+R(4,"SELECT визначає, які колонки повернути; FROM — джерело; WHERE — які рядки лишити. Пишемо з SELECT, а виконується все з FROM.",[
+T("Вибір колонок",[
+["Усі колонки",`SELECT * FROM customers;`,"У production краще явний список"],
+["Alias",`SELECT country AS customer_country`,"Ім'я колонки в результаті"],
+["DISTINCT",`SELECT DISTINCT country FROM customers;`,"Унікальні комбінації"],
+["Обчислення",`SELECT amount * 0.2 AS tax, LOWER(country)`,"Вирази й функції прямо в SELECT"],
+]),
+T("Оператори WHERE",[
+["Порівняння",`WHERE score <> 500   -- або !=, >, <, >=, <=`,""],
+["AND / OR / NOT",`WHERE (a = 1 OR b = 2) AND c = 3`,"AND сильніший за OR — став дужки"],
+["IN / NOT IN",`WHERE country IN ('USA', 'Germany')`,""],
+["BETWEEN",`WHERE score BETWEEN 100 AND 500`,"Межі включені"],
+["LIKE %",`WHERE first_name LIKE 'A%'`,"% — 0+ будь-яких символів"],
+["LIKE _",`WHERE first_name LIKE '_ohn'`,"_ — рівно один символ"],
+["ILIKE (PG)",`WHERE name ILIKE 'a%'`,"Без урахування регістру"],
+["NULL",`WHERE email IS NULL   -- IS NOT NULL`,"`= NULL` ніколи не TRUE"],
+]),
+T("Сортування й ліміт",[
+["ORDER BY",`ORDER BY created_at DESC, id`,"ASC за замовчуванням"],
+["LIMIT (PG, MySQL)",`LIMIT 10 OFFSET 20`,""],
+["TOP (SQL Server)",`SELECT TOP 10 * FROM orders ORDER BY …`,""],
+["FETCH (стандарт)",`FETCH FIRST 10 ROWS ONLY`,""],
+],"Без ORDER BY порядок рядків не гарантований."),
+T("Порядок виконання",[
+["1. FROM / JOIN","","Звідки беремо рядки"],
+["2. WHERE","","Фільтр рядків — alias із SELECT тут ще немає"],
+["3. GROUP BY","","Групування"],
+["4. HAVING","","Фільтр груп, тут можна агрегати"],
+["5. SELECT","","Обчислення колонок і alias"],
+["6. DISTINCT","","Прибрати дублікати"],
+["7. ORDER BY","","Сортування — alias уже можна"],
+["8. LIMIT / TOP","","Обрізати результат"],
+])]);
+
+R(5,"Функції обробляють значення і застосовуються в SELECT, WHERE, ORDER BY, GROUP BY. Функція над колонкою у WHERE часто вимикає індекс.",[
+T("Текст",[
+["CONCAT",`CONCAT(first_name, ' ', last_name)`,"PG також `a || ' ' || b`"],
+["UPPER / LOWER",`UPPER(first_name), LOWER(country)`,""],
+["TRIM",`TRIM('   John   ')  -- 'John'`,""],
+["REPLACE",`REPLACE('123-456-7890', '-', '')`,""],
+["SUBSTRING",`SUBSTRING('Maria', 2, 3)  -- 'ari'`,"З позиції, скільки символів"],
+["LEFT / RIGHT",`LEFT('Maria', 2)  -- 'Ma'
+RIGHT('Maria', 2) -- 'ia'`,""],
+["Довжина",`LENGTH(s) / CHAR_LENGTH(s)  -- PG
+LEN(s)                      -- SQL Server`,""],
+]),
+T("Числа",[
+["ROUND",`ROUND(123.456, 2)  -- 123.46`,"Повертає число"],
+["ABS",`ABS(-10)  -- 10`,""],
+["CEIL / FLOOR",`CEIL(12.1) -- 13   FLOOR(12.9) -- 12`,"Вгору / вниз"],
+["MOD",`MOD(10, 3)  -- 1`,"Залишок"],
+["POWER / SQRT",`POWER(2, 3) -- 8   SQRT(25) -- 5`,""],
+["Випадкове",`RANDOM()  -- PG
+RAND()    -- SQL Server`,""],
+]),
+T("Дата й час",[
+["Поточні",`CURRENT_DATE, CURRENT_TIME, CURRENT_TIMESTAMP, NOW()`,""],
+["EXTRACT (PG)",`EXTRACT(YEAR FROM order_date)`,"Частина дати; також DATE_PART()"],
+["DATE_TRUNC (PG)",`DATE_TRUNC('month', order_date)`,"Початок періоду, лишається датою"],
+["INTERVAL (PG)",`order_date + INTERVAL '7 days'`,""],
+["YEAR / MONTH / DAY (SQL Server)",`YEAR(OrderDate), MONTH(OrderDate)`,""],
+["DATEADD (SQL Server)",`DATEADD(day, 7, OrderDate)`,""],
+["DATEDIFF (SQL Server)",`DATEDIFF(day, OrderDate, ShipDate)`,""],
+]),
+T("NULL і умови",[
+["COALESCE",`COALESCE(score, 0)`,"Перше не-NULL; переносимо"],
+["NULLIF",`NULLIF(x, 0)`,"NULL, якщо значення рівні — захист від /0"],
+["ISNULL / IFNULL",`ISNULL(c, 0)  -- SQL Server
+IFNULL(c, 0)  -- MySQL, SQLite`,""],
+["CASE",`CASE WHEN cond THEN r1
+     WHEN cond THEN r2
+     ELSE r3 END`,"Зупиняється на першій істинній умові"],
+]),
+T("Типи й форматування",[
+["CAST / ::",`CAST(price AS DECIMAL(10,2))
+id::text`,"Змінює тип"],
+["CONVERT (SQL Server)",`CONVERT(data_type, value [, style])`,""],
+["TO_CHAR (PG)",`TO_CHAR(created_at, 'YYYY-MM-DD')
+TO_CHAR(amount, 'FM9999990.00')`,"Повертає текст — для показу"],
+["FORMAT (SQL Server)",`FORMAT(created_at, 'yyyy-MM-dd')
+FORMAT(amount, 'N2')`,"Текст"],
+],"Зберігай дати датами, суми — NUMERIC; форматуй на рівні звіту. У WHERE — діапазони, не TO_CHAR."),
+T("Хешування",[
+["MD5",`MD5('hello')`,"128 біт; hash keys, дедуплікація"],
+["SHA1",`SHA1('hello')`,"160 біт; застарілий"],
+["SHA2",`SHA2('hello', 256)`,"224 / 256 / 384 / 512; сучасний"],
+["Паролі","","Тільки Argon2, bcrypt, scrypt, PBKDF2 — звичайні хеші легко перебрати"],
+],"Hash — одностороннє перетворення; encryption можна розшифрувати ключем.")]);
+
+R(6,"Агрегати згортають рядки в один результат на групу. WHERE фільтрує рядки до групування, HAVING — групи після. Усе в SELECT, що не агрегат, має бути в GROUP BY.",[
+T("Функції",[
+["COUNT(*)",`COUNT(*)`,"Усі рядки"],
+["COUNT(col)",`COUNT(email)`,"Лише не-NULL"],
+["COUNT(DISTINCT)",`COUNT(DISTINCT customer_id)`,"Унікальні значення"],
+["SUM / AVG",`SUM(amount), AVG(amount)`,"Лише числа; NULL ігноруються"],
+["MIN / MAX",`MIN(order_date), MAX(order_date)`,"Будь-які порівнювані типи"],
+]),
+T("Групування",[
+["GROUP BY",`SELECT department, COUNT(*) AS cnt
+FROM employees
+GROUP BY department;`,""],
+["HAVING",`HAVING AVG(salary) > 4000`,"Фільтр груп; агрегати у WHERE не можна"],
+["WHERE + HAVING",`WHERE status <> 'cancelled'
+GROUP BY country
+HAVING SUM(amount) > 100`,"Спершу рядки, потім групи"],
+["Window-агрегат",`SUM(amount) OVER (PARTITION BY customer_id)`,"Рахує, не згортаючи рядки"],
+])]);
+
+R(7,"JOIN об'єднує таблиці за пов'язаною колонкою (зазвичай PK ↔ FK). Set-операції склеюють результати двох SELECT вертикально.",[
+T("Типи JOIN",[
+["INNER JOIN",`FROM a JOIN b ON a.key = b.key`,"Лише рядки зі збігом"],
+["LEFT JOIN",`FROM a LEFT JOIN b ON a.key = b.key`,"Усі з A + збіги з B, інакше NULL"],
+["RIGHT JOIN",`FROM a RIGHT JOIN b ON a.key = b.key`,"Краще переписати як LEFT, помінявши таблиці"],
+["FULL JOIN",`FROM a FULL JOIN b ON a.key = b.key`,"Усі рядки з обох"],
+["CROSS JOIN",`FROM a CROSS JOIN b`,"Кожен з кожним: 3 × 4 = 12"],
+["Anti-join",`FROM a LEFT JOIN b ON a.key = b.key
+WHERE b.key IS NULL`,"Рядки A без пари"],
+["Кілька таблиць",`FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+LEFT JOIN products p ON p.product_id = o.product_id`,"Обов'язковий зв'язок — INNER, необов'язковий — LEFT"],
+]),
+T("Пастки",[
+["Фільтр правої таблиці LEFT JOIN",`LEFT JOIN orders o ON o.customer_id = c.id
+                  AND o.status = 'delivered'`,"В ON, не у WHERE — інакше LEFT стане INNER"],
+["Множення рядків","","Зв'язок 1:N множить рядки — перевіряй COUNT до і після"],
+["COUNT після LEFT JOIN",`COUNT(o.order_id)`,"COUNT(*) дав би 1 замість 0"],
+]),
+T("Set-операції",[
+["UNION",`SELECT id FROM a UNION SELECT id FROM b`,"Об'єднання без дублікатів"],
+["UNION ALL",`SELECT id FROM a UNION ALL SELECT id FROM b`,"З дублікатами, швидше"],
+["INTERSECT",`SELECT id FROM a INTERSECT SELECT id FROM b`,"Лише спільні"],
+["EXCEPT",`SELECT id FROM a EXCEPT SELECT id FROM b`,"Є в першому, немає в другому"],
+],"Однакова кількість колонок, сумісні типи, порядок колонок за змістом.")]);
+
+R(8,"Підзапит — SELECT усередині іншого запиту. CTE (WITH) — іменовані кроки, що читаються зверху вниз, як пайплайн.",[
+T("Підзапити",[
+["Scalar",`WHERE salary > (SELECT AVG(salary) FROM employees)`,"Одне значення; потрібен у SELECT і для ="],
+["Row / список",`WHERE customer_id IN (SELECT id FROM customers
+                      WHERE country = 'DE')`,"Кілька рядків однієї колонки"],
+["Table",`FROM (SELECT … ) x`,"Кілька рядків і колонок — у FROM / JOIN"],
+["Корельований",`WHERE e.salary > (SELECT AVG(salary) FROM employees x
+                  WHERE x.department = e.department)`,"Посилається на рядок зовнішнього запиту"],
+["EXISTS",`WHERE EXISTS (SELECT 1 FROM orders o
+              WHERE o.customer_id = c.id)`,"Чи є хоч один рядок"],
+["NOT EXISTS",`WHERE NOT EXISTS (SELECT 1 FROM …)`,"Безпечніше за NOT IN при NULL"],
+]),
+T("CTE",[
+["Один CTE",`WITH monthly AS (
+  SELECT customer_id, SUM(sales) AS total
+  FROM orders GROUP BY customer_id)
+SELECT * FROM monthly;`,""],
+["Кілька CTE",`WITH a AS (…),
+     b AS (…)
+SELECT … FROM a JOIN b ON …;`,"Одне WITH, кроки через кому"],
+["Рекурсивний",`WITH RECURSIVE nums AS (
+  SELECT 1 AS n
+  UNION ALL
+  SELECT n + 1 FROM nums WHERE n < 10)
+SELECT * FROM nums;`,"Якір + рекурсивна частина + умова зупинки"],
+],"Коли логіка ускладнюється — CTE, VIEW або temp table.")]);
+
+R(9,"Window functions рахують по набору рядків, але не згортають їх, як GROUP BY. Window-функції обчислюються після WHERE — фільтруй їх результат у зовнішньому запиті.",[
+T("Будова OVER()",[
+["OVER()",`SUM(amount) OVER ()`,"Вікно — вся таблиця"],
+["PARTITION BY",`OVER (PARTITION BY customer_id)`,"Незалежні групи"],
+["ORDER BY",`OVER (ORDER BY order_date)`,"Порядок усередині вікна"],
+["ROWS / RANGE (frame)",`ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`,"Які рядки відносно поточного входять"],
+]),
+T("Ранжування (зарплати 100, 90, 90, 80)",[
+["ROW_NUMBER()",`ROW_NUMBER() OVER (ORDER BY salary DESC)`,"1, 2, 3, 4 — завжди унікальні; для дедуплікації"],
+["RANK()",`RANK() OVER (ORDER BY salary DESC)`,"1, 2, 2, 4 — з пропуском"],
+["DENSE_RANK()",`DENSE_RANK() OVER (ORDER BY salary DESC)`,"1, 2, 2, 3 — без пропуску"],
+["NTILE(n)",`NTILE(2) OVER (ORDER BY sales)`,"Номер групи з n рівних"],
+["CUME_DIST / PERCENT_RANK",`CUME_DIST() OVER (ORDER BY sales)`,"Відносна позиція 0…1"],
+]),
+T("Значення інших рядків",[
+["LAG",`LAG(sales, 1, 0) OVER (ORDER BY d)`,"Попередній рядок; (зсув, default)"],
+["LEAD",`LEAD(d) OVER (PARTITION BY user_id ORDER BY d)`,"Наступний рядок"],
+["FIRST_VALUE",`FIRST_VALUE(sales) OVER (ORDER BY d)`,""],
+["LAST_VALUE",`LAST_VALUE(sales) OVER (ORDER BY d
+  ROWS BETWEEN UNBOUNDED PRECEDING
+           AND UNBOUNDED FOLLOWING)`,"Без повного frame поверне поточне значення"],
+]),
+T("Frames",[
+["Наростаюча сума",`SUM(sales) OVER (PARTITION BY category ORDER BY d
+  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`,""],
+["Ковзне за 3",`AVG(sales) OVER (ORDER BY d
+  ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`,"2 попередні + поточний"],
+])]);
+
+R(10,"DDL змінює структуру об'єктів БД, а не бізнес-рядки. Перед CREATE TABLE визнач grain, PK, типи, nullable-поля та constraints.",[
+T("Таблиці",[
+["CREATE TABLE",`CREATE TABLE customers (
+  customer_id BIGINT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);`,""],
+["ADD COLUMN",`ALTER TABLE customers ADD COLUMN phone VARCHAR(30);`,""],
+["DROP COLUMN",`ALTER TABLE customers DROP COLUMN phone;`,""],
+["ADD CONSTRAINT",`ALTER TABLE customers
+ADD CONSTRAINT uq_customers_email UNIQUE (email);`,"На великих таблицях ALTER може блокувати"],
+["TRUNCATE",`TRUNCATE TABLE staging_events;`,"Швидко очищує, структура лишається, без WHERE"],
+["DROP",`DROP TABLE IF EXISTS staging_old_events;`,"Дані + структура. Перевір залежності й бекап"],
+]),
+T("Constraints",[
+["PRIMARY KEY",`id BIGINT PRIMARY KEY`,"UNIQUE + NOT NULL"],
+["UNIQUE",`email TEXT UNIQUE`,"Без дублікатів"],
+["NOT NULL",`email TEXT NOT NULL`,"Обов'язкове значення"],
+["CHECK",`age INT CHECK (age >= 0)`,"Умова на значення"],
+["DEFAULT",`created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`,""],
+["FOREIGN KEY",`FOREIGN KEY (shop_id) REFERENCES shop(id)`,"Referential integrity"],
+]),
+T("ON DELETE / ON UPDATE",[
+["CASCADE",`ON DELETE CASCADE`,"Видаляє дочірні рядки"],
+["SET NULL",`ON DELETE SET NULL`,"Обнуляє посилання"],
+["RESTRICT / NO ACTION",`ON DELETE RESTRICT`,"Забороняє видалення батька"],
+])]);
+
+R(11,"Транзакція — кілька операцій як одна логічна одиниця (ACID). Views, procedures і triggers зберігають логіку на боці БД. Більшість прикладів — SQL Server.",[
+T("Транзакції",[
+["BEGIN / COMMIT",`BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT;`,"Усе або нічого"],
+["ROLLBACK",`ROLLBACK;`,"Скасувати незбережені зміни"],
+["SAVEPOINT",`SAVEPOINT before_step;
+ROLLBACK TO SAVEPOINT before_step;`,"Частковий відкат"],
+["ACID","","Atomicity, Consistency, Isolation, Durability"],
+]),
+T("Рівні ізоляції (від слабкого)",[
+["READ UNCOMMITTED","","Можливий dirty read — читання незакомічених змін"],
+["READ COMMITTED","","Можливий non-repeatable read — той самий рядок дає інше значення"],
+["REPEATABLE READ","","Можливий phantom read — з'являються нові рядки"],
+["SERIALIZABLE","","Найсуворіший, найменше паралельності"],
+]),
+T("Views і temp tables",[
+["VIEW",`CREATE VIEW Sales.V_Monthly_Summary AS
+SELECT … GROUP BY …;`,"Збережений запит: сховати JOIN-и, обмежити доступ"],
+["MATERIALIZED VIEW",`CREATE MATERIALIZED VIEW mv AS SELECT …;`,"Результат зберігається фізично, треба оновлювати"],
+["DROP VIEW (SQL Server)",`IF OBJECT_ID('Sales.V', 'V') IS NOT NULL
+  DROP VIEW Sales.V;`,""],
+["Temp table",`SELECT * INTO #Orders FROM Sales.Orders;`,"# — живе в межах сесії; проміжний staging"],
+]),
+T("Процедури й тригери (SQL Server)",[
+["CREATE PROCEDURE",`CREATE PROCEDURE GetCustomerSummary
+  @Country NVARCHAR(50) = 'USA'
+AS BEGIN
+  SELECT COUNT(*) FROM Sales.Customers WHERE Country = @Country;
+END`,"Параметр з @, = значення за замовчуванням"],
+["EXEC",`EXEC GetCustomerSummary @Country = 'Germany';`,""],
+["Змінні",`DECLARE @Total INT;
+SELECT @Total = COUNT(*) FROM Sales.Customers;`,""],
+["IF / ELSE",`IF EXISTS (SELECT 1 FROM …) BEGIN … END
+ELSE BEGIN PRINT('…') END;`,""],
+["Помилки","BEGIN TRY … END TRY\nBEGIN CATCH … END CATCH","TRY / CATCH"],
+["TRIGGER",`CREATE TRIGGER trg_AfterInsertEmployee
+ON Sales.Employees AFTER INSERT AS
+BEGIN
+  INSERT INTO Sales.EmployeeLogs (EmployeeID, LogDate)
+  SELECT EmployeeID, GETDATE() FROM INSERTED;
+END;`,"INSERTED — щойно вставлені рядки"],
+]),
+T("Права",[
+["GRANT",`GRANT SELECT ON orders TO analyst_role;`,""],
+["REVOKE",`REVOKE UPDATE ON orders FROM analyst_role;`,"REVOKE … FROM, не TO"],
+],"Least privilege: лише потрібні права, і ролям, а не людям.")]);
+
+R(12,"Проєктування визначає, як дані розкладені по таблицях. OLTP зазвичай нормалізований, аналітика (DWH) — star schema.",[
+T("Ключі та зв'язки",[
+["Primary key",`CONSTRAINT pk_customers PRIMARY KEY (customer_id)`,"Унікальний і не NULL"],
+["Natural key",`email TEXT NOT NULL UNIQUE`,"Має бізнес-зміст"],
+["Surrogate key",`customer_sk BIGINT`,"Штучний ID — зручно в аналітичних моделях"],
+["1:N",`FOREIGN KEY (customer_id) REFERENCES customers(customer_id)`,""],
+["M:N",`CREATE TABLE order_products (
+  order_id BIGINT REFERENCES orders(order_id),
+  product_id BIGINT REFERENCES products(product_id),
+  PRIMARY KEY (order_id, product_id));`,"Через проміжну (bridge) таблицю"],
+]),
+T("Нормалізація",[
+["1NF","","Атомарні значення, без повторюваних груп (не «050…, 067…» в одній клітинці)"],
+["2NF","","1NF + неключові атрибути залежать від усього складеного ключа"],
+["3NF","","2NF + немає транзитивних залежностей між неключовими атрибутами"],
+["Денормалізація","","В аналітиці — менше JOIN і простіші запити"],
+]),
+T("DWH",[
+["Fact","","Вимірювані події й метрики (amount, quantity)"],
+["Dimension","","Контекст: хто, що, де, коли"],
+["Grain","","Що означає один рядок fact — визначай до завантаження"],
+["SCD Type 1",`UPDATE dim_customer SET city = :new_city
+WHERE customer_id = :id;`,"Перезапис, без історії"],
+["SCD Type 2",`UPDATE dim_customer SET valid_to = CURRENT_DATE, is_current = FALSE
+WHERE customer_id = :id AND is_current = TRUE;
+INSERT INTO dim_customer (…, valid_from, valid_to, is_current)
+VALUES (…, CURRENT_DATE, NULL, TRUE);`,"Нова версія рядка; поля: surrogate_key, business_key, valid_from, valid_to, is_current"],
+])]);
+
+R(13,"Індекс прискорює пошук, JOIN і сортування, але займає місце і сповільнює INSERT / UPDATE / DELETE. Перевіряй реальний план через EXPLAIN.",[
+T("Типи індексів",[
+["Звичайний",`CREATE INDEX idx_orders_customer_id ON orders(customer_id);`,""],
+["Unique",`CREATE UNIQUE INDEX idx_users_email ON users(email);`,""],
+["Clustered (SQL Server)",`CREATE CLUSTERED INDEX idx ON Sales.DBCustomers(CustomerID);`,"Лише один на таблицю — фізичний порядок"],
+["Non-clustered",`CREATE NONCLUSTERED INDEX idx ON Sales.DBCustomers(LastName);`,""],
+["Composite",`CREATE INDEX idx ON Sales.DBCustomers(Country, Score);`,"Leftmost prefix: (A,B,C,D) працює для A, A+B, A+B+C"],
+["Filtered",`CREATE NONCLUSTERED INDEX idx ON Sales.Customers(Country)
+WHERE Country = 'USA';`,"Лише частина рядків"],
+["Columnstore",`CREATE CLUSTERED COLUMNSTORE INDEX idx ON Sales.Orders;`,"Великі агрегації"],
+["Переглянути",`sp_helpindex 'Sales.DBCustomers';`,"SQL Server"],
+]),
+T("Аналіз і SARGability",[
+["EXPLAIN",`EXPLAIN SELECT * FROM orders WHERE customer_id = 42;`,"План без виконання"],
+["EXPLAIN ANALYZE",`EXPLAIN ANALYZE SELECT …;`,"Виконує й показує фактичні часи/рядки"],
+["Що дивитись","","Seq Scan vs Index Scan, типи JOIN, estimated vs actual rows, sort"],
+["Добре (SARGable)",`WHERE created_at >= '2026-01-01'
+  AND created_at <  '2027-01-01'`,""],
+["Погано",`WHERE YEAR(created_at) = 2026`,"Функція над колонкою ламає індекс"],
+]),
+T("Оптимізація",[
+["IN замість OR",`WHERE CustomerID IN (1, 2, 3)`,""],
+["Фільтр до JOIN",`JOIN (SELECT … FROM Orders WHERE OrderStatus = 'Delivered') o`,""],
+["Агрегат до JOIN",`JOIN (SELECT CustomerID, COUNT(*) FROM Orders
+      GROUP BY CustomerID) o`,""],
+["UNION ALL",`… UNION ALL …`,"Якщо дублікати допустимі"],
+["Явний ANSI JOIN",`FROM a INNER JOIN b ON a.id = b.a_id`,"Не через кому у FROM"],
+])]);
+
+R(14,"SQL у Data Engineering: моделювання, інкрементальні завантаження, якість даних, великі таблиці й ETL.",[
+T("Моделювання та завантаження",[
+["OLTP vs OLAP","","OLTP — багато коротких транзакцій; OLAP — читання великих обсягів"],
+["Watermark",`SELECT * FROM source
+WHERE updated_at > :last_successful_watermark;`,"Лише нове або змінене"],
+["CDC","","Потік INSERT, UPDATE, DELETE зі джерела"],
+["Idempotency","","Повторний запуск = той самий результат: business key + MERGE/UPSERT + watermark"],
+]),
+T("Data quality",[
+["NULL",`SELECT * FROM t WHERE critical_column IS NULL;`,""],
+["Дублікати",`SELECT business_key, COUNT(*) FROM t
+GROUP BY business_key HAVING COUNT(*) > 1;`,""],
+["Orphan records",`SELECT c.* FROM child c
+LEFT JOIN parent p ON c.parent_id = p.parent_id
+WHERE p.parent_id IS NULL;`,"Referential integrity"],
+["Reconciliation",`SELECT COUNT(*), SUM(amount) FROM source_table;`,"Порівняй з target"],
+],"Результати перевірок зберігай у log/audit-таблиці."),
+T("ETL",[
+["Extract","","Full / incremental, pull / push; DB query, files, API, scraping, CDC, streaming"],
+["Transform",`SELECT CAST(raw_id AS BIGINT) AS id,
+       TRIM(name) AS name,
+       COALESCE(score, 0) AS score
+FROM staging_table;`,"Cleansing, типи, стандартизація, бізнес-правила"],
+["Full load",`TRUNCATE TABLE target_table;
+INSERT INTO target_table SELECT … FROM staging_table;`,"Також upsert, drop-create-insert"],
+["Incremental load","","Upsert, append, merge; SCD 0 / 1 / 2"],
+["Шари проєкту","","raw → staging → mart → tests → incremental load"],
+]),
+T("Партиціювання (SQL Server)",[
+["1. Function",`CREATE PARTITION FUNCTION PartitionByYear (DATE)
+AS RANGE LEFT FOR VALUES ('2023-12-31','2024-12-31','2025-12-31');`,"3 межі → 4 партиції"],
+["2. Filegroups",`ALTER DATABASE SalesDB ADD FILEGROUP FG_2023;`,""],
+["3. Scheme",`CREATE PARTITION SCHEME SchemePartitionByYear
+AS PARTITION PartitionByYear TO (FG_2023, FG_2024, FG_2025, FG_2026);`,""],
+["4. Table",`CREATE TABLE Sales.Orders_Partitioned (…)
+ON SchemePartitionByYear(OrderDate);`,""],
+["Pruning","","Читаються лише партиції під фільтр — перевір у плані"],
+]),
+T("Аналітика (roadmap)",[
+["EDA","","Database → dimensions → dates → measures → magnitude → Top/Bottom N"],
+["Advanced","","Тренди, cumulative, performance, part-to-whole, сегментація, звіти"],
+["AI + SQL","","Відповіді AI перевіряй документацією, тестовими даними та планом"],
+])]);
+
+const KINDS={fill:"Пропуски",bug:"Знайди помилку",mc:"Питання",ord:"Порядок"};
+const LS="sqlTrainer.v2";
+let st={p:{},tab:"theory",sel:TOPICS.map((_,i)=>i),mode:"all",errOnly:false,streak:0};
+try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s)st=Object.assign(st,s);else{const o=JSON.parse(localStorage.getItem("sqlTrainer.v1")||"null");if(o&&o.p)st.p=o.p}}catch(e){}
 const h0=location.hash.slice(1);if(h0==="teoriia")st.tab="theory";if(h0==="praktyka")st.tab="practice";
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
-Q.forEach((q,i)=>{q.id=i;q.sec=SEC.theory.kinds.includes(q.k)?"theory":"practice"});
+Q.forEach((q,i)=>q.id=i);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
-const KW=new Set("SELECT FROM WHERE AND OR NOT IN IS NULL AS ON JOIN LEFT RIGHT FULL INNER OUTER CROSS GROUP BY ORDER HAVING LIMIT OFFSET DISTINCT INSERT INTO VALUES UPDATE SET DELETE MERGE USING WHEN MATCHED THEN ELSE END CASE WITH RECURSIVE UNION ALL INTERSECT EXCEPT EXISTS BETWEEN LIKE ILIKE CREATE TABLE ALTER DROP TRUNCATE ADD COLUMN CONSTRAINT PRIMARY KEY FOREIGN REFERENCES UNIQUE CHECK DEFAULT INDEX VIEW BEGIN COMMIT ROLLBACK SAVEPOINT GRANT REVOKE TO OVER PARTITION ROWS RANGE PRECEDING FOLLOWING CURRENT ROW UNBOUNDED FILTER CONFLICT DO RETURNING DESC ASC INTERVAL PROCEDURE TRIGGER AFTER DECLARE EXEC IF FETCH FIRST ONLY TOP FUNCTION SCHEME FOR NONCLUSTERED CLUSTERED GO TRUE FALSE".split(" "));
+const KW=new Set("SELECT FROM WHERE AND OR NOT IN IS NULL AS ON JOIN LEFT RIGHT FULL INNER OUTER CROSS GROUP BY ORDER HAVING LIMIT OFFSET DISTINCT INSERT INTO VALUES UPDATE SET DELETE MERGE USING WHEN MATCHED THEN ELSE END CASE WITH RECURSIVE UNION ALL INTERSECT EXCEPT EXISTS BETWEEN LIKE ILIKE CREATE TABLE ALTER DROP TRUNCATE ADD COLUMN CONSTRAINT PRIMARY KEY FOREIGN REFERENCES UNIQUE CHECK DEFAULT INDEX VIEW BEGIN COMMIT ROLLBACK SAVEPOINT GRANT REVOKE TO OVER PARTITION ROWS RANGE PRECEDING FOLLOWING CURRENT ROW UNBOUNDED FILTER CONFLICT DO RETURNING DESC ASC INTERVAL PROCEDURE TRIGGER AFTER DECLARE EXEC IF FETCH FIRST ONLY TOP FUNCTION SCHEME FOR NONCLUSTERED CLUSTERED GO TRUE FALSE MATERIALIZED CASCADE RESTRICT EXPLAIN ANALYZE TRY CATCH PRINT DATABASE FILEGROUP".split(" "));
 const hl=s=>esc(s).replace(/(--[^\n]*)|('[^'\n]*')|\b([A-Z_]{2,})\b/g,(m,c,str,w)=>c?`<span class="cm">${c}</span>`:str?`<span class="str">${str}</span>`:KW.has(w)?`<span class="kw">${w}</span>`:w);
 const rows=html=>html.split("\n").map(l=>`<span class="r">${l||" "}</span>`).join("");
 const norm=s=>s.trim().replace(/;$/,"").replace(/\s+/g," ").toUpperCase();
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const secQ=s=>Q.filter(q=>q.sec===s);
 const done=q=>st.p[q.id]&&st.p[q.id].l===1;
 const wrong=q=>st.p[q.id]&&st.p[q.id].l===0;
 
-let deck=[],pos=0,cur=null,checked=false,view={};
+/* ---------- Теорія ---------- */
+const NROWS=REF.reduce((n,r)=>n+r.tables.reduce((m,t)=>m+t.rows.length,0),0);
+const CODES=[];
+function renderRef(){
+  $("rl").innerHTML=REF.map(r=>`<button type="button" data-go="${r.t}">${esc(TOPICS[r.t])}</button>`).join("");
+  $("refBody").innerHTML=REF.map(r=>`<section class="ref" id="sec-${r.t}"><h2>${esc(TOPICS[r.t])}</h2><p class="intro">${md(r.intro)}</p>${r.tables.map(t=>`<div class="tb"><h3>${esc(t.h)}</h3><div class="tw"><table class="stack"><thead><tr><th>Команда / поняття</th><th>Код</th><th>Пояснення</th></tr></thead><tbody>${t.rows.map(([a,c,n])=>{let code="";if(c){CODES.push(c);code=`<pre class="mc">${hl(c)}<button class="cp" type="button" data-cp="${CODES.length-1}">Копіювати</button></pre>`}return `<tr><td class="nm">${md(a)}</td><td class="cd">${code}</td><td>${md(n)}</td></tr>`}).join("")}</tbody></table></div>${t.note?`<p class="rnote">${md(t.note)}</p>`:""}</div>`).join("")}<div class="rfoot"><button class="btn ghost" type="button" data-train="${r.t}">Тренувати цю тему →</button></div></section>`).join("")+`<p class="nores" id="nores" hidden>Нічого не знайдено.</p>`;
+}
+function search(v){
+  v=v.trim().toLowerCase();let any=false;
+  document.querySelectorAll(".ref").forEach(sec=>{
+    let secHit=false;
+    sec.querySelectorAll(".tb").forEach(tb=>{let n=0;tb.querySelectorAll("tbody tr").forEach(tr=>{const hit=!v||tr.textContent.toLowerCase().includes(v);tr.hidden=!hit;if(hit)n++});tb.hidden=!n;if(n)secHit=true});
+    const titleHit=v&&sec.querySelector("h2").textContent.toLowerCase().includes(v);
+    if(titleHit){sec.querySelectorAll(".tb,tbody tr").forEach(e=>e.hidden=false);secHit=true}
+    sec.hidden=!secHit;if(secHit)any=true;
+  });
+  $("nores").hidden=any;
+}
+function goSec(t){const el=$("sec-"+t);if(el){el.hidden=false;el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}markNav(t)}
+function markNav(t){document.querySelectorAll("#rl button").forEach(b=>b.classList.toggle("on",+b.dataset.go===t))}
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)markNav(+e.target.id.slice(4))},{rootMargin:"-10% 0px -80% 0px"});
+
+/* ---------- Практика ---------- */
+let deck=[],pos=0,cur=null,checked=false,view={},fromQuiz=false;
 function build(){
-  const T=st.tab,sel=new Set(st.sel[T]);
-  let pool=secQ(T).filter(q=>sel.has(q.t)&&(st.mode[T]==="all"||q.k===st.mode[T]));
-  if(st.errOnly[T])pool=pool.filter(wrong);
+  const sel=new Set(st.sel);
+  let pool=Q.filter(q=>sel.has(q.t)&&(st.mode==="all"||q.k===st.mode));
+  if(st.errOnly)pool=pool.filter(wrong);
   const un=shuf(pool.filter(q=>!st.p[q.id])),wr=shuf(pool.filter(wrong)),gd=shuf(pool.filter(done));
   deck=[...wr.slice(0,3),...un,...wr.slice(3),...gd];pos=0;show();
 }
 function show(){
   checked=false;cur=deck[pos];const card=$("card");card.classList.remove("pop");void card.offsetWidth;card.classList.add("pop");
-  if(!cur){card.innerHTML=`<div class="empty"><p class="q">${st.errOnly[st.tab]?"Помилок у вибраних темах немає.":"Немає завдань для цього фільтра."}</p><p>${st.errOnly[st.tab]?"Вимкни «Лише помилки» або обери інші теми.":"Обери теми праворуч або інший тип."}</p></div>`;return}
+  if(!cur){card.innerHTML=`<div class="empty"><p class="q">${st.errOnly?"Помилок у вибраних темах немає.":"Немає завдань для цього фільтра."}</p><p>${st.errOnly?"Вимкни «Лише помилки» або обери інші теми.":"Обери теми праворуч або інший тип."}</p></div>`;return}
   let body="";view={};
   const file=`task_${String(cur.id+1).padStart(3,"0")}.sql`;
+  const ed=(inner,label)=>`<div class="ed"><div class="edh"><i></i><i></i><i></i><span>${label||file}</span></div>${inner}</div>`;
   if(cur.k==="fill"){
     let n=0;view.ans=[];
-    const parts=cur.c.split(/\[\[(.+?)\]\]/);
-    const html=parts.map((p,i)=>{if(i%2===0)return hl(p);const alts=p.split("|");view.ans.push(alts);const w=Math.max(3,...alts.map(a=>a.length))+1;return `<input class="bl" id="b${n}" size="${w}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Пропуск ${++n}">`}).join("");
-    body=`<div class="ed"><div class="edh"><i></i><i></i><i></i><span>${file}</span></div><pre>${rows(html)}</pre></div>`;
+    const html=cur.c.split(/\[\[(.+?)\]\]/).map((p,i)=>{if(i%2===0)return hl(p);const alts=p.split("|");view.ans.push(alts);const w=Math.max(3,...alts.map(a=>a.length))+1;return `<input class="bl" id="b${n}" size="${w}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Пропуск ${++n}">`}).join("");
+    body=ed(`<pre>${rows(html)}</pre>`);
   }else if(cur.k==="mc"){
     view.o=shuf(cur.o.map((t,i)=>({t,ok:i===0})));view.pick=-1;
-    body=(cur.c?`<div class="ed"><div class="edh"><i></i><i></i><i></i><span>${file}</span></div><pre>${rows(hl(cur.c))}</pre></div>`:"")+`<div class="opts">${view.o.map((o,i)=>`<button class="opt" type="button" data-o="${i}"><i>${i+1}</i><span>${md(o.t)}</span></button>`).join("")}</div>`;
+    body=(cur.c?ed(`<pre>${rows(hl(cur.c))}</pre>`):"")+`<div class="opts">${view.o.map((o,i)=>`<button class="opt" type="button" data-o="${i}"><i>${i+1}</i><span>${md(o.t)}</span></button>`).join("")}</div>`;
   }else if(cur.k==="bug"){
     view.pick=-1;
-    body=`<div class="ed"><div class="edh"><i></i><i></i><i></i><span>${file} — клікни рядок з помилкою</span></div><div class="lines">${cur.c.split("\n").map((l,i)=>`<button class="ln" type="button" data-l="${i+1}"><u>${i+1}</u><span>${hl(l)||" "}</span></button>`).join("")}</div></div>`;
+    body=ed(`<div class="lines">${cur.c.split("\n").map((l,i)=>`<button class="ln" type="button" data-l="${i+1}"><u>${i+1}</u><span>${hl(l)||" "}</span></button>`).join("")}</div>`,`${file} — клікни рядок з помилкою`);
   }else{
     let p=shuf(cur.items.map((t,i)=>({t,i})));if(p.every((x,i)=>x.i===i))p.reverse();view.pool=p;view.seq=[];
     body=`<div class="ordz"><div><p class="olab">Твоя послідовність (клікни елемент, щоб повернути)</p><div class="seq" id="seq"></div></div><div><p class="olab">Клікай по черзі</p><div class="pool" id="pool"></div></div></div>`;
   }
   card.innerHTML=`<div class="prog"><i style="width:${deck.length?pos*100/deck.length:0}%"></i></div><div class="ctop"><span class="tag">${esc(TOPICS[cur.t])}</span><span style="display:flex;gap:10px;align-items:center"><span class="kind">${KINDS[cur.k]}</span><span class="cnt">${pos+1} / ${deck.length}</span></span></div>
   <div class="cbody"><p class="q">${md(cur.q)}</p>${body}
-  <div class="acts"><button class="btn" id="go" type="button">Перевірити</button>${cur.k==="fill"?`<button class="btn ghost" id="hint" type="button">Підказка</button>`:""}<button class="btn ghost" id="skip" type="button">Пропустити</button></div>
+  <div class="acts"><button class="btn" id="go" type="button">Перевірити</button>${cur.k==="fill"?`<button class="btn ghost" id="hint" type="button">Підказка</button>`:""}<button class="btn ghost" id="peek" type="button">Шпаргалка</button><button class="btn ghost" id="skip" type="button">Пропустити</button></div>
   <div id="fb"></div></div>`;
   if(cur.k==="ord")drawOrd();
   const f=card.querySelector(".bl");if(f&&matchMedia("(min-width:700px)").matches)f.focus();
@@ -832,8 +1417,8 @@ function check(){
   if(!cur)return;
   let ok=false,extra="";
   if(cur.k==="fill"){
-    const ins=[...document.querySelectorAll(".bl")];ok=true;
-    ins.forEach((el,i)=>{const good=view.ans[i].some(a=>norm(a)===norm(el.value));el.classList.add(good?"ok":"no");el.readOnly=true;if(!good){ok=false;el.insertAdjacentHTML("afterend",`<span class="fix">${esc(view.ans[i][0])}</span>`)}});
+    ok=true;
+    document.querySelectorAll(".bl").forEach((el,i)=>{const good=view.ans[i].some(a=>norm(a)===norm(el.value));el.classList.add(good?"ok":"no");el.readOnly=true;if(!good){ok=false;el.insertAdjacentHTML("afterend",`<span class="fix">${esc(view.ans[i][0])}</span>`)}});
   }else if(cur.k==="mc"){
     if(view.pick<0)return flash("Обери варіант");
     ok=view.o[view.pick].ok;
@@ -857,23 +1442,29 @@ function check(){
 }
 function flash(t){$("fb").innerHTML=`<div class="fb info"><p>${t}</p></div>`}
 function next(){pos++;if(pos>=deck.length)build();else show()}
-function ring(id,v){const c=2*Math.PI*24,el=$(id);el.style.strokeDasharray=c;el.style.strokeDashoffset=c*(1-v);$(id+"t").textContent=Math.round(v*100)+"%"}
 function stats(){
-  const T=st.tab,qs=secQ(T);
+  const T=st.tab;
   document.body.className=T;
   $("tabT").setAttribute("aria-selected",T==="theory");$("tabP").setAttribute("aria-selected",T==="practice");
-  for(const [s,r,l] of [["theory","rT","tT"],["practice","rP","tP"]]){const a=secQ(s);ring(r,a.filter(done).length/a.length);$(l).textContent=s==="theory"?`${a.length} питань: вибір і порядок дій`:`${a.length} завдань: код з пропусками і пошук помилок`}
-  let c=0,w=0;qs.forEach(q=>{const p=st.p[q.id];if(p){c+=p.c;w+=p.w}});
-  $("sDone").textContent=`${qs.filter(done).length} / ${qs.length}`;$("sAcc").textContent=c+w?Math.round(c*100/(c+w))+"%":"—";$("sStreak").textContent=st.streak;
-  const errs=qs.filter(wrong).length;
-  $("modes").innerHTML=["all",...SEC[T].kinds].map(m=>`<button class="chip" type="button" data-m="${m}" aria-pressed="${st.mode[T]===m}">${m==="all"?"Усе":KINDS[m]}<span>${qs.filter(q=>m==="all"||q.k===m).length}</span></button>`).join("")+`<button class="chip err" type="button" id="errBtn" aria-pressed="${st.errOnly[T]}">Лише помилки<span>${errs}</span></button>`;
-  $("topics").innerHTML=TOPICS.map((t,i)=>{const a=qs.filter(q=>q.t===i),d=a.filter(done).length,on=st.sel[T].includes(i);return `<button class="tp${a.length?"":" empty0"}" type="button" data-t="${i}" aria-pressed="${on}"><span class="cb">${on?"✓":""}</span><span>${esc(t)}</span><span class="pc">${d}/${a.length}</span><span class="m"><i style="width:${a.length?d*100/a.length:0}%"></i></span></button>`}).join("");
-  $("keys").textContent=T==="practice"?"Enter — перевірити / далі · у пропусках регістр не важливий · «Підказка» показує першу літеру":"Enter — перевірити / далі · 1–4 — вибір варіанта";
+  const c2=2*Math.PI*24,v=Q.filter(done).length/Q.length;$("rP").style.strokeDasharray=c2;$("rP").style.strokeDashoffset=c2*(1-v);$("rPt").textContent=Math.round(v*100)+"%";
+  $("tP").textContent=`${Q.length} завдань: пропуски, помилки, питання, порядок`;
+  $("bigT").innerHTML=`${NROWS}<small>команд і понять</small>`;
+  let c=0,w=0;for(const k in st.p){c+=st.p[k].c;w+=st.p[k].w}
+  $("sDone").textContent=`${Q.filter(done).length} / ${Q.length}`;$("sAcc").textContent=c+w?Math.round(c*100/(c+w))+"%":"—";$("sStreak").textContent=st.streak;
+  const errs=Q.filter(wrong).length;
+  $("modes").innerHTML=["all","fill","bug","mc","ord"].map(m=>`<button class="chip" type="button" data-m="${m}" aria-pressed="${st.mode===m}">${m==="all"?"Усе":KINDS[m]}<span>${Q.filter(q=>m==="all"||q.k===m).length}</span></button>`).join("")+`<button class="chip err" type="button" id="errBtn" aria-pressed="${st.errOnly}">Лише помилки<span>${errs}</span></button>`;
+  $("topics").innerHTML=TOPICS.map((t,i)=>{const a=Q.filter(q=>q.t===i),d=a.filter(done).length,on=st.sel.includes(i);return `<button class="tp" type="button" data-t="${i}" aria-pressed="${on}"><span class="cb">${on?"✓":""}</span><span>${esc(t)}</span><span class="pc">${d}/${a.length}</span><span class="m"><i style="width:${a.length?d*100/a.length:0}%"></i></span></button>`}).join("");
+  $("back").hidden=!(T==="theory"&&fromQuiz&&cur);
 }
-function setTab(t){st.tab=t;save();try{history.replaceState(null,"","#"+(t==="theory"?"teoriia":"praktyka"))}catch(e){}stats();build()}
+function setTab(t){st.tab=t;save();try{history.replaceState(null,"","#"+(t==="theory"?"teoriia":"praktyka"))}catch(e){}if(t==="practice"&&!deck.length)build();stats();scrollTo(0,0)}
 document.addEventListener("click",e=>{
-  const t=e.target.closest("button");if(!t)return;const T=st.tab;
-  if(t.dataset.tab){if(t.dataset.tab!==T)setTab(t.dataset.tab);return}
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.tab){fromQuiz=false;if(t.dataset.tab!==st.tab)setTab(t.dataset.tab);return}
+  if(t.dataset.go!==undefined){goSec(+t.dataset.go);return}
+  if(t.dataset.cp!==undefined){const b=t;navigator.clipboard?.writeText(CODES[+b.dataset.cp]).then(()=>{b.textContent="Скопійовано";setTimeout(()=>b.textContent="Копіювати",1400)}).catch(()=>{b.textContent="Не вдалося"});return}
+  if(t.dataset.train!==undefined){st.sel=[+t.dataset.train];st.mode="all";st.errOnly=false;fromQuiz=false;save();st.tab="practice";build();setTab("practice");return}
+  if(t.id==="peek"){fromQuiz=true;const k=cur.t;setTab("theory");$("q").value="";search("");goSec(k);stats();return}
+  if(t.id==="back"){fromQuiz=false;setTab("practice");return}
   if(t.id==="go"){checked?next():check();return}
   if(t.id==="skip"){next();return}
   if(t.id==="hint"){document.querySelectorAll(".bl").forEach((el,i)=>{if(!el.value)el.placeholder=view.ans[i][0][0]+"…"});return}
@@ -881,21 +1472,24 @@ document.addEventListener("click",e=>{
   if(t.dataset.l!==undefined&&!checked){view.pick=+t.dataset.l;document.querySelectorAll(".ln").forEach(b=>b.classList.toggle("sel",+b.dataset.l===view.pick));return}
   if(t.dataset.p!==undefined&&!checked){view.seq.push(view.pool.splice(+t.dataset.p,1)[0]);drawOrd();return}
   if(t.dataset.s!==undefined&&!checked){view.pool.push(view.seq.splice(+t.dataset.s,1)[0]);drawOrd();return}
-  if(t.dataset.m){st.mode[T]=t.dataset.m;save();stats();build();return}
-  if(t.id==="errBtn"){st.errOnly[T]=!st.errOnly[T];save();stats();build();return}
-  if(t.dataset.t!==undefined){const i=+t.dataset.t,s=st.sel[T];st.sel[T]=s.includes(i)?s.filter(x=>x!==i):[...s,i].sort((a,b)=>a-b);save();stats();build();return}
-  if(t.id==="allOn"){st.sel[T]=TOPICS.map((_,i)=>i);save();stats();build();return}
-  if(t.id==="allOff"){st.sel[T]=[];save();stats();build();return}
-  if(t.id==="resetBtn"){if(t.dataset.sure){secQ(T).forEach(q=>delete st.p[q.id]);st.streak=0;save();stats();build();t.textContent="Скинути прогрес режиму";delete t.dataset.sure}else{t.dataset.sure=1;t.textContent="Точно? Натисни ще раз"}}
+  if(t.dataset.m){st.mode=t.dataset.m;save();build();stats();return}
+  if(t.id==="errBtn"){st.errOnly=!st.errOnly;save();build();stats();return}
+  if(t.dataset.t!==undefined){const i=+t.dataset.t;st.sel=st.sel.includes(i)?st.sel.filter(x=>x!==i):[...st.sel,i].sort((a,b)=>a-b);save();build();stats();return}
+  if(t.id==="allOn"){st.sel=TOPICS.map((_,i)=>i);save();build();stats();return}
+  if(t.id==="allOff"){st.sel=[];save();build();stats();return}
+  if(t.id==="resetBtn"){if(t.dataset.sure){st.p={};st.streak=0;save();build();stats();t.textContent="Скинути прогрес";delete t.dataset.sure}else{t.dataset.sure=1;t.textContent="Точно? Натисни ще раз"}}
 });
+$("q").addEventListener("input",e=>search(e.target.value));
 document.addEventListener("keydown",e=>{
-  if(!cur)return;
+  if(st.tab!=="practice"||!cur)return;
   if(e.key==="Enter"&&!e.target.closest(".tab")){e.preventDefault();checked?next():check();return}
   if(cur.k==="mc"&&!checked&&/^[1-4]$/.test(e.key)&&e.target.tagName!=="INPUT"){const b=document.querySelector(`.opt[data-o="${+e.key-1}"]`);if(b)b.click()}
 });
 addEventListener("hashchange",()=>{const h=location.hash.slice(1),t=h==="teoriia"?"theory":h==="praktyka"?"practice":null;if(t&&t!==st.tab)setTab(t)});
-$("sub").textContent=`Усі теми з дошки SQL у Trello · ${Q.length} завдань у ${TOPICS.length} розділах`;
-stats();build();
+$("sub").textContent=`Усі теми з дошки SQL у Trello · довідник і ${Q.length} завдань у ${TOPICS.length} розділах`;
+renderRef();document.querySelectorAll(".ref").forEach(s=>io.observe(s));
+if(st.tab==="practice")build();
+stats();
 }
 </script>
 </body>
