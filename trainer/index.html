@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL тренажер</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exact
+   IDEA two drawers of one pharmacy box: «Теорія» (pink label, flashcards) and «Практика» (emerald label, a code editor)
+   PICTURE the live card: theory = big question on a label; practice = editor window with line numbers and blanks
+   COLOUR white ground, ink header band, emerald #00a86b for practice, pink #ffd6e0 for theory; night #04140d
+   TYPE Schibsted Grotesk 800 + Schibsted Grotesk, JetBrains Mono for code
+   LAYOUT header with two big mode tabs; below: card (wide) + topics rack; phone stacks tabs, card, topics */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#e8f3ee);--mut:light-dark(#4a5550,#9fb5ab);--em:#00a86b;--emd:light-dark(#007a4e,#3fd69b);--pink:light-dark(#ffd6e0,#3a1d26);--pinkd:light-dark(#c2365e,#ff9fb7);--pinkink:light-dark(#5a1022,#ffd6e0);--line:light-dark(#dbe3df,#1d3a2e);--surf:light-dark(#f4f8f6,#0a2017);--head:light-dark(#0b1a13,#020a06);--code:#0d1310;--codeink:#e6efe9;--bad:light-dark(#c4153a,#ff7a92);--acc:var(--em);--accsoft:color-mix(in srgb,var(--em) 16%,var(--bg))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.theory{--acc:var(--pinkd);--accsoft:var(--pink)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--head);color:#eef6f1;padding:22px max(4vw,16px) 0}
+.hin{max-width:1240px;margin:0 auto}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{margin:6px 0 0;font-size:15px;color:#a9c2b6}
+.stats{display:flex;gap:24px;flex-wrap:wrap}
+.st b{display:block;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st span{font-size:13px;color:#a9c2b6}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tab{position:relative;text-align:left;border:0;border-radius:14px 14px 0 0;padding:16px 20px 18px;cursor:pointer;font-family:inherit;color:#0b0b0b;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;opacity:.55;transition:opacity .15s}
+.tab:hover{opacity:.8}
+.tab[aria-selected=true]{opacity:1}
+.tab.t{background:#ffd6e0}.tab.p{background:#00a86b}
+.tab h2{margin:0;font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.tab p{margin:0;font-size:14px;grid-column:1}
+.ring{grid-row:1/3;grid-column:2;width:58px;height:58px}
+.ring circle{fill:none;stroke-width:7}
+.ring .bgc{stroke:rgba(0,0,0,.14)}.ring .fgc{stroke:#0b0b0b;stroke-linecap:round;transition:stroke-dashoffset .4s}
+.ring text{font:800 14px "Schibsted Grotesk",sans-serif;fill:#0b0b0b}
+.strip{height:8px;background:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.chip{font:600 14px/1 "Schibsted Grotesk",sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer}
+.chip span{opacity:.6;margin-left:4px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.err[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{border:2px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--bg)}
+.prog{height:6px;background:var(--line)}.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.ctop{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1.5px solid var(--line)}
+.tag{font-weight:600;font-size:14px}
+.kind{font-size:13px;background:var(--accsoft);color:var(--ink);border-radius:6px;padding:4px 10px;font-weight:600;white-space:nowrap}
+.cnt{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cbody{padding:22px 20px}
+.q{font-size:clamp(19px,2.4vw,24px);line-height:1.3;font-weight:600;margin:0 0 18px;text-wrap:balance}
+body.theory .q{font-size:clamp(21px,2.8vw,28px);font-weight:800;letter-spacing:-.01em}
+.ed{background:var(--code);border-radius:12px;overflow:hidden;margin:0 0 18px}
+.edh{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#18211c;color:#8fa79b;font:13px "JetBrains Mono",monospace}
+.edh i{width:11px;height:11px;border-radius:50%;background:#3a4a42}.edh i:first-child{background:#ff6b81}.edh i:nth-child(2){background:#f5c451}.edh i:nth-child(3){background:#3fd69b}
+.edh span{margin-left:8px}
+pre{margin:0;color:var(--codeink);overflow-x:auto;font:14.5px/1.8 "JetBrains Mono",ui-monospace,monospace;padding:14px 18px 14px 0;counter-reset:ln}
+pre .r{display:block;padding-left:56px;position:relative;white-space:pre}
+pre .r::before{counter-increment:ln;content:counter(ln);position:absolute;left:0;width:40px;text-align:right;color:#4f6158}
+.kw{color:#6ee7b7;font-weight:600}.str{color:#ffc2d1}.cm{color:#7d8f86}
+.bl{font:600 14.5px/1 "JetBrains Mono",ui-monospace,monospace;background:#1f2d26;color:#fff;border:0;border-bottom:2px solid var(--em);border-radius:4px 4px 0 0;padding:4px 5px;margin:0 1px}
+.bl::placeholder{color:#6c8279}
+.bl.ok{border-color:#3fd69b;background:#0f3a28}.bl.no{border-color:#ff7a92;background:#47101e}
+.fix{color:#3fd69b;font-size:12.5px;margin-left:3px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;font:16px/1.4 "Schibsted Grotesk",sans-serif;width:100%;min-height:64px;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt i{font-style:normal;font-weight:800;flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--accsoft);font-size:14px}
+.opt.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt.ok{border-color:var(--em);background:color-mix(in srgb,var(--em) 18%,var(--bg))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.lines{padding:8px 0}
+.ln{display:flex;gap:16px;width:100%;text-align:left;border:0;background:none;color:var(--codeink);font:14.5px/1.6 "JetBrains Mono",monospace;padding:5px 18px 5px 0;cursor:pointer;white-space:pre;min-height:38px;align-items:center}
+.ln:hover:not(:disabled){background:#1a2520}.ln u{text-decoration:none;color:#4f6158;flex:none;width:40px;text-align:right}
+.ln.sel{background:#2b3a33;box-shadow:inset 4px 0 0 #fff}.ln.ok{background:#0f3a28;box-shadow:inset 4px 0 0 #3fd69b}.ln.no{background:#47101e;box-shadow:inset 4px 0 0 #ff7a92}
+.ordz{display:grid;gap:12px;margin-bottom:18px}
+.olab{font-size:13px;color:var(--mut);margin:0 0 6px}
+.pool,.seq{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border-radius:12px;border:1.5px dashed var(--line)}
+.seq{border-style:solid;background:var(--surf)}
+.tok{font:600 14px/1.2 "JetBrains Mono",monospace;padding:9px 12px;border-radius:9px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:42px}
+.seq .tok b{color:var(--acc);margin-right:6px}
+.tok.ok{border-color:var(--em)}.tok.no{border-color:var(--bad);color:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:800 16px/1 "Schibsted Grotesk",sans-serif;min-height:48px;padding:0 22px;border-radius:11px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:var(--bg);color:var(--ink);font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.fb{margin-top:18px;border-radius:12px;padding:16px 18px;background:var(--pink);color:var(--pinkink);border-left:6px solid var(--bad)}
+.fb.good{background:color-mix(in srgb,var(--em) 18%,var(--bg));color:var(--ink);border-left-color:var(--em)}
+.fb.info{border-left-color:var(--ink)}
+.fb h3{margin:0 0 4px;font-size:17px}
+.fb p{margin:0}
+code{font:600 .9em "JetBrains Mono",monospace;background:color-mix(in srgb,currentColor 10%,transparent);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.keys{font-size:13px;color:var(--mut);margin:12px 0 0}
+.empty{padding:36px 20px;text-align:center}
+aside h2{font-size:20px;margin:0 0 4px;font-weight:800}
+aside .note{font-size:14px;color:var(--mut);margin:0 0 12px}
+.topics{display:grid;gap:2px}
+.tp{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:left;width:100%;padding:8px 10px;border-radius:9px;border:0;background:none;color:var(--ink);font:14px/1.3 "Schibsted Grotesk",sans-serif;cursor:pointer;min-height:44px}
+.tp:hover{background:var(--surf)}
+.tp[aria-pressed=false]{opacity:.5}
+.tp .cb{width:18px;height:18px;border-radius:5px;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px;line-height:1}
+.tp[aria-pressed=true] .cb{background:var(--acc);border-color:var(--acc);color:#fff}
+.tp .pc{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tp .m{grid-column:2/4;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.tp .m i{display:block;height:100%;background:var(--acc)}
+.tp.empty0{display:none}
+.tlinks{display:flex;gap:16px;margin:10px 0 0;font-size:14px}
+.tlinks button{background:none;border:0;color:var(--ink);font:600 14px "Schibsted Grotesk",sans-serif;cursor:pointer;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.reset{margin-top:18px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tab{padding:12px 14px 14px;grid-template-columns:minmax(0,1fr)}.ring{display:none}.tab p{font-size:13px}.stats{gap:16px}.st b{font-size:20px}.cbody{padding:16px 14px}.opts{grid-template-columns:minmax(0,1fr)}pre{font-size:13px}pre .r{padding-left:40px}pre .r::before{width:28px}.bl{font-size:13px}.ln{font-size:13px}.ln u{width:28px}}
+@media(prefers-reduced-motion:no-preference){.card.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body class="practice">
+<header>
+  <div class="hin">
+    <div class="hrow">
+      <div>
+        <h1>SQL тренажер</h1>
+        <p class="sub" id="sub">Усі теми з дошки SQL у Trello</p>
+      </div>
+      <div class="stats">
+        <div class="st"><b id="sDone">0</b><span>засвоєно в режимі</span></div>
+        <div class="st"><b id="sAcc">—</b><span>точність</span></div>
+        <div class="st"><b id="sStreak">0</b><span>серія</span></div>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab t" role="tab" id="tabT" data-tab="theory" type="button">
+        <h2>Теорія</h2><p id="tT">Питання з вибором і порядок дій</p>
+        <svg class="ring" viewBox="0 0 58 58"><circle class="bgc" cx="29" cy="29" r="24"/><circle class="fgc" id="rT" cx="29" cy="29" r="24" transform="rotate(-90 29 29)"/><text id="rTt" x="29" y="34" text-anchor="middle">0%</text></svg>
+      </button>
+      <button class="tab p" role="tab" id="tabP" data-tab="practice" type="button">
+        <h2>Практика</h2><p id="tP">Код з пропусками і пошук помилок</p>
+        <svg class="ring" viewBox="0 0 58 58"><circle class="bgc" cx="29" cy="29" r="24"/><circle class="fgc" id="rP" cx="29" cy="29" r="24" transform="rotate(-90 29 29)"/><text id="rPt" x="29" y="34" text-anchor="middle">0%</text></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="strip"></div>
+
+<div class="wrap">
+  <main>
+    <div class="bar" id="modes"></div>
+    <div class="card" id="card"></div>
+    <p class="keys" id="keys"></p>
+  </main>
+  <aside>
+    <h2>Теми</h2>
+    <p class="note">Розділи дошки. Познач, що ганяти; смужка — частка правильно розв'язаних завдань у цьому режимі.</p>
+    <div class="topics" id="topics"></div>
+    <div class="tlinks"><button id="allOn" type="button">Усі теми</button><button id="allOff" type="button">Жодної</button></div>
+    <div class="reset"><button class="chip" id="resetBtn" type="button">Скинути прогрес режиму</button></div>
+  </aside>
+</div>
+
+<script>
+{
+const TOPICS=["⚡ Шаблони запитів","01 · Основи SQL","02 · Типи даних і NULL","03 · DML — INSERT / UPDATE / DELETE","04 · SELECT і фільтрація","05 · Функції та CASE","06 · Агрегації — GROUP BY / HAVING","07 · JOIN та Set Operations","08 · Підзапити та CTE","09 · Window Functions","10 · DDL та Constraints","11 · Транзакції, Views, Procedures, Triggers","12 · Database Design і DWH","13 · Indexes та Performance","14 · Data Engineering — SQL"].map(s=>s.replace("⚡ ",""));
+const Q=[];
+const F=(t,q,c,e)=>Q.push({k:"fill",t,q,c,e});
+const M=(t,q,o,e,c)=>Q.push({k:"mc",t,q,o,e,c});
+const B=(t,q,c,a,e)=>Q.push({k:"bug",t,q,c,a:[].concat(a),e});
+const O=(t,q,items,e)=>Q.push({k:"ord",t,q,items,e});
+
+/* ===== 0 · Шаблони ===== */
+F(0,"Пагінація: третя сторінка по 20 рядків (PostgreSQL).",`SELECT order_id, order_date, amount
+FROM orders
+ORDER BY order_id
+[[LIMIT]] 20 [[OFFSET]] 40;`,"Сторінка 3 = пропустити 2×20 = 40 рядків. У SQL Server: `OFFSET 40 ROWS FETCH NEXT 20 ROWS ONLY`.");
+F(0,"Замовлення за останні 30 днів.",`SELECT * FROM orders
+WHERE order_date >= [[CURRENT_DATE]] - [[INTERVAL]] '30 days';`,"`CURRENT_DATE - INTERVAL '30 days'`. У SQL Server: `DATEADD(day, -30, CAST(GETDATE() AS date))`.");
+F(0,"Замовлення поточного місяця діапазоном [start, end).",`SELECT * FROM orders
+WHERE order_date >= [[DATE_TRUNC]]('month', CURRENT_DATE)
+  AND order_date [[<]] DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '[[1 month|1 months|1 mon]]';`,"Початок місяця включно, початок наступного — строго менше. Так працює індекс і нічого не губиться.");
+M(0,"Чому `BETWEEN '2026-01-01' AND '2026-01-31'` погано для колонки TIMESTAMP?",["Загубляться записи 31 січня після 00:00","BETWEEN не включає межі","BETWEEN не працює з датами","Запит завжди повертає порожній результат"],"`'2026-01-31'` = `2026-01-31 00:00:00`, тому все, що пізніше опівночі 31-го, не потрапляє. Бери `>= '2026-01-01' AND < '2026-02-01'`.");
+F(0,"Top-N: два найбільші замовлення кожного клієнта.",`SELECT *
+FROM (
+  SELECT o.*,
+         [[ROW_NUMBER]]() OVER ([[PARTITION BY]] customer_id
+                                ORDER BY amount DESC) AS rn
+  FROM orders o
+) x
+WHERE rn [[<=]] 2;`,"ROW_NUMBER нумерує рядки всередині кожного клієнта, зовнішній запит залишає rn ≤ N. N = 1 → «останній / найкращий запис».");
+F(0,"Останнє замовлення кожного клієнта коротким PostgreSQL-способом.",`SELECT [[DISTINCT ON]] (customer_id) *
+FROM orders
+ORDER BY customer_id, order_date [[DESC]];`,"`DISTINCT ON (key)` бере перший рядок кожної групи за порядком ORDER BY — тому дата спадає.");
+F(0,"Running total, ковзне середнє за 3 дні і частка від загального.",`SELECT order_date, revenue,
+       SUM(revenue) OVER (ORDER BY order_date) AS running_total,
+       AVG(revenue) OVER (ORDER BY order_date
+            [[ROWS]] BETWEEN [[2]] PRECEDING AND [[CURRENT ROW]]) AS moving_avg_3,
+       revenue * 100.0 / SUM(revenue) [[OVER]] () AS pct_of_total
+FROM daily;`,"Ковзне за 3 = поточний + 2 попередні. Порожній `OVER ()` — вікно на всю таблицю, звідси частка від загального.");
+F(0,"Зміна місяць до місяця у відсотках без ділення на нуль.",`SELECT month, value,
+       ROUND((value - [[LAG]](value) OVER (ORDER BY month)) * 100.0
+             / [[NULLIF]](LAG(value) OVER (ORDER BY month), 0), 1) AS pct_change
+FROM m;`,"LAG бере попередній місяць, `NULLIF(x, 0)` перетворює 0 на NULL і захищає від ділення на нуль.");
+M(0,"Як порахувати YoY для помісячних даних через LAG?",["`LAG(value, 12) OVER (ORDER BY month)`","`LAG(value, 1) OVER (ORDER BY year)`","`LEAD(value, 12) OVER (ORDER BY month)`","`LAG(value) OVER (PARTITION BY month)`"],"Рік тому = 12 рядків назад, якщо в кожному рядку один місяць.");
+F(0,"Інтервал між замовленнями клієнта в днях.",`SELECT customer_id, order_date,
+       order_date - LAG(order_date) OVER ([[PARTITION BY]] customer_id [[ORDER BY]] order_date) AS days_since_prev
+FROM orders;`,"Партиція по клієнту, сортування за датою, LAG — попереднє замовлення того самого клієнта.");
+F(0,"PostgreSQL UPSERT зі staging-таблиці.",`INSERT INTO customers (customer_id, name, email)
+SELECT customer_id, name, email
+FROM stg_customers
+ON [[CONFLICT]] (customer_id) DO [[UPDATE]]
+SET name  = [[EXCLUDED]].name,
+    email = EXCLUDED.email;`,"`EXCLUDED` — це рядок, який ми намагалися вставити. Конфлікт перевіряється по унікальному ключу.");
+F(0,"MERGE (PostgreSQL 15+, SQL Server).",`MERGE INTO target t
+[[USING]] staging s
+  ON t.id = s.id
+WHEN [[MATCHED]] THEN
+  UPDATE SET value = s.value
+WHEN [[NOT MATCHED]] THEN
+  INSERT (id, value) VALUES (s.id, s.value);`,"Збіг → UPDATE, немає збігу → INSERT. У SQL Server MERGE обов'язково закінчується `;`.");
+M(0,"Навіщо в UPSERT умова `WHERE (t.name, t.email) IS DISTINCT FROM (EXCLUDED.name, EXCLUDED.email)`?",["Оновлювати лише реально змінені рядки, з NULL-safe порівнянням","Щоб вставити дублікати","Щоб прискорити INSERT нових рядків","Щоб видалити рядки, яких немає у staging"],"`IS DISTINCT FROM` порівнює з урахуванням NULL (NULL vs NULL = не відрізняються), тож не робимо зайвих UPDATE.");
+M(0,"Що означає ідемпотентне завантаження?",["Повторний запуск дає той самий результат: без дублікатів і зламаних даних","Завантаження виконується лише один раз","Завантаження йде паралельно в кілька потоків","Дані завжди перезаписуються повністю"],"Ключові інструменти: стабільний business key, MERGE / UPSERT і контроль watermark.");
+F(0,"Пакет перевірок якості: дублікати email і порожні email.",`SELECT 'unique: customers.email' AS check_name, COUNT(*) AS failed_rows
+FROM (SELECT email FROM customers
+      GROUP BY email [[HAVING]] COUNT(*) > 1) d
+[[UNION ALL]]
+SELECT 'not_null: customers.email', COUNT(*)
+FROM customers WHERE email [[IS NULL]];`,"Кожен рядок результату — одна перевірка. UNION ALL склеює їх в один звіт.");
+M(0,"Що має бути в колонці `failed_rows` після успішного ETL-кроку?",["0 у кожній перевірці","Кількість рядків у таблиці","1 у кожній перевірці","NULL"],"Перевірка рахує порушення, тож хороший результат — нуль рядків-порушників.");
+F(0,"Рекурсивний CTE: оргструктура від директора вниз.",`WITH [[RECURSIVE]] org AS (
+  SELECT employee_id, manager_id, name, 1 AS level
+  FROM employees
+  WHERE manager_id [[IS NULL]]
+  [[UNION ALL]]
+  SELECT e.employee_id, e.manager_id, e.name, o.level + 1
+  FROM employees e
+  JOIN org o ON e.manager_id = o.[[employee_id]]
+)
+SELECT * FROM org;`,"Якір — корінь (немає менеджера). Рекурсивна частина приєднує дітей поточного рівня. У SQL Server слово RECURSIVE не пишуть.");
+M(0,"Gaps & islands: чому `d - ROW_NUMBER()` дає ключ серії?",["Поки дні йдуть підряд, різниця дата − номер рядка лишається сталою","ROW_NUMBER скидається на кожному пропуску","Це випадкове число для групування","Бо дата завжди більша за номер рядка"],"Дата росте на 1 і номер росте на 1 — різниця не змінюється. Пропуск дня зсуває різницю і починає новий «острів».");
+F(0,"Сесії: новий сеанс після 30 хвилин тиші.",`WITH marked AS (
+  SELECT user_id, event_time,
+         CASE WHEN event_time - [[LAG]](event_time) OVER (PARTITION BY user_id ORDER BY event_time)
+                   <= INTERVAL '30 minutes'
+              THEN 0 ELSE 1 END AS is_new_session
+  FROM events
+)
+SELECT *,
+       [[SUM]](is_new_session) OVER (PARTITION BY user_id ORDER BY event_time) AS session_id
+FROM marked;`,"Позначаємо 1 там, де почалася нова сесія, а наростаючий SUM цих одиниць дає номер сесії.");
+F(0,"Когорти: місяць першого замовлення і відсоток утримання.",`WITH first_order AS (
+  SELECT customer_id,
+         DATE_TRUNC('month', [[MIN]](order_date))::date AS cohort_month
+  FROM orders
+  GROUP BY customer_id
+)
+...
+ROUND(active_customers * 100.0
+      / [[FIRST_VALUE]](active_customers) OVER (PARTITION BY cohort_month ORDER BY month_n), 1) AS retention_pct`,"Когорта = місяць першої покупки. Розмір когорти — значення в місяці 0, тобто FIRST_VALUE.");
+F(0,"Метрики по днях без «дір» за останні 14 днів.",`SELECT d::date AS day,
+       COUNT(o.order_id) AS orders_cnt,
+       [[COALESCE]](SUM(o.amount), 0) AS revenue
+FROM [[generate_series]](CURRENT_DATE - 13, CURRENT_DATE, INTERVAL '1 day') AS d
+[[LEFT JOIN]] orders o ON o.order_date = d::date
+GROUP BY d
+ORDER BY d;`,"generate_series створює календар, LEFT JOIN зберігає дні без замовлень, COALESCE замінює NULL на 0.");
+F(0,"Помісячні метрики (PostgreSQL).",`SELECT [[DATE_TRUNC]]('month', order_date)::date AS month,
+       COUNT(*)    AS orders_cnt,
+       SUM(amount) AS revenue
+FROM orders
+GROUP BY [[1]]
+ORDER BY 1;`,"`GROUP BY 1` = групувати за першою колонкою SELECT. У SQL Server 2022+: `DATETRUNC(month, d)`.");
+F(0,"Умовна агрегація: статуси замовлень по клієнтах у колонках.",`SELECT customer_id,
+       COUNT(*) [[FILTER]] (WHERE status = 'delivered') AS delivered,
+       SUM([[CASE]] WHEN status <> 'cancelled' THEN amount ELSE 0 [[END]]) AS net_revenue
+FROM orders
+GROUP BY customer_id;`,"`FILTER (WHERE ...)` — PostgreSQL; `SUM(CASE WHEN ... END)` працює всюди.");
+F(0,"Показати всі рядки-дублікати по email разом з кількістю.",`SELECT *
+FROM (
+  SELECT t.*,
+         COUNT(*) OVER ([[PARTITION BY]] email) AS dup_cnt
+  FROM customers t
+) x
+WHERE dup_cnt [[>]] 1;`,"Віконний COUNT не згортає рядки, тож бачимо кожен дублікат, а не лише групу.");
+F(0,"Видалити дублікати, залишивши найсвіжіший запис.",`DELETE FROM customers
+WHERE customer_id IN (
+  SELECT customer_id
+  FROM (
+    SELECT customer_id,
+           ROW_NUMBER() OVER (PARTITION BY email
+                              ORDER BY created_at [[DESC]]) AS rn
+    FROM customers
+  ) x
+  WHERE rn [[>]] 1
+);`,"Найсвіжіший отримує rn = 1 (сортування DESC), видаляємо все з rn > 1.");
+B(0,"Мета — перевести в shipped лише нові замовлення. Який рядок небезпечний?",`BEGIN;
+SELECT * FROM orders WHERE status = 'new';
+UPDATE orders
+SET status = 'shipped';
+COMMIT;`,4,"UPDATE без WHERE змінює всю таблицю. Треба `SET status = 'shipped' WHERE status = 'new'` — той самий WHERE, що й у перевірочному SELECT.");
+B(0,"Потрібні всі клієнти, навіть з нулем доставлених замовлень. Де помилка?",`SELECT c.name, COUNT(o.order_id) AS delivered_cnt
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.status = 'delivered'
+GROUP BY c.name;`,4,"Фільтр по правій таблиці у WHERE прибирає рядки з NULL — LEFT JOIN стає INNER. Умову треба перенести в ON: `... AND o.status = 'delivered'`.");
+M(0,"Що поверне `WHERE id NOT IN (SELECT customer_id FROM orders)`, якщо в підзапиті є хоча б один NULL?",["Порожній результат","Усіх клієнтів","Лише клієнтів з NULL","Помилку виконання"],"`x NOT IN (1, NULL)` дає UNKNOWN, а не TRUE. Тому для anti-join бери NOT EXISTS.");
+M(0,"Яке правило перед UPDATE / DELETE / MERGE з картки шаблонів?",["Спочатку запусти той самий WHERE як SELECT, потім зміну в транзакції","Спочатку зроби DROP TABLE резервної копії","Завжди вимикай індекси","Пиши зміну без WHERE, а потім фільтруй"],"Подивись, які рядки зачепиш, і роби зміну між BEGIN і COMMIT, щоб мати шанс на ROLLBACK.");
+F(0,"Інкремент по watermark: після завантаження зсунути позначку.",`UPDATE etl_watermarks
+SET last_loaded_at = (SELECT [[MAX]](created_at) FROM stg_customers)
+WHERE table_name = 'customers';`,"Watermark = максимальна дата вже завантажених даних; наступний запуск бере лише те, що новіше.");
+
+/* ===== 1 · Основи ===== */
+M(1,"Яка ієрархія об'єктів правильна?",["Server → Database → Schema → Table","Database → Server → Table → Schema","Schema → Database → Table → Server","Table → Schema → Database → Server"],"Сервер містить бази, база — схеми, схема — таблиці.");
+M(1,"До якої категорії належить TRUNCATE?",["DDL","DML","DQL","TCL"],"DDL — структура: CREATE, ALTER, DROP, TRUNCATE.");
+M(1,"До якої категорії належать GRANT і REVOKE?",["DCL","DDL","TCL","DML"],"DCL — права доступу.");
+M(1,"SAVEPOINT, COMMIT, ROLLBACK — це…",["TCL","DCL","DDL","DQL"],"TCL — керування транзакціями.");
+M(1,"До якої категорії належить MERGE?",["DML","DDL","DCL","TCL"],"DML — зміна даних: INSERT, UPDATE, DELETE, MERGE.");
+M(1,"«Одна характеристика запису, наприклад email» — це…",["Колонка","Рядок","Схема","Таблиця"],"Рядок — один запис, колонка — одна його характеристика.");
+M(1,"Що таке DBMS?",["Система, що стоїть між клієнтом/застосунком і самою БД та керує нею","Мова запитів","Один файл з таблицею","Тип індексу"],"PostgreSQL, MySQL, SQL Server — це реляційні DBMS.");
+M(1,"Що таке schema?",["Логічний простір для таблиць та інших об'єктів","Один рядок таблиці","Резервна копія бази","Тип даних"],"Наприклад, `Sales.Orders` — таблиця Orders у схемі Sales.");
+M(1,"Який тип БД НЕ згадується в матеріалі?",["Spreadsheet","Document","Key-value","Graph"],"У матеріалі: relational, document, key-value, graph, column-based.");
+O(1,"Розстав типовий життєвий цикл даних з картки «Категорії SQL».",["CREATE TABLE","INSERT","SELECT","UPDATE","COMMIT"],"Спочатку структура (DDL), потім дані (DML), читання (DQL), зміна і підтвердження транзакції (TCL).");
+F(1,"Команди з кожної категорії.",`-- DQL
+[[SELECT]] column1 FROM table_name;
+-- DDL
+[[ALTER]] TABLE table_name ADD COLUMN c INT;
+-- DCL
+[[GRANT]] SELECT ON table_name TO role_name;
+-- TCL
+[[ROLLBACK]];`,"DQL — читання, DDL — структура, DCL — права, TCL — транзакції.");
+
+/* ===== 2 · Типи даних ===== */
+M(2,"Який тип брати для грошей, щоб не було похибок округлення?",["NUMERIC / DECIMAL","REAL","DOUBLE PRECISION","TEXT"],"NUMERIC — точне десяткове число. REAL/DOUBLE — з плаваючою точкою, можуть давати похибки.");
+M(2,"Дата і час з урахуванням часового поясу в PostgreSQL:",["TIMESTAMPTZ","TIMESTAMP","DATE","INTERVAL"],"Для Data Engineer часові типи критичні; TIMESTAMPTZ зберігає момент часу однозначно.");
+M(2,"Що зберігає INTERVAL?",["Тривалість, наприклад «7 днів»","Дату без часу","Діапазон чисел","Час без дати"],"`order_date + INTERVAL '7 days'`.");
+M(2,"Найбільший цілочисельний тип з картки:",["BIGINT","INTEGER","SMALLINT","NUMERIC"],"SMALLINT < INTEGER < BIGINT.");
+M(2,"Який тип краще для напівструктурованих даних у PostgreSQL?",["JSONB","TEXT","XML","BYTEA"],"JSONB — бінарний JSON, його можна індексувати й швидко запитувати.");
+F(2,"Підстав типи в CREATE TABLE.",`CREATE TABLE example (
+  id          BIGINT,
+  price       [[NUMERIC|DECIMAL]](10,2),
+  name        VARCHAR(100),
+  is_active   [[BOOLEAN|BOOL]],
+  created_at  TIMESTAMP,
+  metadata    [[JSONB]],
+  external_id [[UUID]]
+);`,"Гроші — NUMERIC(10,2), прапорець — BOOLEAN, метадані — JSONB, зовнішній ідентифікатор — UUID.");
+F(2,"Стандартне перетворення типу.",`SELECT [[CAST]]('2026-09-06' [[AS]] DATE);`,"`CAST(value AS data_type)`; у PostgreSQL ще `'2026-09-06'::date`.");
+M(2,"Чим CHAR(n) відрізняється від VARCHAR(n)?",["CHAR має фіксовану довжину і доповнює пробілами, VARCHAR — змінну до n","Нічим","VARCHAR не має обмеження довжини","CHAR зберігає лише цифри"],"Для кодів фіксованої довжини (`country_code CHAR(2)`) підходить CHAR, для решти — VARCHAR або TEXT.");
+
+/* ===== 3 · DML ===== */
+F(3,"Вставка кількох рядків одним запитом.",`[[INSERT INTO]] users (name, email)
+[[VALUES]]
+  ('Anna', 'anna@example.com'),
+  ('Max',  'max@example.com');`,"Кілька кортежів через кому в одному VALUES.");
+F(3,"Скопіювати старі замовлення в архів.",`INSERT INTO archive_orders (id, amount)
+[[SELECT]] id, amount
+FROM orders
+WHERE created_at < '2025-01-01';`,"`INSERT ... SELECT` — без VALUES, рядки беруться з запиту.");
+M(3,"Чому в INSERT завжди варто вказувати список колонок?",["Запит не зламається, якщо в таблицю додадуть нову колонку","Так швидше працює індекс","Інакше не можна вставити NULL","Без нього INSERT не компілюється"],"Без списку SQL очікує значення для всіх колонок у порядку створення.");
+F(3,"Оновити статус і бали клієнта 42.",`[[UPDATE]] customers
+[[SET]] status = 'active',
+    score = 100
+[[WHERE]] customer_id = 42;`,"Без WHERE оновляться всі рядки.");
+F(3,"Видалити прострочені сесії.",`[[DELETE FROM]] sessions
+WHERE expires_at < [[CURRENT_DATE]];`,"Перед DELETE запусти `SELECT * FROM sessions WHERE ...` з тією ж умовою.");
+F(3,"Оновлення з поверненням змінених рядків (PostgreSQL).",`UPDATE orders
+SET status = 'shipped', updated_at = now()
+WHERE status = 'new'
+[[RETURNING]] order_id, status;`,"У SQL Server аналог — `OUTPUT inserted.order_id`.");
+F(3,"Найпростіший UPSERT у PostgreSQL.",`INSERT INTO table_name (id, value)
+VALUES (1, 'new')
+ON CONFLICT ([[id]]) DO UPDATE SET value = [[EXCLUDED]].value;`,"Конфлікт по унікальному ключу id → оновлюємо value значенням, яке намагались вставити.");
+B(3,"Де помилка?",`INSERT INTO products (product_id, product, category, price)
+VALUES (10, 'Chair', 'Furniture', 150),
+       (11, 'Lamp', 40);`,3,"Кількість значень має відповідати кількості колонок: у третьому рядку 3 значення замість 4.");
+M(3,"`BEGIN; DELETE FROM products WHERE product_id IN (10, 11); ROLLBACK;` — що станеться?",["Нічого не зміниться","Рядки видаляться назавжди","Видалиться вся таблиця","Помилка: ROLLBACK після DELETE заборонений"],"ROLLBACK скасовує все, що зроблено з моменту BEGIN.");
+F(3,"Створити порожню копію структури таблиці (PostgreSQL).",`CREATE TABLE orders_archive ([[LIKE]] orders);`,"`LIKE` копіює колонки й типи без даних.");
+M(3,"Яка СУБД використовує MERGE, а для типового UPSERT також має `INSERT ... ON CONFLICT`?",["PostgreSQL","SQL Server","Обидві однаково","Жодна"],"SQL Server — MERGE; PostgreSQL — MERGE (15+) і ON CONFLICT.");
+
+/* ===== 4 · SELECT і фільтрація ===== */
+O(4,"Логічний порядок ВИКОНАННЯ запиту.",["FROM / JOIN","WHERE","GROUP BY","HAVING","SELECT","DISTINCT","ORDER BY","LIMIT"],"Звідси: alias із SELECT не видно у WHERE, але видно в ORDER BY.");
+O(4,"Порядок НАПИСАННЯ частин запиту.",["SELECT","FROM","JOIN","WHERE","GROUP BY","HAVING","ORDER BY","LIMIT"],"Пишемо з SELECT, але виконується все з FROM.");
+M(4,"Де можна використати alias, заданий у SELECT?",["В ORDER BY, але не у WHERE","У WHERE, але не в ORDER BY","І у WHERE, і в ORDER BY","Ніде, крім SELECT"],"WHERE виконується до SELECT, ORDER BY — після.");
+B(4,"Де помилка?",`SELECT order_id,
+       amount * 0.2 AS tax
+FROM orders
+WHERE tax > 10
+ORDER BY tax DESC;`,4,"Alias `tax` ще не існує на етапі WHERE. Пиши `WHERE amount * 0.2 > 10` (в ORDER BY alias можна).");
+B(4,"Шукаємо клієнтів без email. Де помилка?",`SELECT *
+FROM customers
+WHERE email = NULL;`,3,"`= NULL` ніколи не дає TRUE. Тільки `IS NULL` / `IS NOT NULL`.");
+B(4,"Потрібні клієнти з USA або Germany, у яких score > 500. Де помилка?",`SELECT *
+FROM customers
+WHERE country = 'USA' OR country = 'Germany'
+  AND score > 500;`,3,"AND має вищий пріоритет за OR, тож USA потрапляє без перевірки score. Потрібні дужки: `(country = 'USA' OR country = 'Germany') AND score > 500`, або `country IN (...)`.");
+F(4,"Шаблони LIKE.",`WHERE first_name LIKE 'A[[%]]'    -- починається на A
+WHERE first_name LIKE '[[_]]ohn'  -- рівно 1 символ + ohn`,"`%` — 0 або більше будь-яких символів, `_` — рівно один.");
+M(4,"Що робить `ILIKE` у PostgreSQL?",["LIKE без урахування регістру","LIKE з регулярними виразами","Інвертований LIKE","LIKE лише для чисел"],"У SQL Server аналог — `LOWER(name) LIKE 'an%'`.");
+M(4,"`WHERE score BETWEEN 100 AND 500` — чи потрапить score = 500?",["Так, межі включені","Ні, верхня межа виключена","Ні, обидві межі виключені","Залежить від індексу"],"BETWEEN включає обидві межі.");
+M(4,"Як у SQL Server взяти 10 останніх замовлень?",["`SELECT TOP 10 * FROM orders ORDER BY created_at DESC`","`SELECT * FROM orders ORDER BY created_at DESC LIMIT 10`","`SELECT FIRST 10 * FROM orders`","`SELECT * FROM orders LIMIT 10 DESC`"],"LIMIT — PostgreSQL/MySQL, TOP — SQL Server, FETCH FIRST — стандарт.");
+F(4,"Стандартний SQL замість LIMIT.",`SELECT * FROM orders
+ORDER BY created_at DESC
+[[FETCH]] FIRST 10 ROWS [[ONLY]];`,"`FETCH FIRST n ROWS ONLY` — стандарт SQL.");
+M(4,"Що поверне `LIMIT 10` без ORDER BY?",["Якісь 10 рядків, порядок не гарантований","Перші 10 вставлених рядків","10 рядків з найменшим PK","Помилку"],"Без ORDER BY «перші» не мають сенсу.");
+F(4,"Унікальні країни, відсортовані.",`SELECT [[DISTINCT]] country
+FROM customers
+ORDER BY country;`,"DISTINCT прибирає дублікати комбінацій вибраних колонок.");
+M(4,"WHERE vs HAVING:",["WHERE фільтрує рядки до GROUP BY, HAVING — групи після","Однакові, різниця лише в синтаксисі","HAVING працює до WHERE","WHERE працює лише з агрегатами"],"`WHERE salary > 4000` vs `HAVING AVG(salary) > 4000`.");
+M(4,"Чому в production не радять `SELECT *`?",["Тягне зайві колонки й ламається від змін структури — краще явно вибрати потрібні","SELECT * заборонений стандартом","Він не працює з JOIN","Він повертає рядки без порядку"],"Явний список колонок — менше даних і передбачувана поведінка.");
+
+/* ===== 5 · Функції та CASE ===== */
+M(5,"Що поверне `COALESCE(NULL, NULL, 7, 3)`?",["7","NULL","3","Помилку"],"COALESCE повертає перше не-NULL значення.");
+M(5,"Що поверне `NULLIF(5, 5)`?",["NULL","5","0","TRUE"],"NULLIF повертає NULL, якщо значення однакові, інакше — перше.");
+M(5,"Яка функція заміни NULL є саме SQL Server-варіантом?",["ISNULL()","IFNULL()","COALESCE()","NVL()"],"IFNULL — MySQL/SQLite. Для переносимого SQL — COALESCE.");
+F(5,"Текстові функції.",`SELECT [[CONCAT]](first_name, ' ', last_name) AS full_name FROM customers;
+SELECT [[TRIM]]('   John   ');                 -- 'John'
+SELECT [[REPLACE]]('123-456-7890', '-', '');   -- '1234567890'
+SELECT [[UPPER]](first_name), LOWER(country) FROM customers;`,"У PostgreSQL довжина — LENGTH(), у SQL Server — LEN().");
+M(5,"`SELECT SUBSTRING('Maria', 2, 3)` повертає…",["'ari'","'Mar'","'ria'","'ar'"],"З 2-го символу, 3 символи.");
+M(5,"`LEFT('Maria', 2)` і `RIGHT('Maria', 2)` повертають…",["'Ma' і 'ia'","'Ma' і 'ri'","'ar' і 'ia'","'M' і 'a'"],"LEFT — з початку, RIGHT — з кінця.");
+M(5,"`CEIL(12.1)`, `FLOOR(12.9)`, `MOD(10, 3)` — результати:",["13, 12, 1","12, 13, 1","13, 13, 3","12, 12, 0"],"CEIL — вгору, FLOOR — вниз, MOD — залишок.");
+M(5,"Випадкове число: PostgreSQL vs SQL Server.",["RANDOM() vs RAND()","RAND() vs RANDOM()","RANDOM() в обох","NEWID() в обох"],"Назва залежить від СУБД.");
+F(5,"Дати в PostgreSQL.",`SELECT [[EXTRACT]](YEAR FROM order_date);
+SELECT [[DATE_TRUNC]]('month', order_date);
+SELECT order_date + [[INTERVAL]] '7 days';`,"EXTRACT — частина дати, DATE_TRUNC — обрізати до початку періоду, INTERVAL — арифметика.");
+F(5,"Дати в SQL Server.",`SELECT [[DATEADD]](day, 7, OrderDate);
+SELECT [[DATEDIFF]](day, OrderDate, ShipDate);
+SELECT YEAR(OrderDate), MONTH(OrderDate), DAY(OrderDate);`,"DATEADD додає, DATEDIFF рахує різницю в заданих одиницях.");
+M(5,"Поточні дата і час разом:",["CURRENT_TIMESTAMP / NOW()","CURRENT_DATE","CURRENT_TIME","DATE_PART()"],"CURRENT_DATE — лише дата, CURRENT_TIME — лише час.");
+F(5,"CASE WHEN — сегмент замовлення.",`SELECT amount,
+  [[CASE]]
+    WHEN amount >= 1000 [[THEN]] 'high'
+    WHEN amount >= 500  THEN 'medium'
+    [[ELSE]] 'low'
+  [[END]] AS order_size
+FROM orders;`,"CASE … WHEN … THEN … ELSE … END. Використовується в SELECT, ORDER BY, агрегатах і UPDATE.");
+B(5,"Замовлення на 1500 отримує 'medium'. Чому?",`CASE
+  WHEN amount >= 100  THEN 'medium'
+  WHEN amount >= 1000 THEN 'high'
+  ELSE 'low'
+END AS order_size`,2,"CASE зупиняється на першій істинній умові. Найвужчу (>= 1000) треба ставити першою.");
+M(5,"Короткий запис перетворення типу в PostgreSQL:",["`value::type`","`CONVERT(type, value)`","`value AS type`","`TYPE(value)`"],"`'42'::int`. CONVERT(type, value [, style]) — SQL Server.");
+M(5,"`ROUND(amount, 2)` vs `TO_CHAR(amount, 'FM9999990.00')`:",["ROUND повертає число, TO_CHAR — текст","Обидва повертають текст","Обидва повертають число","ROUND повертає текст, TO_CHAR — число"],"Зберігай числа числами, форматуй на рівні звіту/BI.");
+F(5,"Форматування дати в текст.",`-- PostgreSQL
+[[TO_CHAR]](created_at, 'YYYY-MM-DD')
+-- SQL Server
+[[FORMAT]](created_at, 'yyyy-MM-dd')`,"Це текст для показу. `DATE_TRUNC` залишає значення датою.");
+M(5,"Як правильно відфільтрувати січень 2026?",["`WHERE d >= '2026-01-01' AND d < '2026-02-01'`","`WHERE TO_CHAR(d, 'YYYY-MM') = '2026-01'`","`WHERE MONTH(d) = 1`","`WHERE CAST(d AS TEXT) LIKE '2026-01%'`"],"Функція над колонкою у WHERE вимикає індекс. Діапазон по «голій» колонці — SARGable.");
+F(5,"Хеш SHA-256.",`SELECT [[SHA2]]('hello', [[256]]);`,"Також доступні 224, 384, 512. MD5 — 128 біт, SHA1 — 160 біт і застарілий.");
+M(5,"Чим зберігати паролі?",["Argon2 (або bcrypt, scrypt, PBKDF2)","SHA2(password, 256)","MD5(password)","SHA1(password)"],"Звичайні хеші занадто швидкі — їх легко перебрати brute-force.");
+M(5,"Hash vs Encryption:",["Хеш — одностороннє перетворення, шифрування можна розшифрувати ключем","Однакові речі","Хеш можна розшифрувати, шифрування — ні","Хеш завжди довший за дані"],"Для DE найчастіше: MD5() — простий hash key, SHA2() — сучасний.");
+M(5,"Скільки біт у MD5?",["128","160","256","512"],"MD5 — 128 біт, SHA1 — 160 біт, SHA-256 — 256 біт.");
+
+/* ===== 6 · Агрегації ===== */
+M(6,"Різниця між `COUNT(*)` і `COUNT(email)`:",["COUNT(*) рахує всі рядки, COUNT(email) — лише не-NULL","Різниці немає","COUNT(email) рахує унікальні","COUNT(*) пропускає NULL"],"Для унікальних — `COUNT(DISTINCT email)`.");
+F(6,"Відділи з середньою зарплатою понад 4000.",`SELECT department,
+       COUNT(*)    AS employee_count,
+       AVG(salary) AS avg_salary
+FROM employees
+[[GROUP BY]] department
+[[HAVING]] AVG(salary) > 4000;`,"HAVING фільтрує вже створені групи.");
+B(6,"Де помилка?",`SELECT department, AVG(salary)
+FROM employees
+WHERE AVG(salary) > 4000
+GROUP BY department;`,3,"Агрегати не можна у WHERE — він виконується до групування. Потрібен HAVING.");
+B(6,"Де помилка?",`SELECT country, city, COUNT(*)
+FROM customers
+GROUP BY country;`,[1,3],"Усе в SELECT, що не агрегат, має бути в GROUP BY. Або додай city в GROUP BY, або прибери його з SELECT.");
+F(6,"Унікальні клієнти серед замовлень.",`SELECT COUNT(*)                    AS orders_cnt,
+       COUNT([[DISTINCT]] customer_id) AS customers_cnt,
+       [[SUM]](amount)                 AS revenue,
+       ROUND([[AVG]](amount), 2)       AS avg_check
+FROM orders;`,"COUNT(DISTINCT col) — кількість унікальних значень.");
+M(6,"З якими типами працює AVG?",["Лише з числовими","З будь-якими","З числами і рядками","Лише з датами"],"COUNT — будь-які; SUM/AVG — числа; MIN/MAX — будь-які порівнювані типи.");
+M(6,"Чим window-агрегат відрізняється від GROUP BY?",["Рахує агрегат, не згортаючи рядки","Працює лише з датами","Завжди швидший","Нічим"],"GROUP BY згортає в summary rows, `SUM(...) OVER (...)` залишає кожен рядок.");
+M(6,"Таблиця з 5 рядками, у колонці score значення: 10, NULL, 20, NULL, 30. Що поверне AVG(score)?",["20","12","NULL","Помилку"],"Агрегати ігнорують NULL: (10+20+30)/3 = 20. Якщо NULL має бути нулем — `AVG(COALESCE(score, 0))` = 12.");
+
+/* ===== 7 · JOIN ===== */
+M(7,"users: Vitalii, Anna, Max. orders: 101 (user 1), 102 (user 2). Скільки рядків дасть `users LEFT JOIN orders`?",["3","2","5","6"],"Vitalii|500, Anna|800 і Max|NULL — клієнт без замовлень зберігається.");
+M(7,"Той самий приклад, але INNER JOIN:",["2","3","1","6"],"INNER — лише рядки зі збігом в обох таблицях.");
+M(7,"`CROSS JOIN` таблиць на 3 і 4 рядки дає…",["12 рядків","7 рядків","4 рядки","3 рядки"],"Декартів добуток: кожен з кожним.");
+M(7,"Який JOIN повертає всі рядки з обох таблиць?",["FULL OUTER JOIN","INNER JOIN","LEFT JOIN","CROSS JOIN"],"Немає пари → NULL з відповідного боку.");
+F(7,"Anti-join: рядки A, для яких немає пари в B.",`SELECT A.*
+FROM A
+[[LEFT JOIN]] B ON A.key = B.key
+WHERE B.key [[IS NULL]];`,"Альтернатива — `WHERE NOT EXISTS (SELECT 1 FROM B WHERE B.key = A.key)`.");
+M(7,"Що зробити з RIGHT JOIN для читабельності?",["Переписати як LEFT JOIN, помінявши таблиці місцями","Замінити на CROSS JOIN","Додати DISTINCT","Нічого, він завжди кращий"],"`A RIGHT JOIN B` = `B LEFT JOIN A`.");
+M(7,"Після JOIN orders (1:N) кількість рядків виросла втричі. Що сталося?",["Зв'язок 1:N множить рядки — перевіряй COUNT до і після","JOIN зламав індекс","Дані продублювались у таблиці","Це баг СУБД"],"Агрегуй до JOIN або перевіряй, по якому ключу з'єднуєш.");
+F(7,"Три таблиці: замовлення, клієнт (обов'язковий), продукт (може не знайтися).",`SELECT o.order_id, c.name AS customer, p.product, o.amount
+FROM orders o
+[[JOIN|INNER JOIN]] customers c [[ON]] c.customer_id = o.customer_id
+[[LEFT JOIN]] products p ON p.product_id = o.product_id;`,"Обов'язковий зв'язок — INNER, необов'язковий — LEFT.");
+F(7,"Усі клієнти й кількість замовлень, включно з нулем.",`SELECT c.customer_id, c.name,
+       COUNT([[o.order_id]]) AS orders_cnt
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.name;`,"`COUNT(*)` дав би 1 клієнту без замовлень (рядок з NULL теж рядок). `COUNT(o.order_id)` не рахує NULL → 0.");
+F(7,"ID з source_a, яких немає в source_b.",`SELECT id FROM source_a
+[[EXCEPT]]
+SELECT id FROM source_b;`,"UNION — об'єднання без дублів, UNION ALL — з дублями, INTERSECT — спільні, EXCEPT — різниця.");
+M(7,"UNION vs UNION ALL:",["UNION прибирає дублікати, UNION ALL — ні і зазвичай швидший","Однакові","UNION ALL прибирає дублікати","UNION працює лише з двома колонками"],"Якщо дублі допустимі або неможливі — бери UNION ALL.");
+M(7,"Що поверне INTERSECT?",["Лише рядки, які є в обох результатах","Усі рядки з обох","Рядки першого без другого","Декартів добуток"],"Спільна частина двох SELECT.");
+B(7,"Де помилка?",`SELECT id, name FROM source_a
+UNION ALL
+SELECT id FROM source_b;`,3,"У set-операціях однакова кількість колонок і сумісні типи.");
+F(7,"Базовий синтаксис JOIN.",`SELECT u.name, o.amount
+FROM users u
+JOIN orders o
+  [[ON]] u.id = o.[[user_id]];`,"Зазвичай з'єднуємо PK однієї таблиці з FK іншої.");
+
+/* ===== 8 · Підзапити та CTE ===== */
+M(8,"Який підзапит потрібен у SELECT або в порівнянні через `=`?",["Scalar — одне значення","Table — багато рядків і колонок","Row — кілька рядків","Будь-який"],"`WHERE salary > (SELECT AVG(salary) FROM employees)`.");
+M(8,"Цей підзапит —",["Корельований: посилається на рядок зовнішнього запиту","Некорельований","Табличний","Рекурсивний"],"`x.department = e.department` залежить від поточного e.",`SELECT e.name, e.salary
+FROM employees e
+WHERE e.salary > (
+  SELECT AVG(salary)
+  FROM employees x
+  WHERE x.department = e.department
+);`);
+F(8,"Клієнти, які купували хоч раз.",`SELECT c.*
+FROM customers c
+WHERE [[EXISTS]] (
+  SELECT [[1]]
+  FROM orders o
+  WHERE o.customer_id = c.id
+);`,"EXISTS перевіряє, чи повертає підзапит хоча б один рядок. Що саме в SELECT — неважливо, тому `1`.");
+M(8,"Чому для anti-join безпечніше NOT EXISTS, ніж NOT IN?",["NULL у результаті підзапиту робить NOT IN порожнім","NOT EXISTS завжди повертає більше рядків","NOT IN не працює з підзапитами","NOT EXISTS не потребує умови"],"NOT EXISTS не має проблеми трьохзначної логіки з NULL.");
+F(8,"Клієнти з виручкою вище середньої.",`[[WITH]] customer_revenue [[AS]] (
+  SELECT customer_id, SUM(amount) AS revenue
+  FROM orders
+  GROUP BY customer_id
+)
+SELECT *
+FROM customer_revenue
+WHERE revenue > (SELECT [[AVG]](revenue) FROM customer_revenue);`,"CTE — іменований крок, до якого можна звертатися кілька разів.");
+F(8,"Рекурсивний CTE: числа від 1 до 10.",`WITH RECURSIVE nums AS (
+  SELECT 1 AS n
+  [[UNION ALL]]
+  SELECT n + 1
+  FROM [[nums]]
+  WHERE n [[<]] 10
+)
+SELECT * FROM nums;`,"Рекурсивна частина посилається на сам CTE і зупиняється за умовою.");
+B(8,"Де помилка?",`WITH a AS (SELECT 1 AS x),
+WITH b AS (SELECT 2 AS y)
+SELECT * FROM a CROSS JOIN b;`,2,"Кілька CTE — одне WITH і кома: `WITH a AS (...), b AS (...)`.");
+M(8,"Рекурсивний CTE у SQL Server пишеться…",["Через звичайне WITH, без слова RECURSIVE","WITH RECURSIVE","RECURSIVE WITH","Через CONNECT BY"],"Конкатенація там теж через `+`, а не `||`.");
+M(8,"Підзапит, що повертає кілька рядків і колонок, зазвичай стоїть у…",["FROM або JOIN","SELECT як колонка","порівнянні через =","ORDER BY"],"Табличний підзапит — це «тимчасова таблиця» у FROM.");
+M(8,"Логіка запиту з підзапитами стала заплутаною. Що радить картка?",["Розглянути CTE, VIEW або temp table","Додати більше вкладених підзапитів","Перейти на CROSS JOIN","Прибрати WHERE"],"CTE читається зверху вниз, як пайплайн.");
+
+/* ===== 9 · Window Functions ===== */
+M(9,"Зарплати 100, 90, 90, 80. Що дасть RANK() OVER (ORDER BY salary DESC)?",["1, 2, 2, 4","1, 2, 2, 3","1, 2, 3, 4","1, 1, 2, 3"],"RANK за нічиєї дає однаковий ранг і пропускає наступний номер.");
+M(9,"Ті самі зарплати, DENSE_RANK():",["1, 2, 2, 3","1, 2, 2, 4","1, 2, 3, 4","1, 1, 1, 2"],"DENSE_RANK — без пропусків.");
+M(9,"Ті самі зарплати, ROW_NUMBER():",["1, 2, 3, 4 (порядок нічиїх довільний)","1, 2, 2, 4","1, 2, 2, 3","Помилка через дублікати"],"ROW_NUMBER завжди дає унікальні номери — тому підходить для дедуплікації.");
+F(9,"Нумерація для дедуплікації по email.",`ROW_NUMBER() [[OVER]] (
+  [[PARTITION BY]] email
+  [[ORDER BY]] created_at DESC
+)`,"Найсвіжіший запис кожного email отримає 1.");
+M(9,"LAG vs LEAD:",["LAG — попередній рядок, LEAD — наступний","LAG — наступний, LEAD — попередній","Обидва — перший рядок вікна","LAG рахує ранг"],"LAG — порівняння періодів, LEAD — межі періодів / наступна подія.");
+M(9,"Що означає третій аргумент у `LAG(sales, 1, 0)`?",["Значення за замовчуванням замість NULL, коли попереднього рядка немає","Зсув на 0 рядків","Номер партиції","Кількість рядків у frame"],"Другий аргумент — зсув, третій — default.");
+F(9,"LAST_VALUE, що реально бере останній рядок вікна.",`LAST_VALUE(sales) OVER (
+  ORDER BY order_date
+  ROWS BETWEEN [[UNBOUNDED PRECEDING]] AND [[UNBOUNDED FOLLOWING]]
+)`,"Frame за замовчуванням з ORDER BY закінчується на поточному рядку — тоді LAST_VALUE = поточне значення.");
+F(9,"Наростаюча сума всередині категорії.",`SUM(sales) OVER (
+  [[PARTITION BY]] category
+  ORDER BY order_date
+  ROWS BETWEEN UNBOUNDED [[PRECEDING]] AND CURRENT ROW
+)`,"PARTITION BY — незалежні групи, ROWS — frame від початку до поточного рядка.");
+F(9,"Ковзне середнє за 3 рядки.",`AVG(sales) OVER (
+  ORDER BY order_date
+  ROWS BETWEEN [[2]] PRECEDING AND [[CURRENT ROW]]
+)`,"2 попередні + поточний = 3.");
+M(9,"Що робить NTILE(2)?",["Ділить рядки на 2 приблизно рівні групи і повертає номер групи","Бере кожен другий рядок","Повертає 2 найбільші значення","Ділить значення на 2"],"Ranking-функція: ROW_NUMBER, RANK, DENSE_RANK, CUME_DIST, PERCENT_RANK, NTILE.");
+M(9,"До якого типу window-функцій належать LAG, LEAD, FIRST_VALUE, LAST_VALUE?",["Value / analytics","Ranking","Aggregate","Scalar"],"Aggregate — COUNT/SUM/AVG OVER, ranking — ROW_NUMBER тощо.");
+B(9,"Хочемо найбільше замовлення кожного клієнта. Де помилка?",`SELECT customer_id, amount,
+       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY amount DESC) AS rn
+FROM orders
+WHERE rn = 1;`,4,"Window-функції обчислюються після WHERE. Загорни запит у підзапит або CTE і фільтруй rn ззовні.");
+M(9,"Що задає ROWS / RANGE усередині OVER?",["Frame — які рядки відносно поточного входять у розрахунок","Кількість партицій","Порядок сортування результату","Тип індексу"],"PARTITION BY — групи, ORDER BY — порядок, ROWS/RANGE — рамка.");
+F(9,"Сума замовлень клієнта біля кожного рядка.",`SELECT order_id, customer_id, amount,
+       SUM(amount) [[OVER]] ([[PARTITION BY]] customer_id) AS customer_total
+FROM orders;`,"Без ORDER BY у вікні — сума по всій партиції, а рядки не згортаються.");
+
+/* ===== 10 · DDL ===== */
+F(10,"Таблиця з усіма основними constraints.",`CREATE TABLE users (
+  id         BIGINT [[PRIMARY KEY]],
+  email      TEXT [[NOT NULL]] [[UNIQUE]],
+  age        INT [[CHECK]] (age >= 0),
+  created_at TIMESTAMP [[DEFAULT]] CURRENT_TIMESTAMP
+);`,"Constraints захищають якість даних на рівні БД.");
+M(10,"PRIMARY KEY — це по суті…",["UNIQUE + NOT NULL","UNIQUE, що допускає NULL","Лише індекс","FOREIGN KEY"],"PK однозначно ідентифікує рядок.");
+F(10,"Зовнішній ключ на таблицю shop.",`shop_id INT,
+FOREIGN KEY (shop_id) [[REFERENCES]] shop([[id]])`,"shop_id — колонка дочірньої таблиці, shop(id) — ключ батьківської.");
+M(10,"Що робить `ON DELETE CASCADE`?",["Видалення батьківського рядка видаляє й дочірні","Забороняє видалення батька","Ставить NULL у дочірніх","Нічого не робить"],"SET NULL — обнуляє посилання; RESTRICT / NO ACTION — забороняє.");
+M(10,"Батька видаляють, а в дочірніх рядках FK має стати NULL. Що обрати?",["ON DELETE SET NULL","ON DELETE CASCADE","ON DELETE RESTRICT","ON DELETE NO ACTION"],"Обирай поведінку свідомо.");
+F(10,"Зміни структури таблиці.",`ALTER TABLE customers [[ADD COLUMN|ADD]] phone VARCHAR(30);
+ALTER TABLE customers [[DROP COLUMN|DROP]] phone;
+ALTER TABLE customers ADD [[CONSTRAINT]] uq_customers_email UNIQUE (email);`,"На великих production-таблицях ALTER може бути дорогою або блокуючою операцією.");
+M(10,"TRUNCATE vs DELETE:",["TRUNCATE швидко очищує всю таблицю без WHERE, структура лишається","TRUNCATE видаляє таблицю повністю","DELETE не можна з WHERE","Однакові"],"Поведінка identity / sequence і транзакцій залежить від СУБД.");
+M(10,"DROP TABLE vs TRUNCATE TABLE:",["DROP видаляє дані й структуру, TRUNCATE — лише дані","Однакові","DROP видаляє лише дані","TRUNCATE видаляє структуру"],"Перед DROP перевір залежності, бекап і середовище.");
+F(10,"Безпечно видалити стару staging-таблицю.",`DROP TABLE [[IF EXISTS]] staging_old_events;`,"IF EXISTS — без помилки, якщо таблиці вже немає.");
+B(10,"Де помилка?",`TRUNCATE TABLE staging_events
+WHERE loaded_at < CURRENT_DATE;`,2,"TRUNCATE не має WHERE. Для часткового видалення — DELETE.");
+F(10,"Клієнти з PK, обов'язковим унікальним email і датою за замовчуванням.",`CREATE TABLE customers (
+  customer_id  BIGINT PRIMARY KEY,
+  email        VARCHAR(255) NOT NULL [[UNIQUE]],
+  country_code [[CHAR]](2),
+  created_at   TIMESTAMP [[DEFAULT]] CURRENT_TIMESTAMP
+);`,"Перед створенням визнач grain, PK, типи, nullable-поля та constraints.");
+M(10,"DDL змінює…",["Структуру об'єктів БД, а не бізнес-рядки","Лише дані в рядках","Права користувачів","Стан транзакцій"],"CREATE, ALTER, DROP, TRUNCATE.");
+
+/* ===== 11 · Транзакції, Views, Procedures, Triggers ===== */
+F(11,"Переказ 100 між рахунками однією транзакцією.",`[[BEGIN]];
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+[[COMMIT]];`,"Або обидва UPDATE, або жодного.");
+M(11,"Що означає A в ACID?",["Atomicity — усе або нічого","Availability","Accuracy","Aggregation"],"ACID: Atomicity, Consistency, Isolation, Durability.");
+M(11,"Що означає D в ACID?",["Durability — підтверджені зміни переживуть збій","Distribution","Duplication","Determinism"],"Після COMMIT дані не загубляться.");
+F(11,"Частковий відкат транзакції.",`BEGIN;
+[[SAVEPOINT]] before_step;
+-- зміни
+[[ROLLBACK TO]] SAVEPOINT before_step;
+COMMIT;`,"SAVEPOINT дозволяє відкотити частину, не скасовуючи все.");
+O(11,"Рівні ізоляції від найслабшого до найсуворішого.",["READ UNCOMMITTED","READ COMMITTED","REPEATABLE READ","SERIALIZABLE"],"Вищий рівень — більше гарантій, але менше паралельності.");
+M(11,"Dirty read — це…",["Читання незакомічених змін іншої транзакції","Повторне читання дає інше значення","Поява нових рядків при повторному запиті","Читання з пошкодженого диска"],"Non-repeatable read — інше значення того ж рядка; phantom read — нові рядки.");
+M(11,"Чим MATERIALIZED VIEW відрізняється від VIEW?",["Зберігає результат фізично, його треба оновлювати","Нічим","VIEW зберігає дані, materialized — ні","Materialized не можна запитувати"],"Звичайний VIEW — збережений запит, що виконується щоразу.");
+M(11,"Для чого VIEW у матеріалі?",["Сховати складні JOIN-и і обмежити доступ до даних","Прискорити INSERT","Замінити індекси","Зберігати резервні копії"],"Hide Complexity і Data Security (наприклад, `WHERE c.Country != 'USA'`).");
+F(11,"Створити view з помісячною сумою (SQL Server).",`[[CREATE VIEW]] Sales.V_Monthly_Summary [[AS]]
+SELECT DATETRUNC(month, OrderDate) AS OrderMonth,
+       SUM(Sales) AS TotalSales
+FROM Sales.Orders
+GROUP BY DATETRUNC(month, OrderDate);`,"Далі використовуємо як таблицю: `SELECT * FROM Sales.V_Monthly_Summary`.");
+F(11,"Temp table у SQL Server.",`SELECT *
+[[INTO]] [[#Orders]]
+FROM Sales.Orders;
+
+DELETE FROM #Orders WHERE OrderStatus = 'Delivered';`,"`#` — тимчасова таблиця сесії; корисна як проміжний staging-шар.");
+M(11,"Скільки живе локальна temp table `#Orders`?",["У межах сесії","Назавжди","До перезапуску сервера","Одну хвилину"],"Після закриття сесії вона зникає.");
+F(11,"Збережена процедура з параметром (SQL Server).",`CREATE [[PROCEDURE|PROC]] GetCustomerSummary
+    [[@Country]] NVARCHAR(50) = 'USA'
+AS
+BEGIN
+    SELECT COUNT(*) AS TotalCustomers
+    FROM Sales.Customers
+    WHERE Country = @Country;
+END
+GO
+
+[[EXEC|EXECUTE]] GetCustomerSummary @Country = 'Germany';`,"Параметри в T-SQL починаються з `@`; `= 'USA'` — значення за замовчуванням.");
+F(11,"Змінні в T-SQL.",`[[DECLARE]] @TotalCustomers INT, @AvgScore FLOAT;
+SELECT @TotalCustomers = COUNT(*),
+       @AvgScore = AVG(Score)
+FROM Sales.Customers;`,"DECLARE оголошує змінні, SELECT @x = ... присвоює.");
+F(11,"Тригер, що логує нових співробітників.",`CREATE TRIGGER trg_AfterInsertEmployee
+ON Sales.Employees
+[[AFTER INSERT]]
+AS
+BEGIN
+    INSERT INTO Sales.EmployeeLogs (EmployeeID, LogMessage, LogDate)
+    SELECT EmployeeID, 'New Employee Added', GETDATE()
+    FROM [[INSERTED]];
+END;`,"`INSERTED` — псевдотаблиця SQL Server з щойно вставленими рядками.");
+M(11,"Що запускає AFTER INSERT тригер?",["Кожен INSERT у таблицю, на якій він створений","Ручний EXEC","SELECT з таблиці","Лише COMMIT"],"Тригер спрацьовує на подію, а не викликається вручну.");
+F(11,"Видати й забрати права.",`[[GRANT]] SELECT ON orders [[TO]] analyst_role;
+[[REVOKE]] UPDATE ON orders [[FROM]] analyst_role;`,"GRANT … TO, REVOKE … FROM.");
+B(11,"Де помилка?",`GRANT SELECT ON orders TO analyst_role;
+REVOKE UPDATE ON orders TO analyst_role;`,2,"REVOKE пишеться з FROM: `REVOKE UPDATE ON orders FROM analyst_role`.");
+M(11,"Принцип least privilege:",["Давати лише ті права, які реально потрібні, і краще ролям, а не людям","Давати всім адмін-права","Забирати всі права на вихідні","Права лише на SELECT *"],"У production права видають ролям.");
+M(11,"Навіщо ETL транзакції?",["Щоб target не лишився напівзавантаженим","Щоб завантаження було повільнішим","Щоб обійти constraints","Щоб не писати WHERE"],"Помилка посередині → ROLLBACK, і таблиця в попередньому стані.");
+M(11,"Як у збереженій процедурі SQL Server обробляти помилки?",["TRY / CATCH","IF EXISTS","GO","PRINT"],"У файлі є приклад з TRY/CATCH error handling.");
+
+/* ===== 12 · Database Design і DWH ===== */
+M(12,"Email клієнта як ідентифікатор — це…",["Natural key (бізнес-зміст)","Surrogate key","Foreign key","Composite key"],"Surrogate — штучний ID. Natural key зберігай окремим атрибутом під UNIQUE.");
+F(12,"PK окремим іменованим constraint.",`CREATE TABLE customers (
+  customer_id BIGINT,
+  email       TEXT,
+  CONSTRAINT pk_customers [[PRIMARY KEY]] (customer_id)
+);`,"Іменований constraint простіше знайти й видалити.");
+M(12,"Як реалізувати зв'язок M:N між orders і products?",["Через проміжну (bridge) таблицю з двома FK","Через одну FK в orders","Через JSON-колонку","Через UNION"],"`order_products(order_id, product_id)` зі складеним PK.");
+F(12,"Bridge-таблиця для M:N.",`CREATE TABLE order_products (
+  order_id   BIGINT REFERENCES orders(order_id),
+  product_id BIGINT [[REFERENCES]] products(product_id),
+  [[PRIMARY KEY]] (order_id, product_id)
+);`,"Складений PK не дає додати ту саму пару двічі.");
+M(12,"Колонка phones містить «050..., 067...». Яку нормальну форму порушено?",["1NF — значення не атомарні","2NF","3NF","Жодну"],"1NF — атомарні значення, без повторюваних груп.");
+M(12,"orders(order_id, customer_id, customer_city): місто залежить від клієнта, а не від замовлення. Що порушено?",["3NF — транзитивна залежність","1NF","2NF","Нічого"],"3NF: неключові атрибути не залежать один від одного.");
+M(12,"2NF вимагає, щоб…",["Неключові атрибути залежали від усього складеного ключа","Значення були атомарні","Не було транзитивних залежностей","Таблиця мала surrogate key"],"Актуально, коли PK складений.");
+M(12,"Star schema: fact_sales, dim_customer, dim_date. Де лежить amount?",["fact_sales","dim_customer","dim_date","У всіх трьох"],"Fact — вимірювані події/метрики; dimensions — контекст: хто, що, де, коли.");
+M(12,"Що таке grain fact-таблиці?",["Що означає один її рядок","Кількість колонок","Розмір таблиці в ГБ","Тип індексу"],"Наприклад, «один рядок = одна позиція замовлення». Визначай до завантаження.");
+M(12,"Потрібна історія зміни міста клієнта. Який SCD?",["Type 2 — нова версія рядка","Type 1 — перезапис","Type 0","Жоден"],"Type 1 перезаписує і втрачає історію.");
+F(12,"SCD Type 2: закрити поточну версію.",`UPDATE dim_customer
+SET valid_to = CURRENT_DATE,
+    [[is_current]] = FALSE
+WHERE customer_id = :customer_id
+  AND is_current = [[TRUE]];`,"Потім вставляємо нову версію з valid_from = сьогодні, valid_to = NULL, is_current = TRUE.");
+M(12,"Яке поле НЕ входить до типових полів SCD Type 2 з картки?",["updated_by_user","valid_from","is_current","business_key"],"Типові: surrogate_key, business_key, valid_from, valid_to, is_current.");
+M(12,"Навіщо в аналітиці іноді денормалізують?",["Менше JOIN і простіші запити","Щоб зменшити розмір даних","Щоб уникнути SELECT","Так вимагає 3NF"],"Тому DWH часто має star schema, а не 3NF.");
+
+/* ===== 13 · Indexes та Performance ===== */
+M(13,"Скільки clustered-індексів може бути на таблиці?",["Один","Два","Скільки завгодно","Жодного"],"Clustered визначає фізичний порядок рядків.");
+M(13,"Індекс (A, B, C, D). Який фільтр використає його найкраще?",["WHERE A = ... AND B = ...","WHERE B = ...","WHERE A = ... AND C = ...","WHERE C = ... AND D = ..."],"Leftmost prefix rule: A, A+B, A+B+C. Пропуск колонки обриває використання.");
+F(13,"Створити індекси.",`CREATE [[INDEX]] idx_orders_customer_id
+[[ON]] orders(customer_id);
+
+CREATE [[UNIQUE]] INDEX idx_users_email ON users(email);`,"Індекс прискорює пошук, JOIN, сортування, але займає місце.");
+M(13,"Мінус індексів:",["Займають місце й роблять INSERT/UPDATE/DELETE дорожчими","Сповільнюють SELECT","Видаляють дублікати","Блокують таблицю назавжди"],"Не індексуй усе підряд — перевіряй план.");
+M(13,"EXPLAIN vs EXPLAIN ANALYZE:",["ANALYZE реально виконує запит і показує фактичні часи/рядки","Однакові","EXPLAIN виконує запит, ANALYZE — ні","ANALYZE оновлює статистику таблиці"],"Дивись Seq Scan vs Index Scan, estimated vs actual rows.");
+M(13,"У плані Seq Scan на великій таблиці при фільтрі по одній колонці. Що це означає?",["Читається вся таблиця — індекс не використаний","Використано індекс","Запит закешовано","Таблиця порожня"],"Причина: немає індексу, функція над колонкою або фільтр погано селективний.");
+B(13,"Який рядок «ламає» індекс по created_at?",`SELECT *
+FROM orders
+WHERE YEAR(created_at) = 2026
+ORDER BY created_at;`,3,"Функція над колонкою робить умову не-SARGable. Діапазон: `created_at >= '2026-01-01' AND created_at < '2027-01-01'`.");
+F(13,"SARGable фільтр за 2026 рік.",`WHERE created_at [[>=]] '2026-01-01'
+  AND created_at [[<]] '2027-01-01'`,"Оптимізатор може шукати по індексу.");
+M(13,"Columnstore index корисний для…",["Великих агрегацій по багатьох рядках","Пошуку одного рядка по PK","Частих дрібних UPDATE","Тексту"],"Аналітичні сканування великих таблиць.");
+F(13,"Filtered index лише для USA (SQL Server).",`CREATE NONCLUSTERED INDEX idx_Customers_Country
+ON Sales.Customers(Country)
+[[WHERE]] Country = 'USA';`,"Індекс лише на частину рядків — менший і швидший.");
+F(13,"Подивитися індекси таблиці в SQL Server.",`[[sp_helpindex]] 'Sales.DBCustomers';`,"Файл також містить моніторинг usage / missing / duplicate indexes.");
+M(13,"Що з цього практики оптимізації з картки?",["Фільтрувати й агрегувати до JOIN на великих таблицях","Завжди використовувати UNION замість UNION ALL","Писати функції над колонками у WHERE","Замінювати IN на багато OR"],"Також: IN замість багатьох OR, explicit ANSI JOIN, UNION ALL коли дублікати допустимі.");
+M(13,"`WHERE CustomerID = 1 OR CustomerID = 2 OR CustomerID = 3` краще переписати як…",["`WHERE CustomerID IN (1, 2, 3)`","`WHERE CustomerID BETWEEN 1 AND 3 OR NULL`","`WHERE CustomerID LIKE '1%'`","Не можна переписати"],"Коротше і краще для оптимізатора.");
+F(13,"Composite index під фільтр Country + Score.",`CREATE INDEX idx_DBCustomers_CountryScore
+ON Sales.DBCustomers([[Country]], [[Score]]);
+
+SELECT * FROM Sales.DBCustomers
+WHERE Country = 'USA' AND Score > 500;`,"Рівність — першою колонкою, діапазон — другою.");
+
+/* ===== 14 · Data Engineering ===== */
+M(14,"OLTP vs OLAP:",["OLTP — багато коротких транзакцій, OLAP — читання великих обсягів для аналітики","Однакові","OLTP — для аналітики","OLAP — лише для INSERT"],"OLTP часто нормалізована, OLAP — dimensional / star schema.");
+M(14,"Watermark-патерн означає…",["Брати лише записи новіші за позначку останнього успішного завантаження","Повністю перезаливати таблицю","Шифрувати дані","Ставити мітку часу на кожну таблицю"],"`WHERE updated_at > :last_successful_watermark`.");
+M(14,"Що передає CDC?",["INSERT, UPDATE і DELETE зі джерела","Лише нові рядки","Лише схему таблиць","Лише агрегати"],"Change Data Capture — потік змін.");
+F(14,"Знайти orphan-записи (дитина без батька).",`SELECT c.*
+FROM child_table c
+[[LEFT JOIN]] parent_table p
+  ON c.parent_id = p.parent_id
+WHERE p.parent_id [[IS NULL]];`,"Перевірка referential integrity. Те саме через NOT EXISTS.");
+F(14,"Дублікати по business key.",`SELECT business_key, COUNT(*)
+FROM target_table
+[[GROUP BY]] business_key
+HAVING COUNT(*) [[>]] 1;`,"Ключ, що зустрічається більше одного разу, — дублікат.");
+M(14,"Reconciliation — це…",["Порівняння кількості рядків і сум між source і target","Видалення дублікатів","Створення індексів","Шифрування таблиці"],"`SELECT COUNT(*), SUM(amount)` з обох боків.");
+O(14,"Етапи portfolio-проєкту в правильному порядку.",["raw","staging","mart","tests","incremental load"],"raw — як отримали; staging — типи, NULL, дублікати; mart — fact/dimension; потім тести та інкремент.");
+M(14,"На якому шарі приводять типи, чистять NULL і дублікати?",["staging","raw","mart","reporting"],"raw — дані як є, mart — модель для аналітики.");
+M(14,"Що таке partition pruning?",["Читання лише тих партицій, що підходять під фільтр","Видалення старих партицій","Створення нових партицій","Злиття партицій"],"Перевіряй у Execution Plan.");
+O(14,"Кроки партиціювання в SQL Server.",["Partition Function","Filegroups","Partition Scheme","Partitioned Table"],"Функція задає межі, filegroups — місце, scheme зв'язує їх, таблиця створюється ON scheme(колонка).");
+F(14,"Partition function і scheme.",`CREATE PARTITION [[FUNCTION]] PartitionByYear (DATE)
+AS RANGE [[LEFT]] FOR VALUES ('2023-12-31','2024-12-31','2025-12-31');
+
+CREATE PARTITION [[SCHEME]] SchemePartitionByYear
+AS PARTITION PartitionByYear
+TO (FG_2023, FG_2024, FG_2025, FG_2026);`,"RANGE LEFT — межове значення належить лівій партиції.");
+M(14,"Скільки партицій дають 3 межові значення?",["4","3","2","6"],"Тому в scheme 4 filegroups: FG_2023 … FG_2026.");
+F(14,"Transform-крок ETL.",`SELECT
+  [[CAST]](raw_id AS BIGINT) AS id,
+  [[TRIM]](name)             AS name,
+  [[COALESCE]](score, 0)     AS score
+FROM staging_table;`,"Приведення типів, стандартизація, обробка пропусків.");
+F(14,"Full load: truncate & insert.",`[[TRUNCATE]] TABLE target_table;
+
+INSERT INTO target_table (id, name, score)
+SELECT id, name, score
+FROM staging_table;`,"Інші full-варіанти: upsert, drop-create-insert.");
+M(14,"До якого типу load належить append?",["Incremental","Full","Stream лише","SCD 2"],"Incremental: upsert, append, merge. Full: truncate & insert, upsert, drop-create-insert.");
+M(14,"Що з цього — метод Extract?",["CDC","Cleansing","SCD 2","Truncate & insert"],"Extract: database querying, file parsing, API, web scraping, CDC, streaming.");
+O(14,"Перші кроки EDA за roadmap.",["Database exploration","Dimensions exploration","Date exploration","Measures / big numbers","Magnitude","Ranking: Top N / Bottom N"],"Далі — Advanced Analytics: тренди, cumulative, performance, part-to-whole, сегментація, звіти.");
+M(14,"Part-to-whole аналіз у SQL найчастіше роблять через…",["`x * 100.0 / SUM(x) OVER ()`","`ROW_NUMBER()`","`LAG()`","`DISTINCT`"],"Частка від загального через віконну суму.");
+M(14,"Як ставитися до SQL, який написав AI?",["Перевіряти через документацію, тестові дані та Execution Plan","Запускати одразу в production","Не використовувати AI взагалі","Довіряти, якщо запит без помилок синтаксису"],"Картка «AI + SQL».");
+M(14,"Як зробити інкрементальне завантаження ідемпотентним?",["Стабільний business key + MERGE/UPSERT + контроль watermark","Завжди INSERT без перевірок","DELETE усієї таблиці перед кожним запуском","Вимкнути constraints"],"Повторний запуск не створить дублікатів.");
+
+
+const KINDS={fill:"Пропуски",mc:"Питання",bug:"Знайди помилку",ord:"Порядок"};
+const SEC={theory:{kinds:["mc","ord"],name:"Теорія"},practice:{kinds:["fill","bug"],name:"Практика"}};
+const LS="sqlTrainer.v1";
+let st={p:{},tab:"practice",sel:{theory:TOPICS.map((_,i)=>i),practice:TOPICS.map((_,i)=>i)},mode:{theory:"all",practice:"all"},errOnly:{theory:false,practice:false},streak:0};
+try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.p){st.p=s.p;if(s.sel&&!Array.isArray(s.sel))st=Object.assign(st,s)}}catch(e){}
+const h0=location.hash.slice(1);if(h0==="teoriia")st.tab="theory";if(h0==="praktyka")st.tab="practice";
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+Q.forEach((q,i)=>{q.id=i;q.sec=SEC.theory.kinds.includes(q.k)?"theory":"practice"});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const KW=new Set("SELECT FROM WHERE AND OR NOT IN IS NULL AS ON JOIN LEFT RIGHT FULL INNER OUTER CROSS GROUP BY ORDER HAVING LIMIT OFFSET DISTINCT INSERT INTO VALUES UPDATE SET DELETE MERGE USING WHEN MATCHED THEN ELSE END CASE WITH RECURSIVE UNION ALL INTERSECT EXCEPT EXISTS BETWEEN LIKE ILIKE CREATE TABLE ALTER DROP TRUNCATE ADD COLUMN CONSTRAINT PRIMARY KEY FOREIGN REFERENCES UNIQUE CHECK DEFAULT INDEX VIEW BEGIN COMMIT ROLLBACK SAVEPOINT GRANT REVOKE TO OVER PARTITION ROWS RANGE PRECEDING FOLLOWING CURRENT ROW UNBOUNDED FILTER CONFLICT DO RETURNING DESC ASC INTERVAL PROCEDURE TRIGGER AFTER DECLARE EXEC IF FETCH FIRST ONLY TOP FUNCTION SCHEME FOR NONCLUSTERED CLUSTERED GO TRUE FALSE".split(" "));
+const hl=s=>esc(s).replace(/(--[^\n]*)|('[^'\n]*')|\b([A-Z_]{2,})\b/g,(m,c,str,w)=>c?`<span class="cm">${c}</span>`:str?`<span class="str">${str}</span>`:KW.has(w)?`<span class="kw">${w}</span>`:w);
+const rows=html=>html.split("\n").map(l=>`<span class="r">${l||" "}</span>`).join("");
+const norm=s=>s.trim().replace(/;$/,"").replace(/\s+/g," ").toUpperCase();
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const secQ=s=>Q.filter(q=>q.sec===s);
+const done=q=>st.p[q.id]&&st.p[q.id].l===1;
+const wrong=q=>st.p[q.id]&&st.p[q.id].l===0;
+
+let deck=[],pos=0,cur=null,checked=false,view={};
+function build(){
+  const T=st.tab,sel=new Set(st.sel[T]);
+  let pool=secQ(T).filter(q=>sel.has(q.t)&&(st.mode[T]==="all"||q.k===st.mode[T]));
+  if(st.errOnly[T])pool=pool.filter(wrong);
+  const un=shuf(pool.filter(q=>!st.p[q.id])),wr=shuf(pool.filter(wrong)),gd=shuf(pool.filter(done));
+  deck=[...wr.slice(0,3),...un,...wr.slice(3),...gd];pos=0;show();
+}
+function show(){
+  checked=false;cur=deck[pos];const card=$("card");card.classList.remove("pop");void card.offsetWidth;card.classList.add("pop");
+  if(!cur){card.innerHTML=`<div class="empty"><p class="q">${st.errOnly[st.tab]?"Помилок у вибраних темах немає.":"Немає завдань для цього фільтра."}</p><p>${st.errOnly[st.tab]?"Вимкни «Лише помилки» або обери інші теми.":"Обери теми праворуч або інший тип."}</p></div>`;return}
+  let body="";view={};
+  const file=`task_${String(cur.id+1).padStart(3,"0")}.sql`;
+  if(cur.k==="fill"){
+    let n=0;view.ans=[];
+    const parts=cur.c.split(/\[\[(.+?)\]\]/);
+    const html=parts.map((p,i)=>{if(i%2===0)return hl(p);const alts=p.split("|");view.ans.push(alts);const w=Math.max(3,...alts.map(a=>a.length))+1;return `<input class="bl" id="b${n}" size="${w}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Пропуск ${++n}">`}).join("");
+    body=`<div class="ed"><div class="edh"><i></i><i></i><i></i><span>${file}</span></div><pre>${rows(html)}</pre></div>`;
+  }else if(cur.k==="mc"){
+    view.o=shuf(cur.o.map((t,i)=>({t,ok:i===0})));view.pick=-1;
+    body=(cur.c?`<div class="ed"><div class="edh"><i></i><i></i><i></i><span>${file}</span></div><pre>${rows(hl(cur.c))}</pre></div>`:"")+`<div class="opts">${view.o.map((o,i)=>`<button class="opt" type="button" data-o="${i}"><i>${i+1}</i><span>${md(o.t)}</span></button>`).join("")}</div>`;
+  }else if(cur.k==="bug"){
+    view.pick=-1;
+    body=`<div class="ed"><div class="edh"><i></i><i></i><i></i><span>${file} — клікни рядок з помилкою</span></div><div class="lines">${cur.c.split("\n").map((l,i)=>`<button class="ln" type="button" data-l="${i+1}"><u>${i+1}</u><span>${hl(l)||" "}</span></button>`).join("")}</div></div>`;
+  }else{
+    let p=shuf(cur.items.map((t,i)=>({t,i})));if(p.every((x,i)=>x.i===i))p.reverse();view.pool=p;view.seq=[];
+    body=`<div class="ordz"><div><p class="olab">Твоя послідовність (клікни елемент, щоб повернути)</p><div class="seq" id="seq"></div></div><div><p class="olab">Клікай по черзі</p><div class="pool" id="pool"></div></div></div>`;
+  }
+  card.innerHTML=`<div class="prog"><i style="width:${deck.length?pos*100/deck.length:0}%"></i></div><div class="ctop"><span class="tag">${esc(TOPICS[cur.t])}</span><span style="display:flex;gap:10px;align-items:center"><span class="kind">${KINDS[cur.k]}</span><span class="cnt">${pos+1} / ${deck.length}</span></span></div>
+  <div class="cbody"><p class="q">${md(cur.q)}</p>${body}
+  <div class="acts"><button class="btn" id="go" type="button">Перевірити</button>${cur.k==="fill"?`<button class="btn ghost" id="hint" type="button">Підказка</button>`:""}<button class="btn ghost" id="skip" type="button">Пропустити</button></div>
+  <div id="fb"></div></div>`;
+  if(cur.k==="ord")drawOrd();
+  const f=card.querySelector(".bl");if(f&&matchMedia("(min-width:700px)").matches)f.focus();
+}
+function drawOrd(){
+  $("seq").innerHTML=view.seq.map((x,i)=>`<button class="tok" type="button" data-s="${i}"><b>${i+1}</b>${esc(x.t)}</button>`).join("");
+  $("pool").innerHTML=view.pool.map((x,i)=>`<button class="tok" type="button" data-p="${i}">${esc(x.t)}</button>`).join("");
+}
+function check(){
+  if(!cur)return;
+  let ok=false,extra="";
+  if(cur.k==="fill"){
+    const ins=[...document.querySelectorAll(".bl")];ok=true;
+    ins.forEach((el,i)=>{const good=view.ans[i].some(a=>norm(a)===norm(el.value));el.classList.add(good?"ok":"no");el.readOnly=true;if(!good){ok=false;el.insertAdjacentHTML("afterend",`<span class="fix">${esc(view.ans[i][0])}</span>`)}});
+  }else if(cur.k==="mc"){
+    if(view.pick<0)return flash("Обери варіант");
+    ok=view.o[view.pick].ok;
+    document.querySelectorAll(".opt").forEach((b,i)=>{if(view.o[i].ok)b.classList.add("ok");else if(i===view.pick)b.classList.add("no");b.disabled=true});
+  }else if(cur.k==="bug"){
+    if(view.pick<0)return flash("Клікни на рядок з помилкою");
+    ok=cur.a.includes(view.pick);
+    document.querySelectorAll(".ln").forEach(b=>{const l=+b.dataset.l;if(cur.a.includes(l))b.classList.add("ok");else if(l===view.pick)b.classList.add("no");b.disabled=true});
+  }else{
+    if(view.pool.length)return flash("Розстав усі елементи");
+    ok=view.seq.every((x,i)=>x.i===i);
+    document.querySelectorAll("#seq .tok").forEach((b,i)=>{b.classList.add(view.seq[i].i===i?"ok":"no");b.disabled=true});
+    if(!ok)extra=`<p style="margin-bottom:6px"><b>Правильно:</b> ${cur.items.map(esc).join(" → ")}</p>`;
+  }
+  checked=true;
+  const p=st.p[cur.id]||{c:0,w:0,l:0};if(ok)p.c++;else p.w++;p.l=ok?1:0;st.p[cur.id]=p;st.streak=ok?st.streak+1:0;save();
+  $("fb").innerHTML=`<div class="fb ${ok?"good":""}"><h3>${ok?"Правильно":"Не зовсім"}</h3>${extra}<p>${md(cur.e)}</p></div>`;
+  const go=$("go");go.textContent="Далі →";const h=$("hint");if(h)h.disabled=true;$("skip").hidden=true;
+  if(matchMedia("(min-width:700px)").matches)go.focus();
+  stats();
+}
+function flash(t){$("fb").innerHTML=`<div class="fb info"><p>${t}</p></div>`}
+function next(){pos++;if(pos>=deck.length)build();else show()}
+function ring(id,v){const c=2*Math.PI*24,el=$(id);el.style.strokeDasharray=c;el.style.strokeDashoffset=c*(1-v);$(id+"t").textContent=Math.round(v*100)+"%"}
+function stats(){
+  const T=st.tab,qs=secQ(T);
+  document.body.className=T;
+  $("tabT").setAttribute("aria-selected",T==="theory");$("tabP").setAttribute("aria-selected",T==="practice");
+  for(const [s,r,l] of [["theory","rT","tT"],["practice","rP","tP"]]){const a=secQ(s);ring(r,a.filter(done).length/a.length);$(l).textContent=s==="theory"?`${a.length} питань: вибір і порядок дій`:`${a.length} завдань: код з пропусками і пошук помилок`}
+  let c=0,w=0;qs.forEach(q=>{const p=st.p[q.id];if(p){c+=p.c;w+=p.w}});
+  $("sDone").textContent=`${qs.filter(done).length} / ${qs.length}`;$("sAcc").textContent=c+w?Math.round(c*100/(c+w))+"%":"—";$("sStreak").textContent=st.streak;
+  const errs=qs.filter(wrong).length;
+  $("modes").innerHTML=["all",...SEC[T].kinds].map(m=>`<button class="chip" type="button" data-m="${m}" aria-pressed="${st.mode[T]===m}">${m==="all"?"Усе":KINDS[m]}<span>${qs.filter(q=>m==="all"||q.k===m).length}</span></button>`).join("")+`<button class="chip err" type="button" id="errBtn" aria-pressed="${st.errOnly[T]}">Лише помилки<span>${errs}</span></button>`;
+  $("topics").innerHTML=TOPICS.map((t,i)=>{const a=qs.filter(q=>q.t===i),d=a.filter(done).length,on=st.sel[T].includes(i);return `<button class="tp${a.length?"":" empty0"}" type="button" data-t="${i}" aria-pressed="${on}"><span class="cb">${on?"✓":""}</span><span>${esc(t)}</span><span class="pc">${d}/${a.length}</span><span class="m"><i style="width:${a.length?d*100/a.length:0}%"></i></span></button>`}).join("");
+  $("keys").textContent=T==="practice"?"Enter — перевірити / далі · у пропусках регістр не важливий · «Підказка» показує першу літеру":"Enter — перевірити / далі · 1–4 — вибір варіанта";
+}
+function setTab(t){st.tab=t;save();try{history.replaceState(null,"","#"+(t==="theory"?"teoriia":"praktyka"))}catch(e){}stats();build()}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;const T=st.tab;
+  if(t.dataset.tab){if(t.dataset.tab!==T)setTab(t.dataset.tab);return}
+  if(t.id==="go"){checked?next():check();return}
+  if(t.id==="skip"){next();return}
+  if(t.id==="hint"){document.querySelectorAll(".bl").forEach((el,i)=>{if(!el.value)el.placeholder=view.ans[i][0][0]+"…"});return}
+  if(t.dataset.o!==undefined&&!checked){view.pick=+t.dataset.o;document.querySelectorAll(".opt").forEach((b,i)=>b.classList.toggle("sel",i===view.pick));return}
+  if(t.dataset.l!==undefined&&!checked){view.pick=+t.dataset.l;document.querySelectorAll(".ln").forEach(b=>b.classList.toggle("sel",+b.dataset.l===view.pick));return}
+  if(t.dataset.p!==undefined&&!checked){view.seq.push(view.pool.splice(+t.dataset.p,1)[0]);drawOrd();return}
+  if(t.dataset.s!==undefined&&!checked){view.pool.push(view.seq.splice(+t.dataset.s,1)[0]);drawOrd();return}
+  if(t.dataset.m){st.mode[T]=t.dataset.m;save();stats();build();return}
+  if(t.id==="errBtn"){st.errOnly[T]=!st.errOnly[T];save();stats();build();return}
+  if(t.dataset.t!==undefined){const i=+t.dataset.t,s=st.sel[T];st.sel[T]=s.includes(i)?s.filter(x=>x!==i):[...s,i].sort((a,b)=>a-b);save();stats();build();return}
+  if(t.id==="allOn"){st.sel[T]=TOPICS.map((_,i)=>i);save();stats();build();return}
+  if(t.id==="allOff"){st.sel[T]=[];save();stats();build();return}
+  if(t.id==="resetBtn"){if(t.dataset.sure){secQ(T).forEach(q=>delete st.p[q.id]);st.streak=0;save();stats();build();t.textContent="Скинути прогрес режиму";delete t.dataset.sure}else{t.dataset.sure=1;t.textContent="Точно? Натисни ще раз"}}
+});
+document.addEventListener("keydown",e=>{
+  if(!cur)return;
+  if(e.key==="Enter"&&!e.target.closest(".tab")){e.preventDefault();checked?next():check();return}
+  if(cur.k==="mc"&&!checked&&/^[1-4]$/.test(e.key)&&e.target.tagName!=="INPUT"){const b=document.querySelector(`.opt[data-o="${+e.key-1}"]`);if(b)b.click()}
+});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1),t=h==="teoriia"?"theory":h==="praktyka"?"practice":null;if(t&&t!==st.tab)setTab(t)});
+$("sub").textContent=`Усі теми з дошки SQL у Trello · ${Q.length} завдань у ${TOPICS.length} розділах`;
+stats();build();
+}
+</script>
+</body>
+</html>
