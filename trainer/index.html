@@ -135,6 +135,13 @@ body.theory aside,body.theory #quizView,body.theory #tplView,body.templates asid
 .tc details .mcw{margin-top:6px}
 .ref{scroll-margin-top:16px;padding-bottom:34px;margin-bottom:34px;border-bottom:2px solid var(--line)}
 .ref h2{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+table.nocode th:nth-child(2),table.nocode td.cd{display:none}table.nocode th:nth-child(1){width:32%}
+.lvh{font-size:14px;font-weight:800;color:var(--acc);margin:8px 0 18px;padding-bottom:6px;border-bottom:3px solid var(--acc)}
+.rh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:10px}.rh h2{margin:0}
+.num{color:var(--mut);font-weight:600;font-size:.6em;vertical-align:middle;margin-right:4px}
+.yt{display:inline-flex;align-items:center;gap:6px;font:600 14px "JetBrains Mono",monospace;color:#fff;background:#d6272c;border-radius:8px;padding:0 12px;min-height:34px;text-decoration:none;white-space:nowrap}.yt:hover{background:#b31e22}
+.lvl{font-size:12px;font-weight:800;color:var(--acc);margin:12px 10px 2px;letter-spacing:.02em}
+.rl button b{color:var(--mut);font-weight:600;font-size:12px;display:inline-block;min-width:1.6em}
 .ref .src{font-size:13px;color:var(--mut);margin:-4px 0 10px}
 .credit{font-size:14px;color:var(--mut);background:var(--surf);border-radius:10px;padding:12px 14px;margin:0 0 28px;max-width:80ch}.credit a{color:var(--ink)}
 .ref .intro{max-width:70ch;margin:0 0 18px;font-size:17px}
@@ -154,7 +161,7 @@ th:nth-child(1){width:18%}th:nth-child(2){width:54%}td.nm{font-weight:600}
 mark{background:#ffe36e;color:#000;border-radius:3px}
 .backbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .nores{padding:30px 0;color:var(--mut)}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#refView,#tplView{grid-template-columns:minmax(0,1fr);gap:16px}.rnav{position:static;display:flex;overflow-x:auto;gap:6px;flex-wrap:nowrap}.rnav input{flex:0 0 100%;margin:0}.rnav{flex-wrap:wrap}.rnav .rl{display:flex;overflow-x:auto;gap:6px;width:100%;padding-bottom:4px}.rnav .rl button{flex:none;border:1.5px solid var(--line);border-radius:999px;white-space:nowrap}}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#refView,#tplView{grid-template-columns:minmax(0,1fr);gap:16px}.rnav{position:static;display:flex;overflow-x:auto;gap:6px;flex-wrap:nowrap}.rnav input{flex:0 0 100%;margin:0}.rnav{flex-wrap:wrap}.rnav .rl{display:flex;overflow-x:auto;gap:6px;width:100%;padding-bottom:4px}.rnav .lvl{display:none}.rnav .rl button{flex:none;border:1.5px solid var(--line);border-radius:999px;white-space:nowrap}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0;width:auto}.stack td.nm{font-size:16px}.stack td:empty{display:none}tbody tr:first-child{border-top:0}}
 @media(max-width:600px){.tabs{gap:6px}.tab{padding:10px 10px 12px;grid-template-columns:minmax(0,1fr)}.tab h2{font-size:18px}.tab p{display:none}.ring{display:none}.tab p{font-size:13px}.big{display:none}.stats{gap:16px}.st b{font-size:20px}.cbody{padding:16px 14px}.opts{grid-template-columns:minmax(0,1fr)}pre{font-size:13px}pre .r{padding-left:40px}pre .r::before{width:28px}.bl{font-size:13px}.ln{font-size:13px}.ln u{width:28px}}
 @media(prefers-reduced-motion:no-preference){.card.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}}
@@ -827,11 +834,14 @@ M(14,"Як ставитися до SQL, який написав AI?",["Пере�
 M(14,"Як зробити інкрементальне завантаження ідемпотентним?",["Стабільний business key + MERGE/UPSERT + контроль watermark","Завжди INSERT без перевірок","DELETE усієї таблиці перед кожним запуском","Вимкнути constraints"],"Повторний запуск не створить дублікатів.");
 
 
-const REF=[];
-const R=(t,src,intro,tables)=>REF.push({t,src,intro,tables});
+const VID="SSKVgrwhzus";
+const LEVELS={b:"Beginner",i:"Intermediate",a:"Advanced",p:"Projects",x:"Поза відео"};
+const CH=[];
+const H=(id,lv,ts,title,t,intro,tables)=>CH.push({id,lv,ts,title,t,intro,tables});
 const T=(h,rows,note)=>({h,rows,note});
 
-R(1,"01_SQL_Introduction.pdf · 02_Query_Data_SELECT.pdf",
+/* ================= BEGINNER ================= */
+H("intro","b","07:38","Introduction to SQL",1,
 "SQL — мова, якою ми «розмовляємо» з базою даних. СУБД (DBMS) приймає запити і керує даними; у курсі це Microsoft SQL Server.",[
 T("Типи баз даних",[
 ["Relational","","Таблиці з рядками й колонками та зв'язками між ними — SQL Server, PostgreSQL, MySQL"],
@@ -852,8 +862,24 @@ T("Типи SQL-команд",[
 ["DQL — Data Query",`SELECT`,"Читання даних"],
 ["DDL — Data Definition",`CREATE / ALTER / DROP`,"Структура"],
 ["DML — Data Manipulation",`INSERT / UPDATE / DELETE`,"Зміна даних"],
-["DCL і TCL (з дошки)",`GRANT, REVOKE / BEGIN, COMMIT, ROLLBACK`,"Права й транзакції — у курсі окремо не розбираються"],
-]),
+])]);
+
+H("setup","b","22:33","Setup Your Environment",1,
+"Середовище курсу: SQL Server і SQL Server Management Studio (SSMS), дві навчальні бази. Скрипти створення баз лежать в архіві в папці datasets (є версії для SQL Server, PostgreSQL і MySQL).",[
+T("Бази курсу",[
+["MyDatabase",`customers (id, first_name, country, score)
+orders (order_id, customer_id, order_date, sales)`,"Маленька база для перших тем"],
+["Sales.Customers",`CustomerID, FirstName, LastName, Country, Score`,"SalesDB"],
+["Sales.Orders / OrdersArchive",`OrderID, ProductID, CustomerID, SalesPersonID,
+OrderDate, ShipDate, OrderStatus, ShipAddress,
+BillAddress, Quantity, Sales, CreationTime`,"OrdersArchive — та сама структура, з дублікатами"],
+["Sales.Products",`ProductID, Product, Category, Price`,""],
+["Sales.Employees",`EmployeeID, FirstName, LastName, Department,
+BirthDate, Gender, Salary, ManagerID`,"ManagerID → ієрархія"],
+])]);
+
+H("select","b","34:01","Query Data (SELECT)",4,
+"SELECT читає дані. Пишемо SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY, а виконується все з FROM.",[
 T("З чого складається запит",[
 ["Statement",`SELECT name, LOWER(country)
 FROM customers
@@ -861,117 +887,14 @@ WHERE country = 'Italy'`,"Увесь запит"],
 ["Comment",`-- один рядок
 /* кілька
    рядків */`,""],
-["Clauses","","SELECT, FROM, WHERE — частини запиту"],
-["Keywords","","Зарезервовані слова: SELECT, FROM, WHERE"],
+["Clauses / Keywords","","SELECT, FROM, WHERE"],
 ["Function",`LOWER(country)`,""],
-["Identifiers","","Назви таблиць і колонок: customers, country"],
-["Operator",`=`,""],
-["Value",`'Italy'`,""],
+["Identifiers","","Назви таблиць і колонок"],
+["Operator / Value",`= 'Italy'`,""],
 ]),
-T("Бази курсу",[
-["MyDatabase",`customers (id, first_name, country, score)
-orders (order_id, customer_id, order_date, sales)`,"Маленька навчальна база для перших тем"],
-["Sales.Customers",`CustomerID, FirstName, LastName, Country, Score`,"SalesDB"],
-["Sales.Orders / OrdersArchive",`OrderID, ProductID, CustomerID, SalesPersonID,
-OrderDate, ShipDate, OrderStatus, ShipAddress,
-BillAddress, Quantity, Sales, CreationTime`,"OrdersArchive має ту саму структуру і дублікати"],
-["Sales.Products",`ProductID, Product, Category, Price`,""],
-["Sales.Employees",`EmployeeID, FirstName, LastName, Department,
-BirthDate, Gender, Salary, ManagerID`,"ManagerID → ієрархія для рекурсивного CTE"],
-])]);
-
-R(2,"11_NULL_Functions.sql · 26_Performance_Optimization.sql",
-"NULL — це «значення невідоме», а не нуль і не порожній рядок. Будь-яке порівняння з NULL дає UNKNOWN, тому фільтр пишемо через IS NULL. Типи в курсі — SQL Server.",[
-T("NULL vs порожній рядок vs пробіли",[
-["NULL",`NULL`,"Нічого невідомо; DATALENGTH = NULL"],
-["Empty string",`''`,"Рядок без символів; DATALENGTH = 0"],
-["Blank space",`' '`,"Один чи кілька пробілів; DATALENGTH ≥ 1"],
-["Перевірка",`SELECT *, DATALENGTH(Category) AS LenCategory
-FROM Orders;`,""],
-]),
-T("Політики очищення",[
-["1 — тільки TRIM",`TRIM(Category)`,"Пробіли стають ''"],
-["2 — порожнє в NULL",`NULLIF(TRIM(Category), '')`,"'' і '  ' стають NULL"],
-["3 — дефолтне значення",`COALESCE(NULLIF(TRIM(Category), ''), 'unknown')`,"Усе порожнє стає 'unknown' — найзрозуміліше для звітів"],
-]),
-T("Фільтр NULL",[
-["IS NULL",`SELECT * FROM Sales.Customers
-WHERE Score IS NULL;`,"`= NULL` ніколи не спрацює"],
-["IS NOT NULL",`WHERE Score IS NOT NULL`,""],
-["Anti-join через NULL",`SELECT c.*, o.OrderID
-FROM Sales.Customers AS c
-LEFT JOIN Sales.Orders AS o ON c.CustomerID = o.CustomerID
-WHERE o.CustomerID IS NULL;`,"Клієнти без замовлень"],
-]),
-T("Типи даних, що трапляються в курсі",[
-["INT",`CustomerID INT`,"Ціле число"],
-["FLOAT",`TotalPurchases FLOAT`,"Дробове з плаваючою точкою"],
-["VARCHAR(n) / NVARCHAR(n)",`FirstName VARCHAR(50)`,"Текст змінної довжини; N — Unicode"],
-["DATE",`BirthDate DATE`,"Лише дата"],
-["DATETIME2",`CAST('2025-08-20' AS DATETIME2)`,"Дата й час з високою точністю"],
-["IDENTITY",`LogID INT IDENTITY(1,1) PRIMARY KEY`,"Автонумерація: старт 1, крок 1"],
-]),
-T("Поради курсу щодо типів",[
-["Точні типи",`Score INT, BirthDate DATE`,"Не зберігай числа й дати у VARCHAR"],
-["Без VARCHAR(MAX) / TEXT",`FirstName VARCHAR(50)`,"Надмірна довжина марнує місце і сповільнює"],
-["NOT NULL де можна",`LastName VARCHAR(50) NOT NULL`,"Захищає цілісність даних"],
-]),
-T("Доповнення з дошки Trello (PostgreSQL)",[
-["NUMERIC(p, s)",`price NUMERIC(10,2)`,"Точне десяткове — для грошей"],
-["TIMESTAMPTZ",`created_at TIMESTAMPTZ`,"Момент часу з часовим поясом"],
-["BOOLEAN / JSONB / UUID",`is_active BOOLEAN, metadata JSONB, id UUID`,""],
-["INTERVAL",`d + INTERVAL '7 days'`,"Тривалість"],
-])]);
-
-R(3,"03_Data_Manipulation_DML.sql · 04_Data_Manipulation_DML.pdf",
-"DML змінює дані: додає, оновлює і видаляє рядки. Головне правило курсу — завжди пиши WHERE в UPDATE і DELETE, інакше зміниш усі рядки.",[
-T("INSERT",[
-["Кілька рядків через VALUES",`INSERT INTO customers (id, first_name, country, score)
-VALUES
-  (6, 'Anna', 'USA', NULL),
-  (7, 'Sam', NULL, 100);`,"Список колонок необов'язковий, але рекомендований"],
-["Без списку колонок",`INSERT INTO customers
-VALUES (9, 'Andreas', 'Germany', NULL);`,"Не рекомендовано: SQL чекає значення для всіх колонок у порядку створення"],
-["Лише частина колонок",`INSERT INTO customers (id, first_name)
-VALUES (10, 'Sahra');`,"Решта колонок отримає NULL або DEFAULT"],
-["INSERT … SELECT",`INSERT INTO persons (id, person_name, birth_date, phone)
-SELECT id, first_name, NULL, 'Unknown'
-FROM customers;`,"Перенесення даних з таблиці в таблицю"],
-],"Правила: кількість колонок = кількість значень; порядок і типи мають збігатися — `('Max', 9, …)` замість `(9, 'Max', …)` дасть помилку."),
-T("UPDATE",[
-["Один рядок",`UPDATE customers
-SET score = 0
-WHERE id = 6;`,""],
-["Кілька колонок",`UPDATE customers
-SET score = 0,
-    country = 'UK'
-WHERE id = 10;`,""],
-["За умовою",`UPDATE customers
-SET score = 0
-WHERE score IS NULL;`,"Потім перевір: `SELECT * FROM customers WHERE score IS NULL`"],
-]),
-T("DELETE і TRUNCATE",[
-["Спершу подивись",`SELECT * FROM customers
-WHERE id > 5;`,"Той самий WHERE, що і в DELETE"],
-["DELETE",`DELETE FROM customers
-WHERE id > 5;`,""],
-["Видалити все",`DELETE FROM persons;`,"Повільно на великих таблицях"],
-["TRUNCATE",`TRUNCATE TABLE persons;`,"Швидше очищує всю таблицю, без WHERE"],
-]),
-T("Доповнення з дошки Trello",[
-["MERGE (SQL Server, PG 15+)",`MERGE INTO target t USING source s ON t.id = s.id
-WHEN MATCHED THEN UPDATE SET value = s.value
-WHEN NOT MATCHED THEN INSERT (id, value) VALUES (s.id, s.value);`,"UPSERT: оновити або вставити"],
-["ON CONFLICT (PG)",`INSERT INTO t (id, value) VALUES (1, 'new')
-ON CONFLICT (id) DO UPDATE SET value = EXCLUDED.value;`,""],
-["RETURNING (PG)",`UPDATE … RETURNING order_id;`,"SQL Server: `OUTPUT inserted.order_id`"],
-])]);
-
-R(4,"01_Query_Data_SELECT.sql · 04_Filtering_Data.sql · 05_Filtering_Data.pdf",
-"SELECT читає дані. Пишемо SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY, а виконується все з FROM.",[
 T("Частини SELECT",[
 ["Усі колонки",`SELECT *
-FROM customers`,"Для дослідження; у роботі краще явний список"],
+FROM customers`,"Для дослідження; у роботі — явний список"],
 ["Конкретні колонки",`SELECT first_name, country, score
 FROM customers`,""],
 ["WHERE",`WHERE country = 'Germany'`,"Фільтр рядків"],
@@ -984,12 +907,12 @@ GROUP BY country`,"Колонка без агрегату має бути в GRO
 HAVING AVG(score) > 430`,"Фільтр груп після агрегації"],
 ["DISTINCT",`SELECT DISTINCT country
 FROM customers`,"Унікальні значення"],
-["TOP (SQL Server)",`SELECT TOP 3 *
+["TOP",`SELECT TOP 3 *
 FROM customers
-ORDER BY score DESC`,"Без ORDER BY — просто якісь 3 рядки. PG: `LIMIT 3`"],
+ORDER BY score DESC`,"PG: LIMIT 3"],
 ["Статичні значення",`SELECT id, first_name,
        'New Customer' AS customer_type
-FROM customers`,"Константа як колонка; `SELECT 123 AS static_number` — без таблиці"],
+FROM customers`,"Константа як колонка"],
 ]),
 T("Усе разом",[
 ["Повний запит",`SELECT country, AVG(score) AS avg_score
@@ -1002,150 +925,94 @@ ORDER BY AVG(score) DESC`,"Рядки → групи → фільтр груп �
 T("Порядок виконання",[
 ["1. FROM / JOIN","","Звідки беремо рядки"],
 ["2. WHERE","","Фільтр рядків — alias із SELECT тут ще немає"],
-["3. GROUP BY","","Групування"],
+["3. GROUP BY","",""],
 ["4. HAVING","","Фільтр груп"],
-["5. SELECT","","Обчислення колонок і alias"],
+["5. SELECT","","Колонки й alias"],
 ["6. DISTINCT","",""],
 ["7. ORDER BY","","Тут alias уже доступний"],
 ["8. TOP / LIMIT","",""],
+])]);
+
+H("ddl","b","01:32:31","DDL Commands",10,
+"DDL описує структуру бази: створює, змінює та видаляє таблиці.",[
+T("Команди",[
+["CREATE TABLE",`CREATE TABLE persons (
+  id INT NOT NULL,
+  person_name VARCHAR(50) NOT NULL,
+  birth_date DATE,
+  phone VARCHAR(15) NOT NULL,
+  CONSTRAINT pk_persons PRIMARY KEY (id)
+)`,"Колонка, тип, обмеження; PK — іменованим constraint"],
+["ALTER — додати колонку",`ALTER TABLE persons
+ADD email VARCHAR(50) NOT NULL`,"SQL Server: без слова COLUMN"],
+["ALTER — видалити колонку",`ALTER TABLE persons
+DROP COLUMN phone`,""],
+["DROP TABLE",`DROP TABLE persons`,"Таблиця зникає разом з даними"],
 ]),
-T("Оператори WHERE",[
-["Порівняння: = <> != > >= < <=",`WHERE score >= 500`,"`<>` і `!=` — «не дорівнює»"],
+T("Типи даних, що трапляються в курсі",[
+["INT / FLOAT",`CustomerID INT, TotalPurchases FLOAT`,""],
+["VARCHAR(n) / NVARCHAR(n)",`FirstName VARCHAR(50)`,"Текст; N — Unicode"],
+["DATE / DATETIME2",`BirthDate DATE`,""],
+["IDENTITY",`LogID INT IDENTITY(1,1) PRIMARY KEY`,"Автонумерація"],
+["FOREIGN KEY",`CONSTRAINT FK_CustomersInfo_EmployeeID
+  FOREIGN KEY (EmployeeID) REFERENCES Sales.Employees(EmployeeID)`,""],
+])]);
+
+H("dml","b","01:43:44","DML Commands",3,
+"DML змінює дані. Головне правило — завжди WHERE в UPDATE і DELETE.",[
+T("INSERT",[
+["Кілька рядків",`INSERT INTO customers (id, first_name, country, score)
+VALUES
+  (6, 'Anna', 'USA', NULL),
+  (7, 'Sam', NULL, 100);`,"Список колонок рекомендований"],
+["Без списку колонок",`INSERT INTO customers
+VALUES (9, 'Andreas', 'Germany', NULL);`,"Не рекомендовано"],
+["Частина колонок",`INSERT INTO customers (id, first_name)
+VALUES (10, 'Sahra');`,"Решта — NULL або DEFAULT"],
+["INSERT … SELECT",`INSERT INTO persons (id, person_name, birth_date, phone)
+SELECT id, first_name, NULL, 'Unknown'
+FROM customers;`,""],
+],"Кількість колонок = кількість значень; порядок і типи мають збігатися."),
+T("UPDATE",[
+["Один рядок",`UPDATE customers
+SET score = 0
+WHERE id = 6;`,""],
+["Кілька колонок",`UPDATE customers
+SET score = 0, country = 'UK'
+WHERE id = 10;`,""],
+["За умовою",`UPDATE customers
+SET score = 0
+WHERE score IS NULL;`,""],
+]),
+T("DELETE і TRUNCATE",[
+["Спершу подивись",`SELECT * FROM customers WHERE id > 5;`,"Той самий WHERE"],
+["DELETE",`DELETE FROM customers
+WHERE id > 5;`,""],
+["Видалити все",`DELETE FROM persons;`,"Повільно на великих таблицях"],
+["TRUNCATE",`TRUNCATE TABLE persons;`,"Швидше, без WHERE"],
+])]);
+
+/* ================= INTERMEDIATE ================= */
+H("filter","i","02:08:03","Filtering Data",4,
+"Оператори WHERE: порівняння, логічні, діапазон, належність до списку, пошук за шаблоном.",[
+T("Оператори",[
+["Порівняння: = <> != > >= < <=",`WHERE score >= 500`,""],
 ["AND",`WHERE country = 'USA' AND score > 500`,"Усі умови TRUE"],
-["OR",`WHERE country = 'USA' OR score > 500`,"Хоча б одна TRUE"],
-["NOT",`WHERE NOT score < 500`,"Інвертує умову"],
-["BETWEEN",`WHERE score BETWEEN 100 AND 500`,"Межі включені = `score >= 100 AND score <= 500`"],
+["OR",`WHERE country = 'USA' OR score > 500`,"Хоча б одна"],
+["NOT",`WHERE NOT score < 500`,""],
+["BETWEEN",`WHERE score BETWEEN 100 AND 500`,"Межі включені"],
 ["IN / NOT IN",`WHERE country IN ('Germany', 'USA')`,"Замість кількох OR"],
 ["LIKE 'M%'",`WHERE first_name LIKE 'M%'`,"Починається на M"],
 ["LIKE '%n'",`WHERE first_name LIKE '%n'`,"Закінчується на n"],
 ["LIKE '%r%'",`WHERE first_name LIKE '%r%'`,"Містить r"],
-["LIKE '__r%'",`WHERE first_name LIKE '__r%'`,"r на третій позиції: `_` — рівно один символ"],
-],"Групи операторів курсу: comparison, logical, range (BETWEEN), membership (IN), search (LIKE).")]);
-
-R(5,"07–12 String, Number, Date & Time, Formats, NULL, CASE",
-"Функції бувають single-row (рядкові, числові, дати, NULL) і multi-row (агрегатні та window). Їх можна вкладати: спершу виконується внутрішня, потім зовнішня.",[
-T("Рядкові",[
-["CONCAT",`CONCAT(first_name, '-', country) AS full_info`,"Склеює рядки"],
-["UPPER / LOWER",`UPPER(first_name), LOWER(first_name)`,""],
-["TRIM",`WHERE LEN(first_name) != LEN(TRIM(first_name))`,"Прибирає пробіли з країв; так шукаємо «брудні» імена"],
-["REPLACE",`REPLACE('123-456-7890', '-', '/')
-REPLACE('report.txt', '.txt', '.csv')`,"Замінити або прибрати ('') символи"],
-["LEN",`LEN(first_name) AS name_length`,"Кількість символів. PG: LENGTH()"],
-["LEFT / RIGHT",`LEFT(TRIM(first_name), 2)
-RIGHT(first_name, 2)`,"N символів з початку / з кінця"],
-["SUBSTRING",`SUBSTRING(TRIM(first_name), 2, LEN(first_name))`,"З позиції 2 до кінця — без першої літери"],
-["Вкладені функції",`UPPER(LOWER(first_name))`,"Виконується зсередини назовні"],
-]),
-T("Числові",[
-["ROUND",`ROUND(3.516, 2) -- 3.520
-ROUND(3.516, 1) -- 3.500
-ROUND(3.516, 0) -- 4.000`,""],
-["ABS",`ABS(-10) -- 10`,"Модуль числа"],
-]),
-T("Дата й час — частини",[
-["GETDATE()",`GETDATE() AS Today`,"Поточні дата й час"],
-["YEAR / MONTH / DAY",`YEAR(OrderDate), MONTH(OrderDate)`,"Швидкі функції → INT"],
-["DATEPART",`DATEPART(quarter, CreationTime)`,"Будь-яка частина → INT"],
-["DATENAME",`DATENAME(month, CreationTime) -- 'August'`,"Частина → текст (назва місяця, дня тижня)"],
-["DATETRUNC",`DATETRUNC(month, CreationTime) -- 2025-08-01 00:00`,"Обрізає до початку періоду, лишається датою — зручно для GROUP BY"],
-["EOMONTH",`EOMONTH(CreationTime)`,"Останній день місяця"],
-],"Скорочення частин: year — yy/yyyy, quarter — qq/q, month — mm/m, day — dd/d, week — wk, weekday — dw, hour — hh, minute — mi/n, second — ss/s."),
-T("Приклад для 2025-08-20 09:38:54",[
-["year",`DATEPART → 2025   DATENAME → '2025'`,"DATETRUNC → 2025-01-01 00:00"],
-["quarter",`DATEPART → 3`,"DATETRUNC → 2025-07-01"],
-["month",`DATEPART → 8   DATENAME → 'August'`,"DATETRUNC → 2025-08-01"],
-["day",`DATEPART → 20`,"DATETRUNC → 2025-08-20 00:00"],
-["weekday",`DATEPART → 4   DATENAME → 'Wednesday'`,"DATETRUNC не підтримує"],
-["hour",`DATEPART → 9`,"DATETRUNC → 2025-08-20 09:00"],
-]),
-T("Форматування й перетворення",[
-["FORMAT — дата",`FORMAT(CreationTime, 'MM-dd-yyyy') -- USA
-FORMAT(CreationTime, 'dd-MM-yyyy') -- EURO
-FORMAT(CreationTime, 'MMM yy')     -- Jan 25`,"dd/ddd/dddd — день; MM/MMM/MMMM — місяць; повертає текст"],
-["FORMAT — число",`FORMAT(1234.56, 'N')  -- 1,234.56
-FORMAT(1234.56, 'C')  -- $1,234.56
-FORMAT(1234.56, 'P')  -- 123,456.00 %
-FORMAT(1234.56, 'N0') -- 1,235`,"Також E (наукова), F (fixed), N1, N2"],
-["FORMAT — культура",`FORMAT(1234.56, 'N', 'de-DE') -- 1.234,56`,"Третій аргумент; за замовчуванням en-US"],
-["CONVERT",`CONVERT(INT, '123')
-CONVERT(DATE, CreationTime)
-CONVERT(VARCHAR, CreationTime, 34) -- EURO style`,"Тип + необов'язковий style: 32 — USA, 34 — EURO, 103 — dd/mm/yyyy, 112 — yyyymmdd, 120 — ISO"],
-["CAST",`CAST('123' AS INT)
-CAST(123 AS VARCHAR)
-CAST('2025-08-20' AS DATE)`,"Лише тип, формат задати не можна. PG: `'123'::int`"],
-]),
-T("Обчислення з датами",[
-["DATEADD",`DATEADD(day, -10, OrderDate)
-DATEADD(month, 3, OrderDate)
-DATEADD(year, 2, OrderDate)`,"Додати / відняти інтервал"],
-["DATEDIFF",`DATEDIFF(day, OrderDate, ShipDate)`,"Різниця в заданих одиницях"],
-["ISDATE",`CASE WHEN ISDATE(OrderDate) = 1
-     THEN CAST(OrderDate AS DATE)
-     ELSE '9999-01-01' END`,"1 — валідна дата, 0 — ні; перевірка перед CAST"],
-]),
-T("NULL-функції",[
-["ISNULL",`ISNULL(Score, 0)`,"Заміна NULL одним значенням; SQL Server"],
-["COALESCE",`COALESCE(Score, 0)`,"Перше не-NULL зі списку; працює всюди"],
-["NULLIF",`Sales / NULLIF(Quantity, 0)`,"NULL, якщо значення рівні — захист від ділення на 0"],
-["Агрегація",`AVG(Score) OVER ()             -- без NULL
-AVG(COALESCE(Score, 0)) OVER () -- NULL як 0`,"Результати відрізняються"],
-["Математика",`FirstName + ' ' + COALESCE(LastName, '')
-COALESCE(Score, 0) + 10`,"Будь-що + NULL = NULL"],
-]),
-T("CASE",[
-["Категорії",`CASE WHEN Sales > 50 THEN 'High'
-     WHEN Sales > 20 THEN 'Medium'
-     ELSE 'Low' END AS Category`,"Перевіряється по черзі, перша TRUE виграє"],
-["Mapping (повна форма)",`CASE WHEN Country = 'Germany' THEN 'DE'
-     WHEN Country = 'USA' THEN 'US'
-     ELSE 'n/a' END`,""],
-["Швидка форма",`CASE Country
-  WHEN 'Germany' THEN 'DE'
-  WHEN 'USA' THEN 'US'
-  ELSE 'n/a' END`,"Лише одна колонка і лише рівність"],
-["Обробка NULL",`CASE WHEN Score IS NULL THEN 0 ELSE Score END`,""],
-["Умовна агрегація",`SUM(CASE WHEN Sales > 30 THEN 1 ELSE 0 END)`,"Скільки рядків відповідає умові"],
-],"Без ELSE несправджені рядки отримують NULL.")]);
-
-R(6,"13_Aggregate_Functions.sql · 08_Aggregation_Analytical_Functions.pdf",
-"Агрегатні функції рахують один результат з багатьох рядків. GROUP BY згортає рядки в підсумкові — по одному на групу.",[
-T("Функції",[
-["COUNT(*)",`SELECT COUNT(*) AS total_customers
-FROM customers`,"Усі рядки, включно з NULL"],
-["COUNT(col)",`COUNT(Score)`,"Лише не-NULL значення. COUNT(1) = COUNT(*)"],
-["SUM",`SELECT SUM(sales) AS total_sales
-FROM orders`,""],
-["AVG",`AVG(sales)`,"NULL не враховує"],
-["MAX / MIN",`MAX(score), MIN(score)`,""],
-]),
-T("Групування",[
-["По клієнту",`SELECT customer_id,
-       COUNT(*)   AS total_orders,
-       SUM(sales) AS total_sales,
-       AVG(sales) AS avg_sales,
-       MAX(sales) AS highest_sales,
-       MIN(sales) AS lowest_sales
-FROM orders
-GROUP BY customer_id`,""],
-["Помилка курсу",`SELECT country, first_name, SUM(score)
-FROM customers
-GROUP BY country`,"Не спрацює: first_name не в GROUP BY і не в агрегаті"],
-["WHERE + HAVING",`WHERE score != 0
-GROUP BY country
-HAVING AVG(score) > 430`,"WHERE — до групування, HAVING — після"],
-]),
-T("NULL в AVG (Gloves: 30, 70, NULL)",[
-["AVG(Sales)",`(30 + 70) / 2 = 50`,"NULL пропускається"],
-["AVG(COALESCE(Sales, 0))",`(30 + 70 + 0) / 3 = 33`,"NULL стає нулем"],
-]),
-T("GROUP BY vs Window",[
-["GROUP BY",`SUM(Sales) … GROUP BY ProductID`,"Згортає рядки: group-level"],
-["Window",`SUM(Sales) OVER (PARTITION BY ProductID)`,"Залишає всі рядки: row-level"],
+["LIKE '__r%'",`WHERE first_name LIKE '__r%'`,"r на третій позиції"],
 ])]);
 
-R(7,"05_JOINs.sql · 06_SETs.sql · 06_JOINS_and_SET.pdf",
-"Два способи поєднати дані: JOIN ставить колонки двох таблиць поруч (за ключем), SET-оператори складають рядки двох запитів один під одним. Навіщо JOIN: зібрати дані разом, збагатити їх або перевірити наявність пари.",[
+H("joins1","i","02:47:57","SQL Joins (Basics)",7,
+"JOIN ставить колонки двох таблиць поруч за ключем. Навіщо: зібрати дані разом, збагатити їх, перевірити наявність пари.",[
 T("Базові JOIN",[
+["No join",`SELECT * FROM customers;
+SELECT * FROM orders;`,"Два окремі результати"],
 ["INNER JOIN",`SELECT c.id, c.first_name, o.order_id, o.sales
 FROM customers AS c
 INNER JOIN orders AS o
@@ -1155,21 +1022,24 @@ LEFT JOIN orders AS o
 ON c.id = o.customer_id`,"Усі зліва + збіги справа"],
 ["RIGHT JOIN",`FROM customers AS c
 RIGHT JOIN orders AS o
-ON c.id = o.customer_id`,"Альтернатива: поміняй таблиці й візьми LEFT"],
+ON c.id = o.customer_id`,"Або поміняй таблиці й візьми LEFT"],
 ["FULL JOIN",`FROM customers AS c
 FULL JOIN orders AS o
 ON c.id = o.customer_id`,"Усе з обох боків"],
-]),
+])]);
+
+H("joins2","i","03:27:29","SQL Joins (Advanced)",7,
+"Anti-joins шукають рядки без пари; CROSS JOIN дає всі комбінації; кілька таблиць з'єднуються ланцюжком.",[
 T("Просунуті JOIN",[
 ["LEFT ANTI JOIN",`FROM customers AS c
 LEFT JOIN orders AS o ON c.id = o.customer_id
 WHERE o.customer_id IS NULL`,"Клієнти без замовлень"],
 ["RIGHT ANTI JOIN",`FROM orders AS o
 LEFT JOIN customers AS c ON c.id = o.customer_id
-WHERE c.id IS NULL`,"Замовлення без клієнта (через LEFT)"],
+WHERE c.id IS NULL`,"Замовлення без клієнта"],
 ["FULL ANTI JOIN",`FROM customers AS c
 FULL JOIN orders AS o ON c.id = o.customer_id
-WHERE o.customer_id IS NULL OR c.id IS NULL`,"Рядки без пари з обох боків"],
+WHERE o.customer_id IS NULL OR c.id IS NULL`,""],
 ["INNER через LEFT",`LEFT JOIN orders AS o ON c.id = o.customer_id
 WHERE o.customer_id IS NOT NULL`,""],
 ["CROSS JOIN",`SELECT *
@@ -1184,499 +1054,593 @@ T("Кілька таблиць",[
 FROM Sales.Orders AS o
 LEFT JOIN Sales.Customers AS c ON o.CustomerID = c.CustomerID
 LEFT JOIN Sales.Products  AS p ON o.ProductID = p.ProductID
-LEFT JOIN Sales.Employees AS e ON o.SalesPersonID = e.EmployeeID`,"Головна таблиця — Orders, інші підтягуємо LEFT JOIN-ами"],
-]),
-T("SET-оператори",[
+LEFT JOIN Sales.Employees AS e ON o.SalesPersonID = e.EmployeeID`,"Головна — Orders, інші підтягуємо LEFT JOIN"],
+])]);
+
+H("set","i","04:02:09","Set Operators",7,
+"SET-оператори складають рядки двох запитів один під одним.",[
+T("Оператори",[
 ["UNION",`SELECT FirstName, LastName FROM Sales.Customers
 UNION
-SELECT FirstName, LastName FROM Sales.Employees;`,"Об'єднання без дублікатів"],
+SELECT FirstName, LastName FROM Sales.Employees;`,"Без дублікатів"],
 ["UNION ALL",`… UNION ALL …`,"З дублікатами, швидше"],
 ["EXCEPT",`SELECT FirstName, LastName FROM Sales.Employees
 EXCEPT
-SELECT FirstName, LastName FROM Sales.Customers;`,"Співробітники, які НЕ клієнти; порядок запитів важливий"],
-["INTERSECT",`… Employees INTERSECT … Customers`,"Співробітники, які також клієнти"],
+SELECT FirstName, LastName FROM Sales.Customers;`,"Порядок запитів важливий"],
+["INTERSECT",`… Employees INTERSECT … Customers`,"Спільні рядки"],
 ["Об'єднати таблиці",`SELECT 'Orders' AS SourceTable, OrderID, … FROM Sales.Orders
 UNION
 SELECT 'OrdersArchive', OrderID, … FROM Sales.OrdersArchive
-ORDER BY OrderID;`,"Колонка-мітка показує джерело рядка"],
-["Перевірка повноти",`SELECT … FROM source EXCEPT SELECT … FROM target`,"Що загубилося при завантаженні"],
+ORDER BY OrderID;`,"Колонка-мітка показує джерело"],
+["Перевірка повноти",`SELECT … FROM source EXCEPT SELECT … FROM target`,""],
 ]),
-T("Правила SET",[
-["Кількість колонок","","Однакова в кожному запиті"],
-["Типи даних","","Мають збігатися по колонках"],
-["Порядок колонок","","Однаковий у кожному запиті"],
-["Назви","","Беруться з першого SELECT"],
-["Правильні колонки","","FirstName з LastName склеїться без помилки, але дані будуть хибні"],
-["ORDER BY","","Лише один, у самому кінці"],
+T("Правила",[
+["Кількість колонок","","Однакова"],
+["Типи даних","","Сумісні"],
+["Порядок колонок","","Однаковий"],
+["Назви","","З першого SELECT"],
+["Правильні колонки","","FirstName з LastName склеїться без помилки, але дані хибні"],
+["ORDER BY","","Один, у кінці"],
 ])]);
 
-R(8,"18_Subqueries.sql · 19_Common_Table_Expressions_CTE.sql · 09_Advanced_SQL_Techniques.pdf",
-"Підзапит — запит усередині іншого запиту; він виконується першим і передає результат головному. CTE — іменований тимчасовий результат, оголошений через WITH перед головним запитом.",[
-T("Типи результату",[
-["Scalar",`SELECT AVG(Sales) FROM Sales.Orders;`,"Одне значення"],
-["Row",`SELECT CustomerID FROM Sales.Orders;`,"Кілька рядків однієї колонки"],
-["Table",`SELECT OrderID, OrderDate FROM Sales.Orders;`,"Кілька рядків і колонок"],
-]),
-T("Де стоїть підзапит",[
-["FROM",`SELECT * FROM (
-  SELECT ProductID, Price, AVG(Price) OVER () AS AvgPrice
-  FROM Sales.Products
-) AS t
-WHERE Price > AvgPrice;`,"Як тимчасова таблиця, потрібен alias"],
-["SELECT",`SELECT ProductID, Product, Price,
-       (SELECT COUNT(*) FROM Sales.Orders) AS TotalOrders
-FROM Sales.Products;`,"Лише scalar"],
-["JOIN",`SELECT c.*, t.TotalSales
-FROM Sales.Customers AS c
-LEFT JOIN (SELECT CustomerID, SUM(Sales) AS TotalSales
-           FROM Sales.Orders GROUP BY CustomerID) AS t
-ON c.CustomerID = t.CustomerID;`,"Агрегат перед з'єднанням"],
-["WHERE + порівняння",`WHERE Price > (SELECT AVG(Price) FROM Sales.Products)`,"Лише scalar"],
-["IN / NOT IN",`WHERE CustomerID IN (SELECT CustomerID FROM Sales.Customers
-                     WHERE Country = 'Germany')`,"NOT IN ламається, якщо в підзапиті є NULL"],
-["ANY",`WHERE Gender = 'F'
-  AND Salary > ANY (SELECT Salary FROM Sales.Employees
-                    WHERE Gender = 'M')`,"TRUE, якщо умова справджується хоча б для одного"],
-["ALL",`WHERE Salary > ALL (SELECT …)`,"TRUE, якщо для всіх"],
-["EXISTS",`SELECT * FROM Sales.Orders AS o
-WHERE EXISTS (SELECT 1 FROM Sales.Customers AS c
-              WHERE Country = 'Germany'
-                AND o.CustomerID = c.CustomerID);`,"Чи повертає підзапит хоч один рядок; NOT EXISTS — навпаки"],
-]),
-T("Non-correlated vs correlated",[
-["Non-correlated",`WHERE Price > (SELECT AVG(Price) FROM Sales.Products)`,"Незалежний, виконується один раз, можна запустити окремо — швидше"],
-["Correlated",`SELECT *,
-  (SELECT COUNT(*) FROM Sales.Orders o
-   WHERE o.CustomerID = c.CustomerID) AS TotalSales
-FROM Sales.Customers AS c;`,"Залежить від рядка головного запиту, виконується для кожного рядка — повільніше"],
-]),
-T("JOIN vs підзапит",[
-["JOIN",`FROM Orders o JOIN Customers c
-ON c.CustomerID = o.CustomerID AND c.Country = 'USA'`,"Швидше на великих таблицях, але може дати дублікати"],
-["Підзапит",`WHERE CustomerID IN (SELECT CustomerID FROM Customers
-                     WHERE Country = 'USA')`,"Легше читати, без дублікатів; для малих таблиць"],
-]),
-T("CTE",[
-["Standalone",`WITH CTE_Total_Sales AS (
-  SELECT CustomerID, SUM(Sales) AS TotalSales
-  FROM Sales.Orders
-  GROUP BY CustomerID
-)
-SELECT * FROM CTE_Total_Sales;`,"Незалежний від інших CTE"],
-["Multiple",`WITH CTE_Total_Sales AS (…)
-, CTE_Last_Order AS (
-  SELECT CustomerID, MAX(OrderDate) AS Last_Order
-  FROM Sales.Orders GROUP BY CustomerID)
-SELECT …`,"Одне WITH, кроки через кому"],
-["Nested",`, CTE_Customer_Rank AS (
-  SELECT CustomerID, TotalSales,
-         RANK() OVER (ORDER BY TotalSales DESC) AS CustomerRank
-  FROM CTE_Total_Sales)`,"Використовує інший CTE"],
-["Recursive — послідовність",`WITH Series AS (
-  SELECT 1 AS MyNumber          -- anchor
-  UNION ALL
-  SELECT MyNumber + 1           -- recursive
-  FROM Series
-  WHERE MyNumber < 20
-)
-SELECT * FROM Series;`,"Anchor виконується раз, рекурсивна частина — доки умова TRUE"],
-["MAXRECURSION",`SELECT * FROM Series
-OPTION (MAXRECURSION 5000);`,"За замовчуванням ліміт 100 рівнів"],
-["Recursive — ієрархія",`WITH CTE_Emp_Hierarchy AS (
-  SELECT EmployeeID, FirstName, ManagerID, 1 AS Level
-  FROM Sales.Employees WHERE ManagerID IS NULL
-  UNION ALL
-  SELECT e.EmployeeID, e.FirstName, e.ManagerID, Level + 1
-  FROM Sales.Employees AS e
-  INNER JOIN CTE_Emp_Hierarchy AS ceh
-    ON e.ManagerID = ceh.EmployeeID
-)
-SELECT * FROM CTE_Emp_Hierarchy;`,"Директор → підлеглі по рівнях. PG: WITH RECURSIVE"],
-],"CTE не можна використати поза запитом, у якому його оголошено, і в ньому не пишуть ORDER BY.")]);
+H("func","i","04:47:41","SQL Functions",5,
+"Функції бувають single-row (рядкові, числові, дати, NULL) і multi-row (агрегатні та window). Їх можна вкладати: спершу виконується внутрішня.",[
+T("Категорії",[
+["Single-row","","String, Numeric, Date & Time, NULL — одне значення на рядок"],
+["Multi-row","","Aggregate, Window — рахують по групі рядків"],
+["Вкладення",`UPPER(LOWER(first_name))`,"Зсередини назовні"],
+])]);
 
-R(9,"14–17 Window Functions · 08_Aggregation_Analytical_Functions.pdf",
-"Window-функції рахують агрегати, ранги чи значення сусідніх рядків, але не згортають рядки — кожен рядок зберігає свої деталі.",[
+H("string","i","04:52:58","String Functions",5,"",[
+T("Функції",[
+["CONCAT",`CONCAT(first_name, '-', country) AS full_info`,""],
+["UPPER / LOWER",`UPPER(first_name), LOWER(first_name)`,""],
+["TRIM",`WHERE LEN(first_name) != LEN(TRIM(first_name))`,"Пошук «брудних» імен"],
+["REPLACE",`REPLACE('123-456-7890', '-', '/')
+REPLACE('report.txt', '.txt', '.csv')`,""],
+["LEN",`LEN(first_name)`,"PG: LENGTH()"],
+["LEFT / RIGHT",`LEFT(TRIM(first_name), 2)
+RIGHT(first_name, 2)`,""],
+["SUBSTRING",`SUBSTRING(TRIM(first_name), 2, LEN(first_name))`,"Без першої літери"],
+])]);
+
+H("numeric","i","05:18:44","Numeric Functions",5,"",[
+T("Функції",[
+["ROUND",`ROUND(3.516, 2) -- 3.520
+ROUND(3.516, 1) -- 3.500
+ROUND(3.516, 0) -- 4.000`,""],
+["ABS",`ABS(-10) -- 10`,""],
+])]);
+
+H("dates","i","05:22:48","Date and Time Functions",5,
+"Частини дати, форматування, перетворення типів, обчислення та валідація.",[
+T("Частини дати",[
+["GETDATE()",`GETDATE() AS Today`,""],
+["YEAR / MONTH / DAY",`YEAR(OrderDate), MONTH(OrderDate)`,"→ INT"],
+["DATEPART",`DATEPART(quarter, CreationTime)`,"Будь-яка частина → INT"],
+["DATENAME",`DATENAME(month, CreationTime) -- 'August'`,"→ текст"],
+["DATETRUNC",`DATETRUNC(month, CreationTime) -- 2025-08-01 00:00`,"Лишається датою, зручно для GROUP BY"],
+["EOMONTH",`EOMONTH(CreationTime)`,"Кінець місяця"],
+],"Скорочення: yy/yyyy, qq, mm, dd, wk, dw, hh, mi, ss."),
+T("Приклад для 2025-08-20 09:38:54",[
+["year",`DATEPART → 2025`,"DATETRUNC → 2025-01-01"],
+["quarter",`DATEPART → 3`,"DATETRUNC → 2025-07-01"],
+["month",`DATEPART → 8   DATENAME → 'August'`,"DATETRUNC → 2025-08-01"],
+["weekday",`DATEPART → 4   DATENAME → 'Wednesday'`,"DATETRUNC не підтримує"],
+["hour",`DATEPART → 9`,"DATETRUNC → 2025-08-20 09:00"],
+]),
+T("Форматування й перетворення",[
+["FORMAT — дата",`FORMAT(CreationTime, 'MM-dd-yyyy') -- USA
+FORMAT(CreationTime, 'dd-MM-yyyy') -- EURO
+FORMAT(CreationTime, 'MMM yy')     -- Jan 25`,"Повертає текст"],
+["FORMAT — число",`FORMAT(1234.56, 'N')  -- 1,234.56
+FORMAT(1234.56, 'C')  -- $1,234.56
+FORMAT(1234.56, 'P')  -- 123,456.00 %
+FORMAT(1234.56, 'N0') -- 1,235`,""],
+["FORMAT — культура",`FORMAT(1234.56, 'N', 'de-DE') -- 1.234,56`,""],
+["CONVERT",`CONVERT(INT, '123')
+CONVERT(DATE, CreationTime)
+CONVERT(VARCHAR, CreationTime, 34) -- EURO style`,"Style: 32 USA, 34 EURO, 103 dd/mm/yyyy, 112 yyyymmdd, 120 ISO"],
+["CAST",`CAST('123' AS INT)
+CAST('2025-08-20' AS DATE)`,"Лише тип, без формату"],
+]),
+T("Обчислення",[
+["DATEADD",`DATEADD(day, -10, OrderDate)
+DATEADD(month, 3, OrderDate)`,""],
+["DATEDIFF",`DATEDIFF(day, OrderDate, ShipDate)
+DATEDIFF(year, BirthDate, GETDATE()) AS Age`,""],
+["ISDATE",`CASE WHEN ISDATE(OrderDate) = 1
+     THEN CAST(OrderDate AS DATE) END`,"1 — валідна дата"],
+])]);
+
+H("null","i","06:59:06","NULL Functions",2,
+"NULL — «значення невідоме», не нуль і не порожній рядок. Порівняння з NULL дає UNKNOWN, тому фільтр — IS NULL.",[
+T("Функції",[
+["ISNULL",`ISNULL(Score, 0)`,"SQL Server"],
+["COALESCE",`COALESCE(Score, 0)`,"Перше не-NULL; працює всюди"],
+["NULLIF",`Sales / NULLIF(Quantity, 0)`,"Захист від ділення на 0"],
+["IS NULL / IS NOT NULL",`WHERE Score IS NULL`,"`= NULL` не спрацює"],
+]),
+T("Use cases",[
+["Агрегація",`AVG(Score) OVER ()
+AVG(COALESCE(Score, 0)) OVER ()`,"Різні результати"],
+["Математика",`FirstName + ' ' + COALESCE(LastName, '')`,"Будь-що + NULL = NULL"],
+["Сортування",`ORDER BY CASE WHEN Score IS NULL THEN 1 ELSE 0 END, Score`,"NULL в кінці"],
+["Anti-join",`LEFT JOIN Sales.Orders o ON c.CustomerID = o.CustomerID
+WHERE o.CustomerID IS NULL`,""],
+]),
+T("NULL vs '' vs пробіли",[
+["NULL / '' / ' '",`DATALENGTH(Category)`,"NULL / 0 / ≥1"],
+["Політика 1",`TRIM(Category)`,""],
+["Політика 2",`NULLIF(TRIM(Category), '')`,"Порожнє → NULL"],
+["Політика 3",`COALESCE(NULLIF(TRIM(Category), ''), 'unknown')`,"Найзрозуміліше для звітів"],
+])]);
+
+H("case","i","08:07:50","Case Statement",5,
+"CASE повертає значення за першою істинною умовою; без ELSE — NULL.",[
+T("Use cases",[
+["Категорії",`CASE WHEN Sales > 50 THEN 'High'
+     WHEN Sales > 20 THEN 'Medium'
+     ELSE 'Low' END AS Category`,""],
+["Mapping",`CASE WHEN Country = 'Germany' THEN 'DE'
+     WHEN Country = 'USA' THEN 'US'
+     ELSE 'n/a' END`,""],
+["Швидка форма",`CASE Country
+  WHEN 'Germany' THEN 'DE'
+  WHEN 'USA' THEN 'US'
+  ELSE 'n/a' END`,"Одна колонка, лише рівність"],
+["Обробка NULL",`CASE WHEN Score IS NULL THEN 0 ELSE Score END`,""],
+["Умовна агрегація",`SUM(CASE WHEN Sales > 30 THEN 1 ELSE 0 END)`,""],
+])]);
+
+H("agg","i","08:43:36","Aggregate Functions",6,
+"Агрегати рахують один результат з багатьох рядків; GROUP BY — по одному на групу.",[
+T("Функції",[
+["COUNT(*)",`SELECT COUNT(*) AS total_customers FROM customers`,"Усі рядки"],
+["COUNT(col)",`COUNT(Score)`,"Лише не-NULL"],
+["SUM / AVG",`SUM(sales), AVG(sales)`,"AVG не враховує NULL"],
+["MAX / MIN",`MAX(score), MIN(score)`,""],
+["GROUP BY",`SELECT customer_id,
+       COUNT(*) AS total_orders,
+       SUM(sales) AS total_sales,
+       MAX(sales) AS highest_sales
+FROM orders
+GROUP BY customer_id`,""],
+]),
+T("NULL в AVG (30, 70, NULL)",[
+["AVG(Sales)",`(30 + 70) / 2 = 50`,""],
+["AVG(COALESCE(Sales, 0))",`(30 + 70 + 0) / 3 = 33`,""],
+])]);
+
+H("win","i","08:50:11","Window Functions Basics",9,
+"Window-функції рахують, не згортаючи рядки: GROUP BY — group-level, window — row-level.",[
 T("Синтаксис",[
 ["Повна форма",`AVG(Sales) OVER (
   PARTITION BY Category
   ORDER BY OrderDate
   ROWS UNBOUNDED PRECEDING
-)`,"Функція + OVER (partition, order, frame)"],
-["OVER()",`SUM(Sales) OVER () AS Total_Sales`,"Вікно — весь набір даних"],
-["PARTITION BY",`SUM(Sales) OVER (PARTITION BY ProductID)
-SUM(Sales) OVER (PARTITION BY ProductID, OrderStatus)`,"Ділить рядки на вікна; можна за кількома колонками"],
-["ORDER BY",`RANK() OVER (ORDER BY Sales DESC)`,"Сортування всередині вікна"],
-["Frame",`ROWS BETWEEN CURRENT ROW AND 2 FOLLOWING`,"Підмножина рядків вікна"],
-]),
-T("Що дозволено (з курсу)",[
-["Aggregate: COUNT, SUM, AVG, MIN, MAX","","PARTITION — опц., ORDER — опц., frame — опц."],
-["Rank: ROW_NUMBER, RANK, DENSE_RANK, CUME_DIST, PERCENT_RANK, NTILE","","ORDER BY обов'язковий, frame заборонений; аргумент порожній (NTILE — число)"],
-["Value: LEAD, LAG","","ORDER BY обов'язковий, frame заборонений"],
-["Value: FIRST_VALUE, LAST_VALUE","","ORDER BY обов'язковий, frame бажано задавати"],
+)`,""],
+["OVER()",`SUM(Sales) OVER () AS Total_Sales`,"Увесь набір"],
+["PARTITION BY",`SUM(Sales) OVER (PARTITION BY ProductID, OrderStatus)`,""],
+["ORDER BY",`RANK() OVER (ORDER BY Sales DESC)`,""],
 ]),
 T("Frame",[
 ["Наступні 2",`ROWS BETWEEN CURRENT ROW AND 2 FOLLOWING`,""],
-["Попередні 2",`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`,""],
-["Скорочено",`ROWS 2 PRECEDING`,"= 2 PRECEDING AND CURRENT ROW"],
-["Наростаючий",`ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
--- або ROWS UNBOUNDED PRECEDING`,""],
-["Frame за замовчуванням","","Є ORDER BY → RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW; немає → усе вікно"],
-],"Типи: ROWS або RANGE. Межі: CURRENT ROW, N PRECEDING/FOLLOWING, UNBOUNDED PRECEDING/FOLLOWING. Frame працює лише разом з ORDER BY, нижня межа має бути перед верхньою."),
+["Попередні 2",`ROWS 2 PRECEDING`,"= 2 PRECEDING AND CURRENT ROW"],
+["Наростаючий",`ROWS UNBOUNDED PRECEDING`,""],
+["За замовчуванням","","З ORDER BY → RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW"],
+],"Frame працює лише з ORDER BY; нижня межа перед верхньою."),
 T("Правила",[
-["Лише SELECT і ORDER BY",`WHERE SUM(Sales) OVER (…) > 100 -- помилка`,"Фільтруй через підзапит"],
+["Лише SELECT і ORDER BY",`WHERE SUM(Sales) OVER (…) > 100 -- помилка`,"Фільтр через підзапит"],
 ["Без вкладення",`SUM(SUM(Sales) OVER ()) OVER () -- помилка`,""],
-["Виконуються після WHERE","","Спершу фільтр, потім вікно"],
+["Після WHERE","","Спершу фільтр, потім вікно"],
 ["З GROUP BY",`RANK() OVER (ORDER BY SUM(Sales) DESC)`,"Лише колонки з GROUP BY або агрегати"],
 ]),
-T("Running vs rolling total (20, 10, 30, 5, 70, 40)",[
-["Running total",`SUM(Sales) OVER (ORDER BY Month)`,"20, 30, 60, 65, 135, 175 — від першого рядка до поточного"],
-["Rolling total",`SUM(Sales) OVER (ORDER BY Month ROWS 2 PRECEDING)`,"20, 30, 60, 45, 105, 115 — рухоме вікно з 3 рядків"],
+T("Що дозволено",[
+["Aggregate","","PARTITION, ORDER, frame — опціонально"],
+["Rank","","ORDER BY обов'язковий, frame заборонений"],
+["LEAD / LAG","","ORDER BY обов'язковий, frame заборонений"],
+["FIRST / LAST_VALUE","","ORDER BY обов'язковий, frame бажаний"],
+])]);
+
+H("winagg","i","09:47:00","Window Aggregate",9,"",[
+T("Функції",[
+["COUNT",`COUNT(*) OVER (PARTITION BY CustomerID) AS OrdersByCustomer`,"Також для пошуку дублікатів: > 1"],
+["SUM — частка",`ROUND(CAST(Sales AS FLOAT) / SUM(Sales) OVER () * 100, 2)`,""],
+["AVG — вище середнього",`SELECT * FROM (
+  SELECT *, AVG(Sales) OVER () AS Avg_Sales FROM Sales.Orders
+) t WHERE Sales > Avg_Sales`,""],
+["MAX / MIN",`Sales - MIN(Sales) OVER () AS DeviationFromMin`,""],
 ]),
-T("Ранжування (продажі 100, 80, 80, 50, 20)",[
-["ROW_NUMBER()",`ROW_NUMBER() OVER (ORDER BY Sales DESC)`,"1, 2, 3, 4, 5 — унікальний номер навіть при нічиїй"],
-["RANK()",`RANK() OVER (ORDER BY Sales DESC)`,"1, 2, 2, 4, 5 — нічия, потім пропуск"],
-["DENSE_RANK()",`DENSE_RANK() OVER (ORDER BY Sales DESC)`,"1, 2, 2, 3, 4 — без пропуску"],
-["NTILE(n)",`NTILE(2) OVER (ORDER BY Sales DESC)`,"Ділить на n груп; розмір = рядки / групи, більші групи йдуть першими (5 / 2 → 3 + 2)"],
-["CUME_DIST()",`CUME_DIST() OVER (ORDER BY Sales)`,"(рядків ≤ x) / усього рядків; 0 < x ≤ 1"],
-["PERCENT_RANK()",`PERCENT_RANK() OVER (ORDER BY Sales)`,"(rank − 1) / (рядків − 1); від 0 до 1"],
+T("Running vs rolling (20, 10, 30, 5, 70, 40)",[
+["Running total",`SUM(Sales) OVER (ORDER BY Month)`,"20, 30, 60, 65, 135, 175"],
+["Rolling total",`SUM(Sales) OVER (ORDER BY Month ROWS 2 PRECEDING)`,"20, 30, 60, 45, 105, 115"],
+["Moving average",`AVG(Sales) OVER (PARTITION BY ProductID ORDER BY OrderDate)`,""],
+])]);
+
+H("winrank","i","10:53:09","Window Ranking",9,"Продажі 100, 80, 80, 50, 20:",[
+T("Функції",[
+["ROW_NUMBER()",`ROW_NUMBER() OVER (ORDER BY Sales DESC)`,"1, 2, 3, 4, 5"],
+["RANK()",`RANK() OVER (ORDER BY Sales DESC)`,"1, 2, 2, 4, 5"],
+["DENSE_RANK()",`DENSE_RANK() OVER (ORDER BY Sales DESC)`,"1, 2, 2, 3, 4"],
+["NTILE(n)",`NTILE(2) OVER (ORDER BY Sales DESC)`,"Розмір = рядки / групи, більші першими"],
+["CUME_DIST()",`CUME_DIST() OVER (ORDER BY Sales)`,"(рядків ≤ x) / усього"],
+["PERCENT_RANK()",`PERCENT_RANK() OVER (ORDER BY Sales)`,"(rank − 1) / (рядків − 1)"],
 ]),
-T("Значення інших рядків",[
-["LAG",`LAG(Sales, 2, 0) OVER (ORDER BY OrderDate)`,"Попередній рядок (зсув, default); у першого — NULL"],
-["LEAD",`LEAD(Sales, 2, 0) OVER (ORDER BY OrderDate)`,"Наступний рядок; в останнього — NULL"],
-["FIRST_VALUE",`FIRST_VALUE(Sales) OVER (PARTITION BY ProductID ORDER BY Sales)`,"Перше значення вікна"],
+T("Use cases",[
+["Top-N",`ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY Sales DESC) … WHERE rn = 1`,""],
+["Дублікати",`ROW_NUMBER() OVER (PARTITION BY OrderID ORDER BY CreationTime DESC) … WHERE rn = 1`,""],
+["Сегменти",`NTILE(3) OVER (ORDER BY Sales DESC)`,""],
+])]);
+
+H("winvalue","i","11:56:05","Window Value",9,"",[
+T("Функції",[
+["LAG",`LAG(Sales, 2, 0) OVER (ORDER BY OrderDate)`,"Попередній рядок (зсув, default)"],
+["LEAD",`LEAD(Sales, 2, 0) OVER (ORDER BY OrderDate)`,"Наступний"],
+["FIRST_VALUE",`FIRST_VALUE(Sales) OVER (PARTITION BY ProductID ORDER BY Sales)`,""],
 ["LAST_VALUE",`LAST_VALUE(Sales) OVER (PARTITION BY ProductID ORDER BY Sales
-  ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING)`,"Без frame поверне поточне значення"],
+  ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING)`,"Без frame поверне поточне"],
+]),
+T("Use cases",[
+["MoM",`LAG(SUM(Sales)) OVER (ORDER BY MONTH(OrderDate))`,"Порівняння періодів"],
+["Лояльність",`DATEDIFF(day, OrderDate,
+  LEAD(OrderDate) OVER (PARTITION BY CustomerID ORDER BY OrderDate))`,"Дні до наступного замовлення"],
 ])]);
 
-R(10,"02_Data_Definition_DDL.sql · 26_Performance_Optimization.sql",
-"DDL описує структуру бази: створює, змінює та видаляє таблиці. Дані він не чіпає, крім DROP і TRUNCATE.",[
-T("Команди",[
-["CREATE TABLE",`CREATE TABLE persons (
-  id INT NOT NULL,
-  person_name VARCHAR(50) NOT NULL,
-  birth_date DATE,
-  phone VARCHAR(15) NOT NULL,
-  CONSTRAINT pk_persons PRIMARY KEY (id)
-)`,"Колонка, тип, обмеження; PK — окремим іменованим constraint"],
-["ALTER — додати колонку",`ALTER TABLE persons
-ADD email VARCHAR(50) NOT NULL`,"SQL Server: без слова COLUMN"],
-["ALTER — видалити колонку",`ALTER TABLE persons
-DROP COLUMN phone`,""],
-["DROP TABLE",`DROP TABLE persons`,"Таблиця зникає разом з даними"],
-["TRUNCATE",`TRUNCATE TABLE persons`,"Структура лишається, дані — ні"],
-]),
-T("Constraints",[
-["NOT NULL",`person_name VARCHAR(50) NOT NULL`,"Значення обов'язкове"],
-["PRIMARY KEY",`CustomerID INT PRIMARY KEY CLUSTERED`,"Унікальний ідентифікатор; курс радить clustered PK у кожній таблиці"],
-["FOREIGN KEY",`CONSTRAINT FK_CustomersInfo_EmployeeID
-  FOREIGN KEY (EmployeeID) REFERENCES Sales.Employees(EmployeeID)`,"Посилання на іншу таблицю"],
-["IDENTITY",`LogID INT IDENTITY(1,1) PRIMARY KEY`,"Автонумерація"],
-]),
-T("Погано / добре (з курсу)",[
-["Погано",`CREATE TABLE CustomersInfo (
-  CustomerID INT,
-  FirstName VARCHAR(MAX),
-  LastName TEXT,
-  Score VARCHAR(255),
-  BirthDate VARCHAR(255), …)`,"Немає PK, завеликі й неточні типи"],
-["Добре",`CREATE TABLE CustomersInfo (
-  CustomerID INT PRIMARY KEY CLUSTERED,
-  FirstName VARCHAR(50) NOT NULL,
-  LastName VARCHAR(50) NOT NULL,
-  Score INT,
-  BirthDate DATE, …)`,"Точні типи, NOT NULL, clustered PK; на FK — nonclustered index"],
-]),
-T("Доповнення з дошки Trello",[
-["UNIQUE",`email TEXT UNIQUE`,"Без дублікатів"],
-["CHECK",`age INT CHECK (age >= 0)`,"Умова на значення"],
-["DEFAULT",`created_at DATETIME2 DEFAULT GETDATE()`,""],
-["ON DELETE",`… REFERENCES t(id) ON DELETE CASCADE`,"Також SET NULL, NO ACTION"],
-["DROP IF EXISTS",`DROP TABLE IF EXISTS staging_old;`,""],
-])]);
-
-R(11,"20_Views · 21_Temporary_Tables · 22_Stored_Procedures · 23_Triggers · 09_Advanced_SQL_Techniques.pdf",
-"Об'єкти бази поверх таблиць. View — збережений запит без власних даних; CTAS і temp table — фізичні копії результату; stored procedure — збережена програма; trigger — процедура, що спрацьовує на подію.",[
+/* ================= ADVANCED ================= */
+H("adv","a","12:40:34","Advanced SQL Techniques",11,
+"Огляд технік поверх таблиць: subquery, CTE, view, CTAS, temp table.",[
 T("Архітектура (3 рівні)",[
-["Physical","","Файли, сторінки, розділи — рівень адміністратора БД"],
-["Logical","","Таблиці, зв'язки, views — рівень розробника"],
+["Physical","","Файли, сторінки — адміністратор БД"],
+["Logical","","Таблиці, зв'язки, views — розробник"],
 ["View (conceptual)","","Те, що бачать користувачі звітів"],
+])]);
+
+H("subq","a","12:58:04","Subqueries",8,
+"Підзапит виконується першим і передає результат головному.",[
+T("Типи результату",[
+["Scalar",`SELECT AVG(Sales) FROM Sales.Orders;`,"Одне значення"],
+["Row",`SELECT CustomerID FROM Sales.Orders;`,"Одна колонка"],
+["Table",`SELECT OrderID, OrderDate FROM Sales.Orders;`,"Кілька колонок"],
 ]),
-T("Views",[
+T("Де стоїть",[
+["FROM",`SELECT * FROM (
+  SELECT ProductID, Price, AVG(Price) OVER () AS AvgPrice
+  FROM Sales.Products
+) AS t
+WHERE Price > AvgPrice;`,""],
+["SELECT",`(SELECT COUNT(*) FROM Sales.Orders) AS TotalOrders`,"Лише scalar"],
+["JOIN",`LEFT JOIN (SELECT CustomerID, SUM(Sales) AS TotalSales
+           FROM Sales.Orders GROUP BY CustomerID) AS t
+ON c.CustomerID = t.CustomerID`,""],
+["WHERE",`WHERE Price > (SELECT AVG(Price) FROM Sales.Products)`,"Лише scalar"],
+["IN",`WHERE CustomerID IN (SELECT CustomerID FROM Sales.Customers
+                     WHERE Country = 'Germany')`,"NOT IN ламається з NULL"],
+["ANY / ALL",`WHERE Salary > ANY (SELECT Salary FROM Sales.Employees
+                    WHERE Gender = 'M')`,"Хоч для одного / для всіх"],
+["EXISTS",`WHERE EXISTS (SELECT 1 FROM Sales.Customers c
+              WHERE c.Country = 'Germany'
+                AND o.CustomerID = c.CustomerID)`,""],
+]),
+T("Correlated",[
+["Non-correlated",`WHERE Price > (SELECT AVG(Price) FROM Sales.Products)`,"Виконується раз"],
+["Correlated",`(SELECT COUNT(*) FROM Sales.Orders o
+ WHERE o.CustomerID = c.CustomerID)`,"Для кожного рядка — повільніше"],
+])]);
+
+H("cte","a","14:18:08","Common Table Expressions (CTE)",8,
+"CTE — іменований тимчасовий результат, оголошений через WITH.",[
+T("Типи",[
+["Standalone",`WITH CTE_Total_Sales AS (
+  SELECT CustomerID, SUM(Sales) AS TotalSales
+  FROM Sales.Orders GROUP BY CustomerID
+)
+SELECT * FROM CTE_Total_Sales;`,""],
+["Multiple",`WITH CTE_Total_Sales AS (…)
+, CTE_Last_Order AS (…)
+SELECT …`,"Одне WITH, через кому"],
+["Nested",`, CTE_Customer_Rank AS (
+  SELECT CustomerID, RANK() OVER (ORDER BY TotalSales DESC) AS Rnk
+  FROM CTE_Total_Sales)`,"Використовує інший CTE"],
+["Recursive",`WITH Series AS (
+  SELECT 1 AS MyNumber
+  UNION ALL
+  SELECT MyNumber + 1 FROM Series WHERE MyNumber < 20
+)
+SELECT * FROM Series
+OPTION (MAXRECURSION 5000);`,"Ліміт за замовчуванням — 100"],
+["Ієрархія",`WITH H AS (
+  SELECT EmployeeID, FirstName, ManagerID, 1 AS Level
+  FROM Sales.Employees WHERE ManagerID IS NULL
+  UNION ALL
+  SELECT e.EmployeeID, e.FirstName, e.ManagerID, Level + 1
+  FROM Sales.Employees e JOIN H ON e.ManagerID = H.EmployeeID
+)
+SELECT * FROM H;`,"PG: WITH RECURSIVE"],
+],"У CTE не пишуть ORDER BY; поза своїм запитом CTE не існує.")]);
+
+H("views","a","15:35:02","Views",11,
+"View — збережений запит без власних даних.",[
+T("Команди",[
 ["CREATE VIEW",`CREATE VIEW Sales.V_Monthly_Summary AS (
   SELECT DATETRUNC(month, OrderDate) AS OrderMonth,
-         SUM(Sales) AS TotalSales,
-         COUNT(OrderID) AS TotalOrders
+         SUM(Sales) AS TotalSales
   FROM Sales.Orders
   GROUP BY DATETRUNC(month, OrderDate)
-);`,"Потім: `SELECT * FROM Sales.V_Monthly_Summary`"],
+);`,""],
 ["DROP + перестворити",`IF OBJECT_ID('Sales.V_Monthly_Summary', 'V') IS NOT NULL
   DROP VIEW Sales.V_Monthly_Summary;
 GO
-CREATE VIEW Sales.V_Monthly_Summary AS …`,""],
+CREATE VIEW …`,""],
 ["Hide complexity",`CREATE VIEW Sales.V_Order_Details AS (
-  SELECT o.OrderID, p.Product, c.Country, …
-  FROM Sales.Orders o
-  LEFT JOIN Sales.Products p … LEFT JOIN Sales.Customers c …)`,"Користувач не пише JOIN-и сам"],
+  SELECT … FROM Sales.Orders o LEFT JOIN … )`,""],
 ["Security",`CREATE VIEW Sales.V_Order_Details_EU AS (
-  SELECT … WHERE c.Country != 'USA')`,"Показує лише дозволені дані"],
-],"Навіщо views: центральна логіка, приховати складність, безпека, назви кількома мовами, віртуальні data marts. View vs table: view не зберігає даних, завжди актуальний, але повільніший. View vs CTE: view живе постійно і перевикористовується, CTE — лише в одному запиті."),
-T("CTAS і temp tables",[
+  SELECT … WHERE c.Country != 'USA')`,""],
+],"Навіщо: центральна логіка, приховати складність, безпека, кілька мов, віртуальні data marts. View vs table: без даних, завжди актуальний, повільніший.")]);
+
+H("ctas","a","16:36:40","CTAS and Temp Tables",11,"",[
+T("Команди",[
 ["CTAS (SQL Server)",`SELECT …
 INTO NewTable
-FROM …
-WHERE …`,"Створити таблицю з результату запиту"],
-["CTAS (MySQL, PG, Oracle)",`CREATE TABLE NewTable AS (
-  SELECT … FROM … WHERE …)`,""],
+FROM …`,""],
+["CTAS (PG, MySQL)",`CREATE TABLE NewTable AS (SELECT …)`,""],
 ["Temp table",`SELECT * INTO #Orders FROM Sales.Orders;
 DELETE FROM #Orders WHERE OrderStatus = 'Delivered';
-SELECT * INTO Sales.OrdersTest FROM #Orders;`,"# — живе до кінця сесії; копія → чистка → завантаження"],
-],"CTAS: пришвидшити важкі звіти, зробити snapshot перед змінами, фізичні data marts."),
-T("Stored procedures",[
+SELECT * INTO Sales.OrdersTest FROM #Orders;`,"# — до кінця сесії"],
+],"CTAS: пришвидшити звіти, snapshot, фізичні data marts.")]);
+
+H("compare","a","17:17:31","Compare Advanced Techniques",11,"",[
+T("Порівняння",[
+["Subquery","","Пам'ять · до кінця запиту · один запит · завжди актуальний"],
+["CTE","","Пам'ять · до кінця запиту · один запит · завжди актуальний"],
+["Temp table","","Диск (tempdb) · до кінця сесії · кілька запитів · знімок даних"],
+["CTAS","","Диск · постійно, до DROP · кілька запитів · знімок даних"],
+["View","","Без збереження · постійно, до DROP · кілька запитів · завжди актуальний"],
+])]);
+
+H("proc","a","17:27:04","Stored Procedures",11,"",[
+T("Будова",[
 ["Створити й викликати",`CREATE PROCEDURE GetCustomerSummary AS
 BEGIN
-  SELECT COUNT(*) AS TotalCustomers, AVG(Score) AS AvgScore
-  FROM Sales.Customers
+  SELECT COUNT(*), AVG(Score) FROM Sales.Customers
   WHERE Country = 'USA';
 END
 GO
 EXEC GetCustomerSummary;`,""],
 ["Параметр",`ALTER PROCEDURE GetCustomerSummary
   @Country NVARCHAR(50) = 'USA'
-AS BEGIN … WHERE Country = @Country; END`,"`EXEC GetCustomerSummary @Country = 'Germany'`"],
-["Змінні",`DECLARE @TotalCustomers INT, @AvgScore FLOAT;
-SELECT @TotalCustomers = COUNT(*), @AvgScore = AVG(Score)
-FROM Sales.Customers WHERE Country = @Country;
-PRINT('Total: ' + CAST(@TotalCustomers AS NVARCHAR));`,""],
-["IF / ELSE",`IF EXISTS (SELECT 1 FROM Sales.Customers
-           WHERE Score IS NULL AND Country = @Country)
-BEGIN
-  UPDATE Sales.Customers SET Score = 0
-  WHERE Score IS NULL AND Country = @Country;
-END
-ELSE
-BEGIN PRINT('No NULL Scores found'); END;`,"Підготовка даних перед звітом"],
+AS BEGIN … WHERE Country = @Country; END`,""],
+["Змінні",`DECLARE @Total INT;
+SELECT @Total = COUNT(*) FROM Sales.Customers;
+PRINT('Total: ' + CAST(@Total AS NVARCHAR));`,""],
+["IF / ELSE",`IF EXISTS (SELECT 1 FROM … WHERE Score IS NULL)
+BEGIN UPDATE … END
+ELSE BEGIN PRINT('No NULL Scores found') END;`,""],
 ["TRY / CATCH",`BEGIN TRY
-  -- запити, що можуть впасти
+  …
 END TRY
 BEGIN CATCH
   PRINT('Error Message: ' + ERROR_MESSAGE());
-  PRINT('Error Line: ' + CAST(ERROR_LINE() AS NVARCHAR));
-END CATCH`,"Також ERROR_NUMBER(), ERROR_SEVERITY(), ERROR_STATE(), ERROR_PROCEDURE()"],
-]),
-T("Triggers",[
+END CATCH`,"ERROR_NUMBER, ERROR_LINE, ERROR_SEVERITY…"],
+])]);
+
+H("triggers","a","18:12:58","Triggers",11,"Процедура, що спрацьовує на подію в таблиці.",[
+T("Будова",[
 ["Синтаксис",`CREATE TRIGGER TriggerName ON TableName
 AFTER INSERT, UPDATE, DELETE
-AS BEGIN
-  -- SQL statements
-END`,"Коли (подія) і що робити"],
-["Логування нових співробітників",`CREATE TRIGGER trg_AfterInsertEmployee ON Sales.Employees
+AS BEGIN … END`,""],
+["Лог вставок",`CREATE TRIGGER trg_AfterInsertEmployee ON Sales.Employees
 AFTER INSERT
 AS BEGIN
   INSERT INTO Sales.EmployeeLogs (EmployeeID, LogMessage, LogDate)
-  SELECT EmployeeID,
-         'New Employee Added = ' + CAST(EmployeeID AS VARCHAR),
-         GETDATE()
+  SELECT EmployeeID, 'New Employee Added', GETDATE()
   FROM INSERTED;
 END;`,"INSERTED — щойно вставлені рядки"],
+])]);
+
+H("indexes","a","18:23:42","Indexes",13,
+"Індекс (B-tree) допомагає знайти рядки без читання всієї таблиці. Таблиця без clustered-індексу — heap.",[
+T("Типи",[
+["Clustered",`CREATE CLUSTERED INDEX idx_DBCustomers_CustomerID
+ON Sales.DBCustomers (CustomerID);`,"Сортує рядки фізично; один на таблицю"],
+["Non-clustered",`CREATE NONCLUSTERED INDEX idx_DBCustomers_LastName
+ON Sales.DBCustomers (LastName);`,"Окрема структура; багато на таблицю"],
+["Composite",`CREATE INDEX idx_DBCustomers_CountryScore
+ON Sales.DBCustomers (Country, Score);`,"Leftmost prefix: (A,B,C) працює для A, A+B, A+B+C"],
+["Columnstore",`CREATE CLUSTERED COLUMNSTORE INDEX idx_DBCustomers_CS
+ON Sales.DBCustomers;`,"По колонках зі стисненням — для аналітики"],
+["Unique",`CREATE UNIQUE INDEX idx_Products_Product
+ON Sales.Products (Product);`,""],
+["Filtered",`CREATE NONCLUSTERED INDEX idx_Customers_Country
+ON Sales.Customers (Country) WHERE Country = 'USA';`,"Лише non-clustered"],
 ]),
-T("Доповнення з дошки Trello",[
+T("Який обрати",[
+["Heap","","Швидкі вставки — staging"],
+["Clustered","","PK або дата"],
+["Columnstore","","Аналітика, великі таблиці"],
+["Non-clustered","","FK, JOIN, фільтри"],
+["Filtered / Unique","","Підмножина / унікальність"],
+]),
+T("Моніторинг",[
+["Список",`sp_helpindex 'Sales.DBCustomers'`,""],
+["Missing",`SELECT * FROM sys.dm_db_missing_index_details;`,""],
+["Статистика",`UPDATE STATISTICS Sales.DBCustomers;
+EXEC sp_updatestats;`,""],
+["Фрагментація",`ALTER INDEX idx ON t REORGANIZE;
+ALTER INDEX idx ON t REBUILD;`,""],
+])]);
+
+H("plan","a","20:20:31","Execution Plan",13,
+"План виконання показує, як СУБД насправді читає дані. Читається справа наліво.",[
+T("Основне",[
+["Estimated plan","","SSMS: Ctrl + L — без виконання"],
+["Actual plan","","SSMS: Ctrl + M, потім запуск — з реальними рядками"],
+["Table / Index Scan","","Читається вся таблиця чи весь індекс"],
+["Index Seek","","Точковий пошук по індексу — найшвидше"],
+["Nested Loops / Hash Match / Merge Join","","Способи виконати JOIN"],
+["Hints",`… OPTION (HASH JOIN);
+FROM t WITH (INDEX(idx_name))`,"Підказати оптимізатору; обережно"],
+["PostgreSQL",`EXPLAIN ANALYZE SELECT …;`,""],
+])]);
+
+H("partitions","a","21:11:03","Partitions",14,"Велика таблиця ділиться на частини, і запит читає лише потрібні.",[
+T("Кроки",[
+["1. Function",`CREATE PARTITION FUNCTION PartitionByYear (DATE)
+AS RANGE LEFT FOR VALUES ('2023-12-31', '2024-12-31', '2025-12-31')`,"3 межі → 4 партиції"],
+["2. Filegroups",`ALTER DATABASE SalesDB ADD FILEGROUP FG_2023;`,""],
+["3. Data files",`ALTER DATABASE SalesDB ADD FILE (
+  NAME = P_2023, FILENAME = '…\\P_2023.ndf'
+) TO FILEGROUP FG_2023;`,""],
+["4. Scheme",`CREATE PARTITION SCHEME SchemePartitionByYear
+AS PARTITION PartitionByYear
+TO (FG_2023, FG_2024, FG_2025, FG_2026)`,""],
+["5. Table",`CREATE TABLE Sales.Orders_Partitioned (
+  OrderID INT, OrderDate DATE, Sales INT
+) ON SchemePartitionByYear (OrderDate)`,""],
+["6. Перевірка",`SELECT p.partition_number, f.name, p.rows FROM sys.partitions p …`,""],
+["7. Плани",`WHERE OrderDate IN ('2026-01-01', '2025-12-31')`,"Partition pruning"],
+])]);
+
+H("tips","a","21:43:39","30x Performance Tips",13,"",[
+T("Вибірка й фільтр",[
+["1–3","","Лише потрібні колонки; без зайвих DISTINCT/ORDER BY; TOP для дослідження"],
+["4. Індекс на WHERE",`CREATE NONCLUSTERED INDEX Idx_Orders_OrderStatus ON Sales.Orders (OrderStatus)`,""],
+["5. Без функцій над колонками",`WHERE OrderDate BETWEEN '2025-01-01' AND '2025-12-31'`,"Не YEAR(OrderDate) = 2025"],
+["6. Без % на початку",`WHERE LastName LIKE 'Gold%'`,""],
+["7. IN замість OR",`WHERE CustomerID IN (1, 2, 3)`,""],
+]),
+T("JOIN, UNION, агрегати",[
+["8–10","","INNER коли можна; ANSI JOIN; індекс на колонки в ON"],
+["11–12. Фільтр і агрегат до JOIN",`INNER JOIN (SELECT CustomerID, COUNT(OrderID) AS Cnt
+            FROM Sales.Orders GROUP BY CustomerID) o`,"Для великих таблиць"],
+["13–14","","UNION замість OR у JOIN; hint OPTION (HASH JOIN)"],
+["15–16","","UNION ALL; UNION ALL + DISTINCT замість UNION"],
+["17–18","","Columnstore для агрегацій; передагреговані таблиці"],
+]),
+T("Підзапити, DDL, індекси",[
+["19. EXISTS замість IN",`WHERE EXISTS (SELECT 1 FROM Sales.Customers c
+              WHERE c.CustomerID = o.CustomerID AND c.Country = 'USA')`,""],
+["20. Без дубльованої логіки",`CASE WHEN Salary > AVG(Salary) OVER () THEN 'Above' … END`,""],
+["21–25","","Точні типи, без VARCHAR(MAX), NOT NULL, clustered PK, індекс на FK"],
+["26–30","","Без зайвих індексів, статистика й дефрагментація щотижня, партиції + columnstore для великих fact"],
+])]);
+
+H("ai","a","22:24:25","AI and SQL",14,"16 промптів курсу. Відповіді AI перевіряй на тестових даних і в плані виконання.",[
+T("Промпти",[
+["Робота з запитом","","1 розв'язати задачу · 2 читабельність · 3 продуктивність · 4 execution plan · 5 дебаг · 6 пояснити результат · 7 стиль · 8 коментарі"],
+["DDL","","9 покращити DDL · 10 тестові дані"],
+["Навчання","","11 курс · 12 пояснити концепт · 13 порівняти · 14 практика · 15 співбесіда · 16 екзамен"],
+])]);
+
+/* ================= PROJECTS ================= */
+H("dwh","p","23:21:04","Project: SQL Data Warehouse",12,
+"Перший проєкт: сховище даних з кількох джерел за архітектурою Bronze → Silver → Gold.",[
+T("Поняття",[
+["DWH","","Окреме сховище, що збирає дані з джерел для аналітики"],
+["Separation of concerns","","Кожен шар має одну задачу"],
+["ETL","","Extract → Transform → Load"],
+["Data modelling / integration / catalog","","Star schema; як джерела з'єднуються; опис таблиць"],
+["Bulk insert",`BULK INSERT t FROM 'file.csv'
+WITH (FIRSTROW = 2, FIELDTERMINATOR = ',', TABLOCK);`,"Швидше за построкові INSERT"],
+]),
+T("ETL — методи",[
+["Extract","","Pull / push; full / incremental; DB query, файли, API, streaming, CDC, scraping"],
+["Transform","","Cleansing, enrichment, integration, derived columns, нормалізація, бізнес-правила, агрегації"],
+["Load","","Batch / stream; full (truncate & insert, upsert, drop-create-insert); incremental (upsert, append, merge)"],
+["SCD","","0 — без історії, 1 — перезапис, 2 — історизація"],
+])]);
+
+H("bronze","p","24:32:54","Project DWH | Bronze",12,"Bronze — сирі дані як є, без змін.",[
+T("Типовий крок",[
+["Full load",`TRUNCATE TABLE bronze.crm_cust_info;
+BULK INSERT bronze.crm_cust_info
+FROM '…\\cust_info.csv'
+WITH (FIRSTROW = 2, FIELDTERMINATOR = ',', TABLOCK);`,"Очистити й залити заново"],
+["Процедура завантаження",`CREATE OR ALTER PROCEDURE bronze.load_bronze AS
+BEGIN
+  BEGIN TRY … END TRY
+  BEGIN CATCH PRINT ERROR_MESSAGE(); END CATCH
+END`,"З логом часу і обробкою помилок"],
+])]);
+
+H("silver","p","25:10:09","Project DWH | Silver",12,"Silver — очищені й стандартизовані дані.",[
+T("Типові перетворення",[
+["Дублікати",`ROW_NUMBER() OVER (PARTITION BY cst_id ORDER BY cst_create_date DESC) … WHERE rn = 1`,"Лишаємо найсвіжіший"],
+["Пробіли",`TRIM(cst_firstname)`,""],
+["Стандартизація",`CASE UPPER(TRIM(gender)) WHEN 'F' THEN 'Female'
+                          WHEN 'M' THEN 'Male' ELSE 'n/a' END`,""],
+["Невалідні дати",`CASE WHEN LEN(dt) != 8 THEN NULL
+     ELSE CAST(CAST(dt AS VARCHAR) AS DATE) END`,""],
+["Технічна колонка",`dwh_create_date DATETIME2 DEFAULT GETDATE()`,"Коли рядок завантажено"],
+])]);
+
+H("gold","p","26:47:46","Project DWH | Gold",12,"Gold — бізнес-модель для звітів: star schema у views.",[
+T("Модель",[
+["Dimension view",`CREATE VIEW gold.dim_customers AS
+SELECT ROW_NUMBER() OVER (ORDER BY cst_id) AS customer_key, …
+FROM silver.crm_cust_info …`,"Surrogate key через ROW_NUMBER"],
+["Fact view",`CREATE VIEW gold.fact_sales AS
+SELECT d.customer_key, p.product_key, s.sls_sales, …
+FROM silver.crm_sales_details s
+LEFT JOIN gold.dim_customers d ON …`,""],
+["Dimension vs measure","","Описує / числове, агрегується"],
+])]);
+
+H("eda","p","27:41:51","Project: Exploratory Data Analysis (EDA)",14,"",[
+T("Кроки",[
+["1. Database","",`Огляд таблиць і колонок (INFORMATION_SCHEMA)`],
+["2. Dimensions","","Унікальні значення: країни, категорії"],
+["3. Dates","","MIN / MAX дат, діапазон даних"],
+["4. Measures","","Big numbers: SUM, AVG, COUNT"],
+["5. Magnitude","","Порівняння measures за dimensions"],
+["6. Ranking","","Top-N / Bottom-N"],
+])]);
+
+H("analytics","p","28:30:38","Project: Advanced Data Analytics",14,"",[
+T("Кроки",[
+["7. Change over time","","Тренди по періодах"],
+["8. Cumulative","","Running total, moving average"],
+["9. Performance","","Порівняння з середнім і попереднім періодом"],
+["10. Part-to-whole","","Частка від загального"],
+["11. Segmentation","","Групи через CASE"],
+["12. Reporting","","Підсумковий звіт у view"],
+])]);
+
+/* ================= EXTRA ================= */
+H("extra","x","","Доповнення з дошки Trello",11,"Матеріал, якого немає у відео і в архіві курсу.",[
+T("Транзакції й права",[
 ["BEGIN / COMMIT / ROLLBACK",`BEGIN TRANSACTION;
 UPDATE accounts SET balance = balance - 100 WHERE id = 1;
 UPDATE accounts SET balance = balance + 100 WHERE id = 2;
-COMMIT;`,"Усе або нічого (ACID)"],
-["SAVEPOINT",`SAVE TRANSACTION before_step;  -- SQL Server
-ROLLBACK TRANSACTION before_step;`,"PG: SAVEPOINT / ROLLBACK TO SAVEPOINT"],
+COMMIT;`,"ACID: все або нічого"],
+["SAVEPOINT",`SAVE TRANSACTION before_step;
+ROLLBACK TRANSACTION before_step;`,"PG: SAVEPOINT / ROLLBACK TO"],
 ["Рівні ізоляції","","READ UNCOMMITTED → READ COMMITTED → REPEATABLE READ → SERIALIZABLE"],
 ["GRANT / REVOKE",`GRANT SELECT ON orders TO analyst_role;
 REVOKE UPDATE ON orders FROM analyst_role;`,"Least privilege"],
-["Materialized view (PG)",`CREATE MATERIALIZED VIEW mv AS SELECT …;`,"Зберігає результат фізично; SQL Server — indexed view"],
-])]);
-
-R(12,"12_SQL_Projects.pdf · 12_SQL_Projects_ETL.pdf · 00_SalesDB_DataModel.png",
-"У курсі проєктування з'являється в проєктах: SQL Data Warehouse та аналітика. Ключі, нормалізація та SQL для SCD — доповнення з дошки.",[
-T("Data Warehouse (з курсу)",[
-["DWH","","Окреме сховище, що збирає дані з різних джерел для аналітики"],
-["Separation of concerns","","Кожен шар (bronze / silver / gold або raw / staging / mart) має одну задачу"],
-["Data modelling","","Опис таблиць і зв'язків: star schema, fact і dimension"],
-["Data integration","","Як джерела з'єднуються між собою"],
-["Data catalog","","Опис таблиць і колонок для користувачів"],
-["Bulk insert",`BULK INSERT t FROM 'file.csv' WITH (FIRSTROW = 2, FIELDTERMINATOR = ',');`,"Швидке завантаження файлу замість построкових INSERT"],
 ]),
-T("Dimensions vs measures",[
-["Dimension","","Описує: країна, продукт, дата — по ньому групуємо"],
-["Measure","","Числове значення, яке агрегуємо: Sales, Quantity"],
-["Перевірка","","Число і має сенс його агрегувати? → measure; інакше → dimension"],
+T("Constraints і DML",[
+["UNIQUE / CHECK / DEFAULT",`email TEXT UNIQUE, age INT CHECK (age >= 0)`,""],
+["ON DELETE",`REFERENCES t(id) ON DELETE CASCADE`,"Також SET NULL, NO ACTION"],
+["MERGE",`MERGE INTO target t USING source s ON t.id = s.id
+WHEN MATCHED THEN UPDATE SET value = s.value
+WHEN NOT MATCHED THEN INSERT (id, value) VALUES (s.id, s.value);`,""],
+["ON CONFLICT (PG)",`INSERT … ON CONFLICT (id) DO UPDATE SET value = EXCLUDED.value;`,""],
 ]),
-T("SCD — Slowly Changing Dimensions",[
-["SCD 0","","Без історії: значення ніколи не змінюється"],
-["SCD 1","","Перезапис старого значення"],
-["SCD 2","","Історизація: нова версія рядка з valid_from / valid_to / is_current"],
+T("Типи PostgreSQL",[
+["NUMERIC(p,s)",`price NUMERIC(10,2)`,"Гроші"],
+["TIMESTAMPTZ / INTERVAL",`created_at TIMESTAMPTZ`,""],
+["BOOLEAN / JSONB / UUID","",""],
 ]),
-T("Доповнення з дошки Trello",[
-["Primary / natural / surrogate key","","PK — унікальний і не NULL; natural має бізнес-зміст (email); surrogate — штучний ID"],
-["M:N через bridge table",`CREATE TABLE order_products (
-  order_id INT REFERENCES orders(order_id),
-  product_id INT REFERENCES products(product_id),
-  PRIMARY KEY (order_id, product_id));`,""],
-["1NF / 2NF / 3NF","","Атомарні значення → залежність від усього ключа → без транзитивних залежностей"],
-["Grain","","Що означає один рядок fact-таблиці; визнач до завантаження"],
-["SCD 2 в SQL",`UPDATE dim_customer SET valid_to = GETDATE(), is_current = 0
-WHERE customer_id = @id AND is_current = 1;
-INSERT INTO dim_customer (…, valid_from, valid_to, is_current)
-VALUES (…, GETDATE(), NULL, 1);`,"Закрити стару версію, вставити нову"],
-])]);
-
-R(13,"24_Indexes.sql · 26_Performance_Optimization.sql · 10_Performance_Optimization.pdf · 10_SQL_30_Performance_Tips.pdf",
-"Індекс — окрема структура (B-tree), яка допомагає швидко знаходити рядки без читання всієї таблиці. Таблиця без clustered-індексу — heap: рядки лежать у сторінках без порядку.",[
-T("Clustered vs Non-clustered",[
-["Clustered",`CREATE CLUSTERED INDEX idx_DBCustomers_CustomerID
-ON Sales.DBCustomers (CustomerID);`,"Фізично сортує рядки; один на таблицю; швидке читання, повільніший запис; для PK і діапазонів"],
-["Non-clustered",`CREATE NONCLUSTERED INDEX idx_DBCustomers_LastName
-ON Sales.DBCustomers (LastName);`,"Окрема структура з вказівниками; багато на таблицю; для колонок у WHERE і JOIN"],
-["За замовчуванням",`CREATE INDEX idx_DBCustomers_FirstName
-ON Sales.DBCustomers (FirstName);`,"CREATE INDEX = NONCLUSTERED"],
-["Видалити",`DROP INDEX idx_DBCustomers_CustomerID ON Sales.DBCustomers;`,""],
+T("Проєктування",[
+["Natural / surrogate key","","Бізнес-зміст / штучний ID"],
+["M:N",`PRIMARY KEY (order_id, product_id)`,"Bridge table"],
+["1NF / 2NF / 3NF","","Атомарність → весь ключ → без транзитивних залежностей"],
+["Grain","","Що означає рядок fact"],
 ]),
-T("Composite і leftmost prefix",[
-["Composite",`CREATE INDEX idx_DBCustomers_CountryScore
-ON Sales.DBCustomers (Country, Score);`,""],
-["Використає",`WHERE Country = 'USA' AND Score > 500`,"Перша колонка індексу є у фільтрі"],
-["Правило (A, B, C, D)","","Працює для A, A+B, A+B+C; не працює для B, A+C, B+C"],
-]),
-T("Rowstore vs Columnstore",[
-["Rowstore","","Зберігає рядок за рядком; OLTP: часті транзакції, доступ до цілих записів"],
-["Columnstore",`CREATE CLUSTERED COLUMNSTORE INDEX idx_DBCustomers_CS
-ON Sales.DBCustomers;`,"Зберігає по колонках зі стисненням; OLAP: великі агрегації, DWH. У clustered columnstore колонки не вказують"],
-["Non-clustered columnstore",`CREATE NONCLUSTERED COLUMNSTORE INDEX idx_CS_FirstName
-ON Sales.DBCustomers (FirstName);`,""],
-]),
-T("Unique і filtered",[
-["Unique",`CREATE UNIQUE INDEX idx_Products_Product
-ON Sales.Products (Product);`,"Забороняє дублікати; не створиться, якщо дублікати вже є"],
-["Filtered",`CREATE NONCLUSTERED INDEX idx_Customers_Country
-ON Sales.Customers (Country)
-WHERE Country = 'USA';`,"Лише частина рядків; тільки non-clustered, не columnstore"],
-]),
-T("Який індекс обрати",[
-["Heap","","Швидкі вставки — staging-таблиці"],
-["Clustered","","Primary key; якщо PK немає — дата"],
-["Columnstore","","Аналітичні запити, зменшити розмір великої таблиці"],
-["Non-clustered","","Не-PK колонки: foreign keys, JOIN, фільтри"],
-["Filtered","","Цільова підмножина даних"],
-["Unique","","Гарантувати унікальність і пришвидшити запит"],
-]),
-T("Моніторинг і обслуговування",[
-["Список індексів",`sp_helpindex 'Sales.DBCustomers'`,""],
-["Missing indexes",`SELECT * FROM sys.dm_db_missing_index_details;`,"Підказки оптимізатора"],
-["Usage / duplicates","","Через sys.indexes і sys.dm_db_index_usage_stats — прибирай невикористані й дублікати"],
-["Статистика",`UPDATE STATISTICS Sales.DBCustomers;
-EXEC sp_updatestats;`,"Оновлювати щотижня"],
-["Фрагментація",`ALTER INDEX idx_name ON t REORGANIZE; -- легко
-ALTER INDEX idx_name ON t REBUILD;    -- повністю`,"Дивись avg_fragmentation_in_percent у sys.dm_db_index_physical_stats"],
-],"Стратегія: OLAP — оптимізуй читання (columnstore на великих таблицях); OLTP — запис (clustered PK). Далі: знайди повільні запити, глянь execution plan, обери індекс, порівняй плани."),
-T("30 порад продуктивності: вибірка й фільтр",[
-["1. Лише потрібні колонки",`SELECT CustomerID, FirstName, LastName`,"Не SELECT *"],
-["2. Без зайвих DISTINCT / ORDER BY","",""],
-["3. TOP для дослідження",`SELECT TOP 10 OrderID, Sales FROM Sales.Orders`,""],
-["4. Індекс на колонки з WHERE",`CREATE NONCLUSTERED INDEX Idx_Orders_OrderStatus
-ON Sales.Orders (OrderStatus)`,""],
-["5. Без функцій над колонками",`WHERE OrderDate BETWEEN '2025-01-01' AND '2025-12-31'`,"Не `YEAR(OrderDate) = 2025`, не `LOWER(OrderStatus)`"],
-["6. Без % на початку",`WHERE LastName LIKE 'Gold%'`,"`'%Gold%'` не використає індекс"],
-["7. IN замість OR",`WHERE CustomerID IN (1, 2, 3)`,""],
-]),
-T("Поради: JOIN, UNION, агрегати",[
-["8. INNER JOIN коли можна","","INNER найшвидший, далі LEFT/RIGHT, FULL — найповільніший"],
-["9. ANSI JOIN",`FROM Sales.Customers AS c
-INNER JOIN Sales.Orders AS o ON c.CustomerID = o.CustomerID`,"Не через кому у FROM"],
-["10. Індекс на колонки в ON",`CREATE NONCLUSTERED INDEX IX_Orders_CustomerID
-ON Sales.Orders (CustomerID)`,""],
-["11. Фільтр до JOIN (великі таблиці)",`INNER JOIN (SELECT OrderID, CustomerID FROM Sales.Orders
-            WHERE OrderStatus = 'Delivered') AS o`,"Для малих — WHERE або умова в ON"],
-["12. Агрегат до JOIN (великі)",`INNER JOIN (SELECT CustomerID, COUNT(OrderID) AS OrderCount
-            FROM Sales.Orders GROUP BY CustomerID) AS o`,"Не корельований підзапит"],
-["13. UNION замість OR у JOIN","",""],
-["14. Nested loops → hint",`… OPTION (HASH JOIN);`,"Велика таблиця з малою"],
-["15. UNION ALL",`… UNION ALL …`,"Якщо дублікати допустимі"],
-["16. UNION ALL + DISTINCT",`SELECT DISTINCT CustomerID FROM (
-  SELECT CustomerID FROM Sales.Orders
-  UNION ALL
-  SELECT CustomerID FROM Sales.OrdersArchive) AS t`,"Замість UNION, якщо дублікати не можна"],
-["17. Columnstore для агрегацій","",""],
-["18. Передагрегувати",`SELECT MONTH(OrderDate) AS OrderMonth, SUM(Sales) AS TotalSales
-INTO Sales.SalesSummary
-FROM Sales.Orders GROUP BY MONTH(OrderDate)`,"Окрема таблиця для звітів"],
-]),
-T("Поради: підзапити, DDL, індекси",[
-["19. JOIN / EXISTS замість IN",`WHERE EXISTS (SELECT 1 FROM Sales.Customers AS c
-              WHERE c.CustomerID = o.CustomerID AND c.Country = 'USA')`,"EXISTS — для великих таблиць"],
-["20. Без дубльованої логіки",`CASE WHEN Salary > AVG(Salary) OVER () THEN 'Above Average'
-     WHEN Salary < AVG(Salary) OVER () THEN 'Below Average'
-     ELSE 'Average' END`,"Замість двох запитів з UNION ALL"],
-["21–23. Типи","","Точні типи, без VARCHAR(MAX), NOT NULL де можна"],
-["24–25. Ключі","","Clustered PK у кожній таблиці; non-clustered на FK"],
-["26–27. Без зайвих індексів","","Сповільнюють запис; прибирай невикористані"],
-["28–29. Обслуговування","","Щотижня: статистика, reorganize / rebuild"],
-["30. Великі fact-таблиці","","Партиціювання + columnstore"],
-],"Кожну зміну перевіряй через execution plan. PG-аналог: EXPLAIN / EXPLAIN ANALYZE.")]);
-
-R(14,"25_Partitions.sql · 12_SQL_Projects_ETL.pdf · 12_SQL_Projects_Data_Analytics.pdf · 27_AI_and_SQL.sql",
-"SQL для Data Engineering: партиціювання великих таблиць, методи ETL, дорожня карта аналітики та промпти для роботи з AI.",[
-T("Партиціювання (SQL Server)",[
-["1. Partition function",`CREATE PARTITION FUNCTION PartitionByYear (DATE)
-AS RANGE LEFT FOR VALUES ('2023-12-31', '2024-12-31', '2025-12-31')`,"Межі; 3 межі → 4 партиції. RANGE LEFT — межа належить лівій"],
-["2. Filegroups",`ALTER DATABASE SalesDB ADD FILEGROUP FG_2023;
-ALTER DATABASE SalesDB ADD FILEGROUP FG_2024; …`,"Логічні контейнери"],
-["3. Data files",`ALTER DATABASE SalesDB ADD FILE (
-  NAME = P_2023,
-  FILENAME = '…\\DATA\\P_2023.ndf'
-) TO FILEGROUP FG_2023;`,".ndf файл на кожну filegroup"],
-["4. Partition scheme",`CREATE PARTITION SCHEME SchemePartitionByYear
-AS PARTITION PartitionByYear
-TO (FG_2023, FG_2024, FG_2025, FG_2026)`,"Зв'язує функцію з filegroups"],
-["5. Таблиця",`CREATE TABLE Sales.Orders_Partitioned (
-  OrderID INT, OrderDate DATE, Sales INT
-) ON SchemePartitionByYear (OrderDate)`,""],
-["6. Перевірка",`SELECT p.partition_number, f.name, p.rows
-FROM sys.partitions p
-JOIN sys.destination_data_spaces dds ON p.partition_number = dds.destination_id
-JOIN sys.filegroups f ON dds.data_space_id = f.data_space_id
-WHERE OBJECT_NAME(p.object_id) = 'Orders_Partitioned';`,"Скільки рядків у кожній партиції"],
-["7. Порівняти плани",`SELECT * FROM Sales.Orders_Partitioned
-WHERE OrderDate IN ('2026-01-01', '2025-12-31');`,"Partition pruning: читаються лише потрібні партиції"],
-]),
-T("ETL — Extract",[
-["Методи","","Pull або push"],
-["Типи","","Full extraction або incremental"],
-["Техніки","","Manual, database querying, file parsing, API calls, event based / streaming, CDC, web scraping"],
-]),
-T("ETL — Transform",[
-["Data cleansing","","Дублікати, фільтрація, пропуски, невалідні значення, зайві пробіли, outliers, приведення типів"],
-["Інше","","Enrichment, integration, derived columns, нормалізація і стандартизація, бізнес-правила, агрегації"],
-]),
-T("ETL — Load",[
-["Processing","","Batch або stream"],
-["Full load","","Truncate & insert, upsert, drop–create–insert"],
-["Incremental load","","Upsert, append, merge"],
-["Історизація","","SCD 0 / 1 / 2 — див. розділ 12"],
-]),
-T("Аналітика: дорожня карта",[
-["EDA","","1 database → 2 dimensions → 3 dates → 4 measures (big numbers) → 5 magnitude → 6 ranking (Top / Bottom N)"],
-["Advanced analytics","","7 change-over-time → 8 cumulative → 9 performance → 10 part-to-whole → 11 segmentation → 12 reporting"],
-]),
-T("AI + SQL: 16 промптів курсу",[
-["Робота з запитом","","1 розв'язати задачу · 2 читабельність · 3 продуктивність · 4 execution plan · 5 дебаг · 6 пояснити результат · 7 стиль · 8 коментарі"],
-["Робота з DDL","","9 покращити DDL · 10 згенерувати тестові дані"],
-["Навчання","","11 курс · 12 пояснити концепт · 13 порівняти концепти · 14 практика · 15 співбесіда · 16 екзамен"],
-],"Відповіді AI перевіряй на тестових даних і в execution plan."),
-T("Доповнення з дошки Trello",[
-["Watermark",`SELECT * FROM source
-WHERE updated_at > @last_successful_watermark;`,"Інкрементальна вибірка"],
-["Idempotency","","Повторний запуск = той самий результат: business key + MERGE + watermark"],
-["DQ: дублікати",`SELECT business_key, COUNT(*) FROM t
-GROUP BY business_key HAVING COUNT(*) > 1;`,""],
-["DQ: orphans",`SELECT c.* FROM child c
-LEFT JOIN parent p ON c.parent_id = p.parent_id
-WHERE p.parent_id IS NULL;`,""],
+T("Data Engineering",[
+["Watermark",`WHERE updated_at > @last_successful_watermark`,""],
+["Idempotency","","Повторний запуск = той самий результат"],
 ["Reconciliation",`SELECT COUNT(*), SUM(Sales) FROM source;`,"Порівняй з target"],
 ])]);
 
@@ -2260,11 +2224,16 @@ const done=q=>st.p[q.id]&&st.p[q.id].l===1;
 const wrong=q=>st.p[q.id]&&st.p[q.id].l===0;
 
 /* ---------- Теорія ---------- */
-const NROWS=REF.reduce((n,r)=>n+r.tables.reduce((m,t)=>m+t.rows.length,0),0);
+const NROWS=CH.reduce((n,r)=>n+r.tables.reduce((m,t)=>m+t.rows.length,0),0);
 const CODES=[];
+const sec=ts=>ts.split(":").reduce((s,x)=>s*60+ +x,0);
+const yt=ts=>ts?`<a class="yt" href="https://www.youtube.com/watch?v=${VID}&t=${sec(ts)}s" target="_blank" rel="noopener">▶ ${ts}</a>`:"";
+const TOPIC_CH={1:"intro",2:"null",3:"dml",4:"select",5:"func",6:"agg",7:"joins1",8:"subq",9:"win",10:"ddl",11:"views",12:"dwh",13:"indexes",14:"partitions"};
 function renderRef(){
-  $("rl").innerHTML=REF.map(r=>`<button type="button" data-go="${r.t}">${esc(TOPICS[r.t])}</button>`).join("");
-  $("refBody").innerHTML=`<p class="credit">Довідник базується на <a href="https://github.com/DataWithBaraa/sql-ultimate-course">SQL Ultimate Course</a> — Baraa Khatib Salkini (Data with Baraa), MIT License. Приклади — SQL Server і база SalesDB. Таблиці «Доповнення з дошки Trello» — матеріал, якого немає в курсі.</p>`+REF.map(r=>`<section class="ref" id="sec-${r.t}"><h2>${esc(TOPICS[r.t])}</h2><p class="src">Курс: ${esc(r.src)}</p><p class="intro">${md(r.intro)}</p>${r.tables.map(t=>`<div class="tb"><h3>${esc(t.h)}</h3><div class="tw"><table class="stack"><thead><tr><th>Команда / поняття</th><th>Код</th><th>Пояснення</th></tr></thead><tbody>${t.rows.map(([a,c,n])=>{let code="";if(c){CODES.push(c);code=`<div class="mcw"><button class="cp" type="button" data-cp="${CODES.length-1}">Копіювати</button><pre class="mc">${hl(c)}</pre></div>`}return `<tr><td class="nm">${md(a)}</td><td class="cd">${code}</td><td>${md(n)}</td></tr>`}).join("")}</tbody></table></div>${t.note?`<p class="rnote">${md(t.note)}</p>`:""}</div>`).join("")}<div class="rfoot"><button class="btn ghost" type="button" data-train="${r.t}">Тренувати цю тему →</button></div></section>`).join("")+`<p class="nores" id="nores" hidden>Нічого не знайдено.</p>`;
+  let lv="";
+  $("rl").innerHTML=CH.map((c,i)=>{let h="";if(c.lv!==lv){lv=c.lv;h=`<p class="lvl">${LEVELS[lv]}</p>`}return h+`<button type="button" data-go="${c.id}"><b>${i+1}</b> ${esc(c.title)}${c.ts?`<span>${c.ts}</span>`:""}</button>`}).join("");
+  lv="";
+  $("refBody").innerHTML=`<p class="credit">Розділи йдуть у порядку відео <a href="https://www.youtube.com/watch?v=${VID}" target="_blank" rel="noopener">SQL Full Course for Beginners (30 Hours)</a> — Data with Baraa. Кнопка ▶ відкриває відео з початку розділу. Текст і приклади — з SQL Ultimate Course (MIT License), SQL Server і база SalesDB.</p>`+CH.map((r,i)=>{let h="";if(r.lv!==lv){lv=r.lv;h=`<h2 class="lvh">${LEVELS[lv]}</h2>`}return h+`<section class="ref" id="sec-${r.id}"><div class="rh"><h2><span class="num">${i+1}</span> ${esc(r.title)}</h2>${yt(r.ts)}</div>${r.intro?`<p class="intro">${md(r.intro)}</p>`:""}${r.tables.map(t=>`<div class="tb"><h3>${esc(t.h)}</h3><div class="tw"><table class="stack${t.rows.some(r=>r[1])?"":" nocode"}"><thead><tr><th>Команда / поняття</th><th>Код</th><th>Пояснення</th></tr></thead><tbody>${t.rows.map(([a,c,n])=>`<tr><td class="nm">${md(a)}</td><td class="cd">${c?cpBtn(c):""}</td><td>${md(n)}</td></tr>`).join("")}</tbody></table></div>${t.note?`<p class="rnote">${md(t.note)}</p>`:""}</div>`).join("")}<div class="rfoot"><button class="btn ghost" type="button" data-train="${r.t}">Тренувати цю тему →</button></div></section>`}).join("")+`<p class="nores" id="nores" hidden>Нічого не знайдено.</p>`;
 }
 function search(v){
   v=v.trim().toLowerCase();let any=false;
@@ -2277,9 +2246,9 @@ function search(v){
   });
   $("nores").hidden=any;
 }
-function goSec(t){const el=$("sec-"+t);if(el){el.hidden=false;el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}markNav(t)}
-function markNav(t){document.querySelectorAll("#rl button").forEach(b=>b.classList.toggle("on",+b.dataset.go===t))}
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)markNav(+e.target.id.slice(4))},{rootMargin:"-10% 0px -80% 0px"});
+function goSec(t){if(typeof t==="number")t=TOPIC_CH[t]||"intro";const el=$("sec-"+t);if(el){el.hidden=false;el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}markNav(t)}
+function markNav(t){if(typeof t==="number")t=TOPIC_CH[t];document.querySelectorAll("#rl button").forEach(b=>b.classList.toggle("on",b.dataset.go===t))}
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)markNav(e.target.id.slice(4))},{rootMargin:"-10% 0px -80% 0px"});
 
 /* ---------- Шаблони ---------- */
 const NTPL=TPL.reduce((n,c)=>n+c.items.length,0);
@@ -2384,7 +2353,7 @@ function setTab(t){st.tab=t;save();try{history.replaceState(null,"","#"+HASH[t])
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.tab){fromQuiz=false;if(t.dataset.tab!==st.tab)setTab(t.dataset.tab);return}
-  if(t.dataset.go!==undefined){goSec(+t.dataset.go);return}
+  if(t.dataset.go!==undefined){goSec(t.dataset.go);return}
   if(t.dataset.cp!==undefined){const b=t;navigator.clipboard?.writeText(CODES[+b.dataset.cp]).then(()=>{b.textContent="Скопійовано";setTimeout(()=>b.textContent="Копіювати",1400)}).catch(()=>{b.textContent="Не вдалося"});return}
   if(t.dataset.train!==undefined){st.sel=[+t.dataset.train];st.mode="all";st.errOnly=false;fromQuiz=false;save();st.tab="practice";build();setTab("practice");return}
   if(t.id==="peek"){fromQuiz=true;const k=cur.t;if(k===0){setTab("templates");$("qs").value="";searchTpl("")}else{setTab("theory");$("q").value="";search("");goSec(k)}stats();return}
