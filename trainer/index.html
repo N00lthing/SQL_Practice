@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1a13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SQL тренажер">
 <title>SQL тренажер</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -26,6 +34,11 @@ header{background:var(--head);color:#eef6f1;padding:22px max(4vw,16px) 0}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
 .sub{margin:6px 0 0;font-size:15px;color:#a9c2b6}
 .stats{display:flex;gap:24px;flex-wrap:wrap}
+.hact{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.inst{font:600 14px "Schibsted Grotesk",sans-serif;color:#0b1a13;background:#eef6f1;border:0;border-radius:999px;padding:0 16px;min-height:40px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none;white-space:nowrap}
+.inst:hover{background:#fff}
+.inst[hidden],.ihint[hidden]{display:none}
+.ihint{margin:0;font-size:13px;color:#a9c2b6;max-width:30ch;text-align:right}
 .st b{display:block;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .st span{font-size:13px;color:#a9c2b6}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -163,7 +176,7 @@ mark{background:#ffe36e;color:#000;border-radius:3px}
 .nores{padding:30px 0;color:var(--mut)}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#refView,#tplView{grid-template-columns:minmax(0,1fr);gap:16px}.rnav{position:static;display:flex;overflow-x:auto;gap:6px;flex-wrap:nowrap}.rnav input{flex:0 0 100%;margin:0}.rnav{flex-wrap:wrap}.rnav .rl{display:flex;overflow-x:auto;gap:6px;width:100%;padding-bottom:4px}.rnav .lvl{display:none}.rnav .rl button{flex:none;border:1.5px solid var(--line);border-radius:999px;white-space:nowrap}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0;width:auto}.stack td.nm{font-size:16px}.stack td:empty{display:none}tbody tr:first-child{border-top:0}}
-@media(max-width:600px){.tabs{gap:6px}.tab{padding:10px 10px 12px;grid-template-columns:minmax(0,1fr)}.tab h2{font-size:18px}.tab p{display:none}.ring{display:none}.tab p{font-size:13px}.big{display:none}.stats{gap:16px}.st b{font-size:20px}.cbody{padding:16px 14px}.opts{grid-template-columns:minmax(0,1fr)}pre{font-size:13px}pre .r{padding-left:40px}pre .r::before{width:28px}.bl{font-size:13px}.ln{font-size:13px}.ln u{width:28px}}
+@media(max-width:600px){.hact{margin-left:0;align-items:flex-start}.ihint{text-align:left}.tabs{gap:6px}.tab{padding:10px 10px 12px;grid-template-columns:minmax(0,1fr)}.tab h2{font-size:18px}.tab p{display:none}.ring{display:none}.tab p{font-size:13px}.big{display:none}.stats{gap:16px}.st b{font-size:20px}.cbody{padding:16px 14px}.opts{grid-template-columns:minmax(0,1fr)}pre{font-size:13px}pre .r{padding-left:40px}pre .r::before{width:28px}.bl{font-size:13px}.ln{font-size:13px}.ln u{width:28px}}
 @media(prefers-reduced-motion:no-preference){.card.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}}
 </style>
 </head>
@@ -174,6 +187,11 @@ mark{background:#ffe36e;color:#000;border-radius:3px}
       <div>
         <h1>SQL тренажер</h1>
         <p class="sub" id="sub">Усі теми з дошки SQL у Trello</p>
+      </div>
+      <div class="hact">
+        <button class="inst" id="inst" type="button" hidden>⤓ Встановити застосунок</button>
+        <a class="inst" id="instLink" href="https://n00lthing.github.io/SQL_Practice/trainer/" target="_blank" rel="noopener" hidden>⤓ Версія для встановлення</a>
+        <p class="ihint" id="iosHint" hidden>У Safari натисни «Поділитися» → «На початковий екран».</p>
       </div>
       <div class="stats">
         <div class="st"><b id="sDone">0</b><span>засвоєно</span></div>
@@ -2352,6 +2370,7 @@ function stats(){
 function setTab(t){st.tab=t;save();try{history.replaceState(null,"","#"+HASH[t])}catch(e){}if(t==="practice"&&!deck.length)build();stats();scrollTo(0,0)}
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
+  if(t.id==="inst"){if(dp){dp.prompt();dp.userChoice.then(()=>{dp=null;t.hidden=true})}else $("iosHint").hidden=!$("iosHint").hidden;return}
   if(t.dataset.tab){fromQuiz=false;if(t.dataset.tab!==st.tab)setTab(t.dataset.tab);return}
   if(t.dataset.go!==undefined){goSec(t.dataset.go);return}
   if(t.dataset.cp!==undefined){const b=t;navigator.clipboard?.writeText(CODES[+b.dataset.cp]).then(()=>{b.textContent="Скопійовано";setTimeout(()=>b.textContent="Копіювати",1400)}).catch(()=>{b.textContent="Не вдалося"});return}
@@ -2384,6 +2403,16 @@ $("sub").textContent=`Усі теми з дошки SQL у Trello · довід�
 renderRef();renderTpl();document.querySelectorAll(".ref").forEach(s=>io.observe(s));document.querySelectorAll(".tsec").forEach(s=>io2.observe(s));
 if(st.tab==="practice")build();
 stats();
+
+/* ---------- Застосунок (PWA) ---------- */
+let dp=null;
+const onPages=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+addEventListener("beforeinstallprompt",ev=>{ev.preventDefault();dp=ev;$("inst").hidden=false});
+addEventListener("appinstalled",()=>{$("inst").hidden=true;$("iosHint").hidden=true});
+if(!standalone){if(onPages){if(ios)$("inst").hidden=false}else $("instLink").hidden=false}
+if(onPages&&"serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(err){}}
 }
 </script>
 </body>
