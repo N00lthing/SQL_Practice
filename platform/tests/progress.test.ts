@@ -61,6 +61,10 @@ describe('метал', () => {
     const g = answer(answer(p, c, 'wrong', at('01-17'), true), c, 'right', at('01-18'), true)
     expect(topicState(g, 'T', has)).toEqual({ metal: 'gold', refresh: false })
   })
+  test('помилка й правильно того самого дня золота не дають', () => {
+    const p = finishCheck(empty(), 'k', 'T', six(5), now), c = { id: 'c2', topic: 'T', check: true }
+    expect(answer(answer(p, c, 'wrong', at('01-17'), true), c, 'right', at('01-17', 21)).gold.T).toBeUndefined()
+  })
   test('дві помилки поспіль: освіжити, метал лишається', () => {
     let p = finishCheck(empty(), 'k', 'T', six(6), now)
     p = answer(answer(p, t, 'wrong', at('01-11'), true), t, 'wrong', at('01-12'), true)
@@ -109,7 +113,7 @@ describe('два пристрої', () => {
 test('копія читається назад, пошкоджена ні', () => {
   let p = finishCheck(answer(empty(), t, 'wrong', at('01-05'), true), 'k', 'T', six(5), at('01-06'))
   p = { ...p, log: { a: { at: at('01-05').toISOString(), minutes: 12.5, tasks: 3 } }, drafts: { x: { code: 'ї', at: at('01-05').toISOString(), later: true } },
-    session: { at: at('01-05').toISOString(), now: { lesson: 'L1', tasks: ['x'], at: 0, tries: { x: 2 }, seconds: 60 } } }
+    session: { at: at('01-05').toISOString(), now: { lesson: 'L1', start: at('01-05').toISOString(), tasks: ['x'], at: 0, tries: { x: 2 }, helped: ['x'] } } }
   const text = JSON.stringify(p)
   expect(parse(text)).toEqual(p)
   for (const bad of ['', '[]', '{"v":1}', text.replace('"v":1', '"v":2'), text.replace('"minutes":12.5', '"minutes":-1'), text.replace('"step":0', '"step":"0"')])

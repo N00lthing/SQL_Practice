@@ -46,6 +46,13 @@ describe.each(TOPICS)('$name', (topic) => {
     if (t.kind === 'bug') expect(t.lines).toContain((await go(t.code)).error?.line)
     if (t.kind === 'order') expect((await go(t.items.join('\n'))).error).toBeUndefined()
   })
+  test('для кожного пропуску є хибні варіанти', () => {
+    for (const t of list) if (t.kind === 'fill') {
+      const right = [...t.code.matchAll(/\[\[(.+?)\]\]/g)].map((m) => m[1].split('|')[0])
+      expect(t.gaps?.length, t.id).toBeGreaterThan(1)
+      for (const g of t.gaps!) { expect(g, t.id).toHaveLength(right.length); expect(g, t.id).not.toEqual(right) }
+    }
+  })
   test('варіанти відповіді різні', () => {
     for (const t of list) if (t.kind === 'choice') expect(new Set(t.options).size, t.id).toBe(t.options.length)
   })

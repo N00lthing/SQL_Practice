@@ -264,13 +264,25 @@ export const tasks: Task[] = [
   },
 ]
 
+/** Хибні варіанти для старих завдань із пропусками. */
+export const gaps: Record<string, string[][]> = {
+  s141: [['OVER', 'GROUP BY'], ['WITHIN', 'PARTITION BY']],
+  s023: [['GROUP BY', '>'], ['PARTITION BY', '=']],
+  s135: [['PARTITION BY', 'FOLLOWING'], ['GROUP BY', 'PRECEDING']],
+  s136: [['3', 'CURRENT ROW'], ['2', '1 FOLLOWING']],
+  s006: [['ROWS', '3', 'CURRENT ROW', 'OVER'], ['RANGE', '2', 'CURRENT ROW', 'OVER']],
+  s131: [['OVER', 'GROUP BY', 'ORDER BY'], ['OVER', 'ORDER BY', 'PARTITION BY']],
+  s134: [['UNBOUNDED PRECEDING', 'CURRENT ROW'], ['1 PRECEDING', '1 FOLLOWING']],
+  s007: [['LEAD', 'NULLIF'], ['LAG', 'COALESCE']],
+}
+
 export const topic: Topic = {
   id: 'sql-11', name: 'Window Functions', sub: 'Рахувати по групі й не втрачати рядки.', video: '8:50:11',
   can: ['знайти останній запис кожного клієнта', 'прибрати дублікати', 'порахувати running total'],
   atWork: 'Дедуплікація під час завантаження. Ти використаєш її в етапі staging свого проєкту.',
   lessons: [
     {
-      id: 'sql-11-1', title: 'OVER і PARTITION BY', video: '8:50:11',
+      id: 'sql-11-1', title: 'OVER і PARTITION BY', file: '11_over.sql', video: '8:50:11',
       tasks: ['s102', 'sql-11-01', 's141', 'sql-11-02', 's023', 's140', 'sql-11-04', 'sql-11-03', 'sql-11-05'],
       theory: [
         {
@@ -291,7 +303,7 @@ export const topic: Topic = {
       ],
     },
     {
-      id: 'sql-11-2', title: 'Агрегати у вікні, running total', video: '9:47:00',
+      id: 'sql-11-2', title: 'Агрегати у вікні, running total', file: '11_running_total.sql', video: '9:47:00',
       tasks: ['s135', 's218', 'sql-11-06', 's136', 's006', 'sql-11-07', 'sql-11-08', 'sql-11-09'],
       theory: [
         {
@@ -312,7 +324,7 @@ export const topic: Topic = {
       ],
     },
     {
-      id: 'sql-11-3', title: 'ROW_NUMBER, RANK, DENSE_RANK', video: '10:53:09',
+      id: 'sql-11-3', title: 'ROW_NUMBER, RANK, DENSE_RANK', file: '11_row_number.sql', video: '10:53:09',
       tasks: ['s128', 's130', 's129', 's131', 's137', 's139', 'sql-11-10', 'sql-11-11', 'sql-11-12'],
       theory: [
         {
@@ -333,7 +345,7 @@ export const topic: Topic = {
       ],
     },
     {
-      id: 'sql-11-4', title: 'LAG, LEAD, FIRST_VALUE', video: '11:56:05',
+      id: 'sql-11-4', title: 'LAG, LEAD, FIRST_VALUE', file: '11_lag_lead.sql', video: '11:56:05',
       tasks: ['s132', 's133', 's134', 's007', 's008', 'sql-11-13', 'sql-11-14', 'sql-11-15'],
       theory: [
         {

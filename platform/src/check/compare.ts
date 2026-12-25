@@ -26,6 +26,17 @@ function unmatched(a: string[], b: string[]) {
   })
 }
 
+/** Які клітинки фарбувати: рядок без пари порівнюємо з найсхожішим рядком іншої таблиці. */
+export function badCells(t: Table, rows: number[], other: Table, otherRows: number[]): boolean[][] {
+  const same = (i: number, j: number) => t.rows[i].map((v, c) => c < other.columns.length && cell(v, t.types[c]) === cell(other.rows[j][c], other.types[c]))
+  const out: boolean[][] = []
+  for (const i of rows) {
+    const best = otherRows.map((j) => same(i, j)).sort((a, b) => b.filter(Boolean).length - a.filter(Boolean).length)[0]
+    out[i] = best && best.some((x) => !x) ? best.map((x) => !x) : t.columns.map(() => true)
+  }
+  return out
+}
+
 export function compare(mine: Table | undefined, expected: Table, ordered = false): Diff {
   const no = (why: 'empty' | 'columns' | 'count' | 'rows' | 'order', a: number[] = [], b: number[] = []): Diff =>
     ({ ok: false, why, mine: a, expected: b })

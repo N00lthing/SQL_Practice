@@ -50,7 +50,7 @@ export function Card({ hot, children, class: cls }: CardProps) {
 
 export type PlateProps = {
   metal?: Metal;
-  title?: string;
+  title?: ComponentChildren;
   children?: ComponentChildren;
 };
 
@@ -82,12 +82,13 @@ export function Ingot({ state, w = 36, h = 44 }: IngotProps) {
 }
 
 export type StepsProps = {
+  label?: string;
   total: number;
   current: number;
   metal?: Metal;
 };
 
-export function Steps({ total, current, metal = 'bronze' }: StepsProps) {
+export function Steps({ label, total, current, metal = 'bronze' }: StepsProps) {
   const items = Array.from({ length: total }, (_, i) => {
     const n = i + 1;
     if (n < current) return `step step-done-${metal}`;
@@ -98,10 +99,10 @@ export function Steps({ total, current, metal = 'bronze' }: StepsProps) {
     <div
       className="steps"
       role="progressbar"
-      aria-valuenow={current}
+      aria-valuenow={Math.min(current, total)}
       aria-valuemin={1}
       aria-valuemax={total}
-      aria-label={`Завдання ${current} з ${total}`}
+      aria-label={label ?? `Завдання ${current} з ${total}`}
     >
       {items.map((cls, i) => (
         <span key={i} className={cls} />
@@ -119,6 +120,8 @@ export type DataTableProps = {
 };
 
 export function DataTable({ columns, rows, bad, tone = 'fix', caption }: DataTableProps) {
+  // числа й дати праворуч, текст ліворуч
+  const text = columns.map((_, c) => rows.some((r) => r[c] !== null && !/^-?[\d.:\- ]+$/.test(r[c]!)));
   return (
     <div className="table-wrap">
       <table className="data-table">
@@ -126,7 +129,7 @@ export function DataTable({ columns, rows, bad, tone = 'fix', caption }: DataTab
         <thead>
           <tr>
             {columns.map((col, i) => (
-              <th key={i} scope="col">
+              <th key={i} scope="col" className={text[i] ? 'cell-text' : undefined}>
                 {col}
               </th>
             ))}
@@ -139,6 +142,7 @@ export function DataTable({ columns, rows, bad, tone = 'fix', caption }: DataTab
                 const isBad = bad?.[r]?.[c] === true;
                 const cls = [
                   cell === null ? 'cell-null' : '',
+                  text[c] ? 'cell-text' : '',
                   isBad ? `cell-bad-${tone}` : '',
                 ]
                   .filter(Boolean)

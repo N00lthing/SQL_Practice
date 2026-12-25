@@ -7,7 +7,8 @@ export type TaskLog = {
   step: number; due: Day | null
 }
 export type Check = { topic: string; at: string; results: Record<string, boolean> }
-export type Session = { lesson: string; tasks: string[]; at: number; tries: Record<string, number>; seconds: number }
+/** tasks: повторення, екрани теорії theory:0…, завдання, наприкінці ті, де була помилка. tries: невдалі спроби. */
+export type Session = { lesson: string; start: string; tasks: string[]; at: number; tries: Record<string, number>; helped: string[] }
 export type Progress = {
   v: 1
   tasks: Record<string, TaskLog>
@@ -59,7 +60,7 @@ export function answer(p: Progress, task: TaskRef, result: Result, now: Date, re
   }
   if (review) out.misses = { ...p.misses, [task.topic]: { n: result === 'right' ? 0 : (p.misses[task.topic]?.n ?? 0) + 1, at } }
   const silver = silverAt(p, task.topic)
-  if (result === 'right' && task.check && silver && !p.gold[task.topic] && day(now) >= plus(new Date(silver), 7))
+  if (result === 'right' && task.check && !early && silver && !p.gold[task.topic] && day(now) >= plus(new Date(silver), 7))
     out.gold = { ...p.gold, [task.topic]: at }
   return out
 }
@@ -139,7 +140,7 @@ export function merge(a: Progress, b: Progress): Progress {
     checks: both(a.checks, b.checks, (x) => x),
     gold: both(a.gold, b.gold, first),
     misses: both(a.misses, b.misses, newer),
-    log: both(a.log, b.log, (x) => x),
+    log: both(a.log, b.log, (x, y) => (y.minutes > x.minutes ? y : x)),
     drafts: both(a.drafts, b.drafts, newer),
     session: newer(a.session, b.session),
     settings: newer(a.settings, b.settings),
@@ -151,6 +152,7 @@ const isObj = (o: unknown): o is Record<string, any> => !!o && typeof o === 'obj
 const isTime = (s: unknown) => typeof s === 'string' && !Number.isNaN(Date.parse(s))
 const isNum = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0
 const isInt = (n: unknown) => isNum(n) && Number.isInteger(n)
+const isTexts = (a: unknown) => Array.isArray(a) && a.every((t) => typeof t === 'string')
 const every = (o: unknown, ok: (v: any) => boolean) => isObj(o) && Object.values(o).every(ok)
 
 export function parse(text: string): Progress {
@@ -166,8 +168,8 @@ export function parse(text: string): Progress {
     && every(x.log, (l) => isObj(l) && isTime(l.at) && isNum(l.minutes) && isInt(l.tasks))
     && every(x.drafts, (d) => isObj(d) && typeof d.code === 'string' && isTime(d.at) && typeof d.later === 'boolean')
     && isObj(x.session) && isTime(x.session.at)
-    && (s === null || (isObj(s) && typeof s.lesson === 'string' && Array.isArray(s.tasks) && s.tasks.every((t: unknown) => typeof t === 'string')
-      && isInt(s.at) && every(s.tries, isInt) && isNum(s.seconds)))
+    && (s === null || (isObj(s) && typeof s.lesson === 'string' && isTime(s.start) && isTexts(s.tasks) && isTexts(s.helped)
+      && isInt(s.at) && every(s.tries, isInt)))
     && isObj(x.settings) && isTime(x.settings.at) && isNum(x.settings.hours) && (x.settings.copied === null || isTime(x.settings.copied))
   if (!good) throw new Error('Це не файл копії або він пошкоджений.')
   return x as Progress

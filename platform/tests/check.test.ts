@@ -40,3 +40,10 @@ test('копія прогресу', () => {
   expect(s.read()).toEqual(p)
   for (const bad of ['', '[]', '{"v":2}', '{"v":1,"tasks":{"a":{"right":"1"}},"drafts":{}}']) expect(() => parse(bad)).toThrow('копії')
 })
+
+test('фарбуємо лише клітинки, які відрізняються', async () => {
+  const { badCells } = await import('../src/check/compare')
+  const t = (rows: string[][]) => ({ columns: ['id', 'c'], types: [23, 23], rows })
+  expect(badCells(t([['1', '1'], ['4', '3']]), [0], t([['6', '1'], ['4', '3']]), [0])).toEqual([[true, false]])
+  expect(badCells(t([['1', '1']]), [0], t([]), [])).toEqual([[true, true]])
+})
