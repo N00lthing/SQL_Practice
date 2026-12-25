@@ -1,6 +1,7 @@
 import { Page } from '../app/nav'
 import type { Topic } from '../content/types'
 import { over } from '../progress/lesson'
+import { examOver } from '../progress/exam'
 import { useProgress } from '../progress/saved'
 import { Block, Button, Card, Link, List } from '../ui/ui'
 import { Out, plural, Sections, stateOf, video } from './common'
@@ -11,6 +12,7 @@ export function TopicScreen({ topic }: { topic: Topic }) {
   const done = topic.lessons.filter((l) => p.lessons[l.id]).length
   const { metal, refresh } = stateOf(p, topic)
   const going = p.session.now && !over(p.session.now) ? topic.lessons.findIndex((l) => l.id === p.session.now!.lesson) : -1
+  const exam = p.exams[topic.id], checking = exam && !examOver(exam)
   const passed = metal === 'silver' || metal === 'gold'
   const state = metal === 'gold' ? 'Тему закріплено.' : metal === 'silver' ? 'Тему перевірено.' : `Пройдено ${plural(done, 'заняття', 'заняття', 'занять')} з ${topic.lessons.length}.`
   return (
@@ -19,6 +21,7 @@ export function TopicScreen({ topic }: { topic: Topic }) {
       <Page title={topic.name} crumb={{ href: '#/sql', text: 'Усі теми SQL' }}
         sub={`${topic.sub} ${state}${refresh ? ' Варто освіжити.' : ''}`}
         action={going >= 0 ? <Button full href={`#/zaniattia/${topic.lessons[going].id}`}>Продовжити заняття {going + 1}</Button>
+          : checking ? <Button full href={`#/perevirka/${topic.id}`}>Продовжити перевірку</Button>
           : now >= 0 ? <Button full href={`#/zaniattia/${topic.lessons[now].id}`}>Почати заняття {now + 1}</Button>
           : <Button full href={`#/perevirka/${topic.id}`}>{passed ? 'Пройти перевірку ще раз' : 'Почати перевірку'}</Button>}>
         <div class="lessons">
@@ -39,7 +42,8 @@ export function TopicScreen({ topic }: { topic: Topic }) {
           })}
           <Card class="check">
             <h2>Перевірка теми</h2><p>6 нових завдань, 4 з кодом. 30–40 хвилин без підказок.</p>
-            <div class="down">{passed ? <strong>Складено</strong> : <Link href={`#/perevirka/${topic.id}`}>Почати перевірку</Link>}</div>
+            <div class="down">{checking ? <Link href={`#/perevirka/${topic.id}`}>Продовжити: завдання {exam.answers.length + 1} з {exam.tasks.length}</Link>
+              : passed ? <strong>Складено</strong> : <Link href={`#/perevirka/${topic.id}`}>Почати перевірку</Link>}</div>
           </Card>
         </div>
         <div class="columns">

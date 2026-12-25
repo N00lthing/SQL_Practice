@@ -8,7 +8,7 @@ import { Block, Button, Link, Tag } from '../ui/ui'
 import { tryText } from './code-task'
 import { plural } from './common'
 
-function save(name: string, text: string, type: string) {
+export function save(name: string, text: string, type: string) {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type })), download: name })
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
@@ -16,12 +16,13 @@ function save(name: string, text: string, type: string) {
 const comment = (s: string) => s.replaceAll('`', '').split('\n').map((l) => `-- ${l}`).join('\n')
 
 /** Файл заняття: умова й твій код для кожного зарахованого завдання. */
-export function sqlFile(p: Progress, topic: Topic, lesson: Lesson, n: number) {
-  const parts = lesson.tasks.flatMap((id) => {
+export const sqlFile = (p: Progress, topic: Topic, lesson: Lesson, n: number) => sqlOf(p, `${topic.name}. Заняття ${n}: ${lesson.title}`, lesson.tasks)
+export function sqlOf(p: Progress, name: string, ids: string[]) {
+  const parts = ids.flatMap((id) => {
     const t = getTask(id)!.task, mine = p.drafts[solved(id)]
     return t.kind === 'code' && mine ? [`${comment(t.title)}\n${comment(t.text)}\n${mine.code.trim()}`] : []
   })
-  return parts.length ? `${comment(`${topic.name}. Заняття ${n}: ${lesson.title}\nPostgreSQL`)}\n\n${parts.join('\n\n')}\n` : ''
+  return parts.length ? `${comment(`${name}\nPostgreSQL`)}\n\n${parts.join('\n\n')}\n` : ''
 }
 function copyAge(at: string | null) {
   if (!at) return 'Копії прогресу ще немає.'

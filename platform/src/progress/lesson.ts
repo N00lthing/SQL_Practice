@@ -30,11 +30,12 @@ export function place(s: Session, i: number, plan: Plan) {
   return { kind, n: same.indexOf(i) + 1, total: same.length, done: same.filter((k) => k < s.at).length }
 }
 
-const spent = (p: Progress, s: Session, minutes: number, tasks: number): Progress => {
+export const spent = (p: Progress, s: { start: string }, minutes: number, tasks: number): Progress => {
   const l = p.log[s.start] ?? { at: s.start, minutes: 0, tasks: 0 }
   return { ...p, log: { ...p.log, [s.start]: { ...l, minutes: l.minutes + minutes, tasks: l.tasks + tasks } } }
 }
-export const tick = (p: Progress, minutes: number) => (p.session.now ? spent(p, p.session.now, minutes, 0) : p)
+export const tickAt = (p: Progress, s: { start: string }, minutes: number) => spent(p, s, minutes, 0)
+export const tick = (p: Progress, minutes: number) => (p.session.now ? tickAt(p, p.session.now, minutes) : p)
 
 function forward(p: Progress, s: Session, now: Date, tasks: number): Progress {
   const next = { ...s, at: s.at + 1 }
@@ -80,8 +81,12 @@ export function codeShown(p: Progress, plan: Plan, task: TaskRef, now: Date): Pr
 export function codeDone(p: Progress, plan: Plan, task: TaskRef, code: string, now: Date): Progress {
   const s = p.session.now!
   const out = s.helped.includes(task.id) ? p : answer(p, task, 'right', now, review(s, plan, task.id))
-  const { [task.id]: _, ...drafts } = out.drafts
-  return forward({ ...out, drafts: { ...drafts, [solved(task.id)]: { code, at: now.toISOString(), later: false } } }, s, now, 1)
+  return forward(keepCode(out, task.id, code, now), s, now, 1)
+}
+/** Чернетку прибираємо, зарахований код лишаємо. */
+export function keepCode(p: Progress, id: string, code: string | undefined, now: Date): Progress {
+  const { [id]: _, ...drafts } = p.drafts
+  return { ...p, drafts: code === undefined ? drafts : { ...drafts, [solved(id)]: { code, at: now.toISOString(), later: false } } }
 }
 /** Зарахований код лежить окремо від чернетки: у повторенні поле знову порожнє. */
 export const solved = (id: string) => `${id}.ok`

@@ -367,4 +367,8 @@ export const topic: Topic = {
     },
   ],
   checks: ['a', 'b'].map((s) => [1, 2, 3, 4, 5, 6].map((n) => `sql-11-${s}${n}`)),
+  weak: {
+    'sql-11-a1': 3, 'sql-11-a2': 3, 'sql-11-a3': 4, 'sql-11-a4': 3, 'sql-11-a5': 2, 'sql-11-a6': 4,
+    'sql-11-b1': 3, 'sql-11-b2': 3, 'sql-11-b3': 4, 'sql-11-b4': 3, 'sql-11-b5': 2, 'sql-11-b6': 4,
+  },
 }

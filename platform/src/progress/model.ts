@@ -5,7 +5,10 @@ export type TaskLog = {
   helped: boolean
   at: string | null // null: перенесено зі старого тренажера, коли саме, невідомо
   step: number; due: Day | null
+  control?: Day // контрольна через 21 день після срібла
 }
+/** Перевірка теми, що триває або щойно закінчилася. note: чому відповідь не зараховано. */
+export type Exam = { at: string; start: string; tasks: string[]; answers: { ok: boolean; note: string }[] }
 export type Check = { topic: string; at: string; results: Record<string, boolean> }
 /** tasks: повторення, екрани теорії theory:0…, завдання, наприкінці ті, де була помилка. tries: невдалі спроби. */
 export type Session = { lesson: string; start: string; tasks: string[]; at: number; tries: Record<string, number>; helped: string[] }
@@ -19,6 +22,7 @@ export type Progress = {
   log: Record<string, { at: string; minutes: number; tasks: number }>
   drafts: Record<string, { code: string; at: string; later: boolean }>
   session: { at: string; now: Session | null }
+  exams: Record<string, Exam>
   settings: { at: string; hours: number; copied: string | null }
 }
 export type TaskRef = { id: string; topic: string; check?: boolean }
@@ -26,7 +30,7 @@ export type TaskRef = { id: string; topic: string; check?: boolean }
 const OLD = '1970-01-01T00:00:00.000Z'
 export const empty = (): Progress => ({
   v: 1, tasks: {}, lessons: {}, checks: {}, gold: {}, misses: {}, log: {}, drafts: {},
-  session: { at: OLD, now: null }, settings: { at: OLD, hours: 8, copied: null },
+  session: { at: OLD, now: null }, exams: {}, settings: { at: OLD, hours: 8, copied: null },
 })
 
 // ---- дні
@@ -50,19 +54,31 @@ export function answer(p: Progress, task: TaskRef, result: Result, now: Date, re
     : early ? { step, due: old.due } // відповідь раніше строку його не відсуває
     : { step: step + 1, due: step < STEPS.length ? plus(now, STEPS[step]) : null }
   const at = now.toISOString()
+  const control = !!old?.control && old.control <= day(now) && !early
   const out: Progress = {
     ...p,
     tasks: { ...p.tasks, [task.id]: {
       right: (old?.right ?? 0) + (result === 'right' ? 1 : 0),
       wrong: (old?.wrong ?? 0) + (result === 'wrong' ? 1 : 0),
       last: result === 'right' ? 1 : 0, helped: result === 'helped', at, ...next,
+      ...(old?.control && !control ? { control: old.control } : {}),
     } },
   }
   if (review) out.misses = { ...p.misses, [task.topic]: { n: result === 'right' ? 0 : (p.misses[task.topic]?.n ?? 0) + 1, at } }
+  // помилка в контрольній через 21 день одразу додає «Освіжити», золото лишається
+  if (control && result !== 'right') out.misses = { ...p.misses, [task.topic]: { n: Math.max(2, out.misses[task.topic]?.n ?? 0), at } }
   const silver = silverAt(p, task.topic)
   if (result === 'right' && task.check && !early && silver && !p.gold[task.topic] && day(now) >= plus(new Date(silver), 7))
     out.gold = { ...p.gold, [task.topic]: at }
   return out
+}
+
+/** Яка це контрольна сьогодні: через 7 днів після срібла (дає золото), через 21 день або жодна. */
+export function controlOf(p: Progress, task: TaskRef, now: Date): 0 | 7 | 21 {
+  const t = p.tasks[task.id], silver = silverAt(p, task.topic)
+  if (!task.check || !silver || !t?.due || t.due > day(now)) return 0
+  if (t.control && t.control <= day(now)) return 21
+  return !p.gold[task.topic] && day(now) >= plus(new Date(silver), 7) ? 7 : 0
 }
 
 /** Чому завдання чекає сьогодні. known: лише завдання, які вже є на платформі. */
@@ -73,6 +89,11 @@ export function queue(p: Progress, now: Date, known: (id: string) => boolean) {
     .sort(([a, x], [b, y]) => (x.last ?? 0) - (y.last ?? 0) || x.due!.localeCompare(y.due!) || a.localeCompare(b))
     .map(([id]) => id)
 }
+
+/** Завдання з помилкою або допомогою, які ще не засвоєно. */
+export const mistakes = (p: Progress, known: (id: string) => boolean) =>
+  Object.entries(p.tasks).filter(([id, t]) => t.due && (t.wrong > 0 || t.helped) && known(id))
+    .sort(([a, x], [b, y]) => x.due!.localeCompare(y.due!) || a.localeCompare(b)).map(([id]) => id)
 
 const lastDay = (p: Progress) =>
   [...Object.values(p.tasks).map((t) => t.at), ...Object.values(p.log).map((l) => l.at)].reduce<string | null>((a, b) => (b && (!a || b > a) ? b : a), null)
@@ -102,15 +123,18 @@ export function topicState(p: Progress, topic: string, has: { lessons: string[];
   return { metal, refresh: (p.misses[topic]?.n ?? 0) >= 2 }
 }
 
-/** Помилки приходять завтра, одне правильне завдання з кодом через 7 днів: воно дає золото. */
+/** Помилки приходять завтра, одне правильне завдання з кодом через 7 днів (дає золото), ще одне через 21. */
 export function finishCheck(p: Progress, id: string, topic: string, results: { id: string; ok: boolean; code: boolean }[], now: Date): Progress {
   let out: Progress = { ...p, checks: { ...p.checks, [id]: { topic, at: now.toISOString(), results: Object.fromEntries(results.map((r) => [r.id, r.ok])) } } }
   for (const r of results) out = answer(out, { id: r.id, topic, check: true }, r.ok ? 'right' : 'wrong', now)
-  const key = results.find((r) => r.ok && r.code) ?? results.find((r) => r.ok)
-  if (key && silverAt(out, topic) && !silverAt(p, topic))
-    out.tasks = { ...out.tasks, [key.id]: { ...out.tasks[key.id], step: 3, due: plus(now, 7) } }
+  const [week, late] = results.filter((r) => r.ok).sort((a, b) => Number(b.code) - Number(a.code))
+  if (silverAt(out, topic) && !silverAt(p, topic)) out.tasks = { ...out.tasks,
+    [week.id]: { ...out.tasks[week.id], step: 3, due: plus(now, 7) },
+    [late.id]: { ...out.tasks[late.id], step: 3, due: plus(now, 21), control: plus(now, 21) } }
   return out
 }
+
+export const checkId = (topic: string, e: Exam) => `${topic}@${e.start}`
 
 /** Набір, якого ще не було; коли були всі, той, що був найдавніше. */
 export function pickCheck(p: Progress, topic: string, sets: string[][]): string[] {
@@ -133,11 +157,14 @@ const newer = <T extends { at: string | null }>(x: T, y: T) => ((y.at ?? '') > (
 const first = (x: string, y: string) => (x < y ? x : y)
 
 export function merge(a: Progress, b: Progress): Progress {
+  const checks = both(a.checks, b.checks, (x) => x)
   return {
     v: 1,
     tasks: both(a.tasks, b.tasks, newer),
     lessons: both(a.lessons, b.lessons, first),
-    checks: both(a.checks, b.checks, (x) => x),
+    checks,
+    // перевірку, яку вже закінчено на іншому пристрої, не продовжуємо
+    exams: Object.fromEntries(Object.entries(both(a.exams, b.exams, newer)).filter(([t, e]) => e.answers.length >= e.tasks.length || !checks[checkId(t, e)])),
     gold: both(a.gold, b.gold, first),
     misses: both(a.misses, b.misses, newer),
     log: both(a.log, b.log, (x, y) => (y.minutes > x.minutes ? y : x)),
@@ -152,6 +179,7 @@ const isObj = (o: unknown): o is Record<string, any> => !!o && typeof o === 'obj
 const isTime = (s: unknown) => typeof s === 'string' && !Number.isNaN(Date.parse(s))
 const isNum = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0
 const isInt = (n: unknown) => isNum(n) && Number.isInteger(n)
+const isDay = (d: unknown) => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d)
 const isTexts = (a: unknown) => Array.isArray(a) && a.every((t) => typeof t === 'string')
 const every = (o: unknown, ok: (v: any) => boolean) => isObj(o) && Object.values(o).every(ok)
 
@@ -159,14 +187,17 @@ export function parse(text: string): Progress {
   let x: any
   try { x = JSON.parse(text) } catch { throw new Error('Це не файл копії: його не вдалося прочитати.') }
   const s = x?.session?.now
+  if (isObj(x)) x.exams ??= {} // копії до появи перевірок
   const good = isObj(x) && x.v === 1
     && every(x.tasks, (t) => isObj(t) && isInt(t.right) && isInt(t.wrong) && [0, 1, null].includes(t.last) && typeof t.helped === 'boolean'
-      && (t.at === null || isTime(t.at)) && isInt(t.step) && (t.due === null || /^\d{4}-\d\d-\d\d$/.test(t.due)))
+      && (t.at === null || isTime(t.at)) && isInt(t.step) && (t.due === null || isDay(t.due)) && (t.control === undefined || isDay(t.control)))
     && every(x.lessons, isTime) && every(x.gold, isTime)
     && every(x.checks, (c) => isObj(c) && typeof c.topic === 'string' && isTime(c.at) && every(c.results, (r) => typeof r === 'boolean'))
     && every(x.misses, (m) => isObj(m) && isInt(m.n) && isTime(m.at))
     && every(x.log, (l) => isObj(l) && isTime(l.at) && isNum(l.minutes) && isInt(l.tasks))
     && every(x.drafts, (d) => isObj(d) && typeof d.code === 'string' && isTime(d.at) && typeof d.later === 'boolean')
+    && every(x.exams, (e) => isObj(e) && isTime(e.at) && isTime(e.start) && isTexts(e.tasks) && e.tasks.length > 0 && Array.isArray(e.answers)
+      && e.answers.length <= e.tasks.length && e.answers.every((r: any) => isObj(r) && typeof r.ok === 'boolean' && typeof r.note === 'string'))
     && isObj(x.session) && isTime(x.session.at)
     && (s === null || (isObj(s) && typeof s.lesson === 'string' && isTime(s.start) && isTexts(s.tasks) && isTexts(s.helped)
       && isInt(s.at) && every(s.tries, isInt)))

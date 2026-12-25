@@ -20,4 +20,5 @@ export type Lesson = { id: string; title: string; file: string; video: string; t
 export type Topic = {
   id: string; name: string; sub: string; video: string
   can: string[]; atWork: string; lessons: Lesson[]; checks: string[][]
+  weak: Record<string, number> // завдання перевірки → номер заняття, де цього вчать
 }

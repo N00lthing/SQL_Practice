@@ -27,9 +27,12 @@ function optionsOf(t: Quick): Option[] {
   return []
 }
 
-export type QuickProps = { task: Quick; metal: Metal; again: boolean; onAnswer: (r: Result) => void; onNext: () => void; onTheory?: () => void; note?: string; skipped: string }
+export const SKIP = 'Пропущене рахується як помилка'
+export const ExamNote = () => <p class="note side-foot">Довідник і підказки вимкнено. Правильність побачиш наприкінці.</p>
 
-export function QuickScreen({ task, metal, again, onAnswer, onNext, onTheory, note, skipped }: QuickProps) {
+export type QuickProps = { task: Quick; metal: Metal; again: boolean; onAnswer: (r: Result) => void; onNext: () => void; onTheory?: () => void; note?: string; skipped?: string; exam?: boolean }
+
+export function QuickScreen({ task, metal, again, onAnswer, onNext, onTheory, note, skipped, exam }: QuickProps) {
   const [result, setResult] = useState<Result>()
   const [picked, setPicked] = useState<number>()
   const [placed, setPlaced] = useState<number[]>([])
@@ -39,7 +42,7 @@ export function QuickScreen({ task, metal, again, onAnswer, onNext, onTheory, no
   useEffect(() => { if (result) next.current?.querySelector('button')?.focus() }, [result])
 
   const ready = task.kind === 'order' ? placed.length === task.items.length : picked !== undefined
-  const answer = (r: Result) => { setResult(r); onAnswer(r) }
+  const answer = (r: Result) => { if (!exam) setResult(r); onAnswer(r) }
   const check = (e: Event) => {
     e.preventDefault()
     if (!ready || result) return
@@ -53,6 +56,7 @@ export function QuickScreen({ task, metal, again, onAnswer, onNext, onTheory, no
       <aside class="side">
         <Plate metal={metal} title={<Rich text={title} />}>{body && <p><Rich text={body} /></p>}</Plate>
         <Sources names={task.proof?.tables ?? []} />
+        {exam && <ExamNote />}
       </aside>
       <main class="desk">
         <h2 class="desk-label">{LABEL[task.kind]}</h2>
@@ -74,8 +78,8 @@ export function QuickScreen({ task, metal, again, onAnswer, onNext, onTheory, no
               })}
             </fieldset>
           )}
-          {!result && <div class="row"><Button type="submit" disabled={!ready}>Перевірити</Button><Link onClick={() => answer('helped')}>Не знаю</Link>
-            <p class="note">Покажемо пояснення й повернемо завдання завтра</p></div>}
+          {!result && <div class="row"><Button type="submit" disabled={!ready}>{exam ? 'Відповісти й далі' : 'Перевірити'}</Button><Link onClick={() => answer('helped')}>{exam ? 'Пропустити' : 'Не знаю'}</Link>
+            <p class="note">{exam ? SKIP : 'Покажемо пояснення й повернемо завдання завтра'}</p></div>}
         </form>
         {result && <>
           <Answer tone={result === 'right' ? 'ok' : result === 'wrong' ? 'fix' : 'plain'} title={result === 'right' ? 'Правильно' : result === 'wrong' ? 'Поки що ні' : 'Пояснення'}>
