@@ -1,0 +1,50 @@
+import { Page } from '../app/nav'
+import type { Topic } from '../content/types'
+import { useProgress } from '../progress/saved'
+import { Block, Button, Card, Link, List } from '../ui/ui'
+import { Out, plural, Sections, stateOf, video } from './common'
+
+export function TopicScreen({ topic }: { topic: Topic }) {
+  const p = useProgress()
+  const now = topic.lessons.findIndex((l) => !p.lessons[l.id])
+  const done = topic.lessons.filter((l) => p.lessons[l.id]).length
+  const { metal, refresh } = stateOf(p, topic)
+  const passed = metal === 'silver' || metal === 'gold'
+  const state = metal === 'gold' ? 'Тему закріплено.' : metal === 'silver' ? 'Тему перевірено.' : `Пройдено ${plural(done, 'заняття', 'заняття', 'занять')} з ${topic.lessons.length}.`
+  return (
+    <>
+      <Sections p={p} active="sql" />
+      <Page title={topic.name} crumb={{ href: '#/sql', text: 'Усі теми SQL' }}
+        sub={`${topic.sub} ${state}${refresh ? ' Варто освіжити.' : ''}`}
+        action={now >= 0 ? <Button full href={`#/zaniattia/${topic.lessons[now].id}`}>Почати заняття {now + 1}</Button>
+          : <Button full href={`#/perevirka/${topic.id}`}>{passed ? 'Пройти перевірку ще раз' : 'Почати перевірку'}</Button>}>
+        <div class="lessons">
+          {topic.lessons.map((l, i) => {
+            const about = `${plural(l.tasks.length, 'завдання', 'завдання', 'завдань')}, відео з ${l.video}`
+            if (p.lessons[l.id]) return (
+              <a key={l.id} class="plate plate-bronze" href={`#/zaniattia/${l.id}`}>
+                <h2>Заняття {i + 1}</h2><p>{l.title}</p><p class="down">{about}</p><p><strong>Пройдено</strong></p>
+              </a>
+            )
+            if (i === now) return (
+              <Card key={l.id} hot class="now">
+                <p>Зараз, близько 25 хвилин</p><h2>Заняття {i + 1}</h2><p class="now-title">{l.title}</p>
+                <div class="down"><Out href={video(l.video)}>Відео з {l.video}</Out></div>
+              </Card>
+            )
+            return <Card key={l.id}><h2>Заняття {i + 1}</h2><p>{l.title}</p><p class="down">{about}</p></Card>
+          })}
+          <Card class="check">
+            <h2>Перевірка теми</h2><p>6 нових завдань, 4 з кодом. 30–40 хвилин без підказок.</p>
+            <div class="down">{passed ? <strong>Складено</strong> : <Link href={`#/perevirka/${topic.id}`}>Почати перевірку</Link>}</div>
+          </Card>
+        </div>
+        <div class="columns">
+          <Block title="Після теми зможеш"><List items={topic.can} /></Block>
+          <Block title="Де це в роботі"><p>{topic.atWork}</p></Block>
+          <Block title="Як тема стане срібною"><p>Потрібно 5 правильних із 6. Перевірку можна пройти й раніше, якщо матеріал знайомий.</p></Block>
+        </div>
+      </Page>
+    </>
+  )
+}

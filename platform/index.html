@@ -2,45 +2,14 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Проба: SQL і Python у браузері</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f10">
+<meta name="color-scheme" content="dark">
+<title>DE-тренажер</title>
 <link rel="icon" href="data:,">
-<style>
-:root{color-scheme:dark}
-body{margin:0 auto;padding:24px 32px 64px;max-width:1100px;background:#0f0f10;color:#f2f0ec;font:16px/1.5 system-ui,sans-serif}
-h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:0 0 4px}
-button,select{font:inherit;color:inherit;background:none;border:1px solid #85807a;border-radius:8px;padding:9px 16px;cursor:pointer}
-select{background:#171718}button.main{background:#f2f0ec;color:#171513;border-color:#f2f0ec;font-weight:600}
-button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid #e0b08c;outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
-.mut{color:#a5a29d}#editor{background:#0a0a0b;border:1px solid #85807a;border-radius:8px}
-#out{margin-top:16px;padding:16px;border-radius:12px;background:#171718;overflow-x:auto}#out:empty{display:none}
-#out.ok{background:#14291d}#out.differs,#out.error{background:#381816}
-#out.ok h2{color:#6bd49b}#out.differs h2,#out.error h2{color:#ff8f87}
-table{border-collapse:collapse;font:15px/1.6 ui-monospace,monospace}td,th{padding:3px 14px 3px 0;text-align:right;border-bottom:1px solid #403d3a}
-th{color:#a5a29d;font-weight:400}tr.bad td{color:#ff8f87}pre{margin:8px 0;font:15px/1.6 ui-monospace,monospace;white-space:pre-wrap}
-.tables{display:flex;flex-wrap:wrap;gap:40px;margin-top:12px}hr{border:0;border-top:1px solid #403d3a;margin:32px 0}
-</style>
 </head>
 <body>
-<h1>Проба: SQL і Python у браузері</h1>
-<p class="mut">Перевірка основи, без дизайну. Код виконується на твоєму комп’ютері.</p>
-<div class="row"><label for="task">Завдання</label><select id="task"></select><span id="stat" class="mut"></span></div>
-<h2 id="title"></h2><p id="text"></p>
-<div id="editor"></div>
-<div class="row">
-  <button id="check" class="main">Перевірити</button><button id="run">Запустити</button><button id="reset">Скинути</button>
-  <button id="loop">Вставити нескінченний цикл</button><button id="answer">Вставити правильну відповідь</button>
-</div>
-<div id="out" role="status"></div>
-<hr>
-<h2>Копія прогресу</h2>
-<div class="row"><button id="save">Зберегти копію</button><button id="load">Відновити з копії</button><input id="file" type="file" accept=".json" hidden><span id="copy" class="mut" role="status"></span></div>
-<hr>
-<h2>Перевірка на міцність</h2>
-<p class="mut">Багато разів запускає й зупиняє обидва рушії. Триває близько хвилини або двох.</p>
-<div class="row"><button id="stress">Почати перевірку</button></div>
-<pre id="log" role="status"></pre>
-<script type="module" src="/src/probe.ts"></script>
+<div id="app"></div>
+<script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

@@ -1,0 +1,358 @@
+import type { Task, Topic } from './types'
+
+const LAST_ORDER = `SELECT order_id, customer_id, order_date
+FROM (
+  SELECT *, ROW_NUMBER() OVER (
+    PARTITION BY customer_id
+    ORDER BY order_date DESC) AS rn
+  FROM orders
+) t
+WHERE rn = 1;`
+
+export const tasks: Task[] = [
+  // ---- заняття 1
+  {
+    id: 'sql-11-01', kind: 'choice', text: 'У таблиці orders 6 рядків. Скільки рядків поверне цей запит?',
+    code: 'SELECT customer_id,\n       SUM(amount) OVER (PARTITION BY customer_id) AS total\nFROM orders;',
+    options: ['6', '3', '1', '9'],
+    proof: { tables: ['orders'], code: 'SELECT count(*) FROM (SELECT customer_id, SUM(amount) OVER (PARTITION BY customer_id) AS total FROM orders) t' },
+    explain: 'Вікно додає стовпець, але не згортає рядки. GROUP BY customer_id повернув би 3.',
+  },
+  {
+    id: 'sql-11-02', kind: 'code', title: 'Скільки замовлень у клієнта', tables: ['orders'],
+    text: 'Виведи order_id, customer_id і orders_count: скільки всього замовлень у цього клієнта. Усі 6 рядків мають лишитися.',
+    right: ['SELECT order_id, customer_id,\n       COUNT(*) OVER (PARTITION BY customer_id) AS orders_count\nFROM orders;'],
+    wrong: [
+      'SELECT order_id, customer_id, COUNT(*) OVER () AS orders_count FROM orders;',
+      'SELECT customer_id, COUNT(*) AS orders_count FROM orders GROUP BY customer_id;',
+      'SELECT order_id, customer_id, COUNT(*) OVER (PARTITION BY customer_id ORDER BY order_date) AS orders_count FROM orders;',
+    ],
+    hints: ['GROUP BY згорнув би рядки. Потрібна агрегатна функція з OVER.', 'Рахуй COUNT(*) окремо для кожного customer_id: PARTITION BY.'],
+    explain: 'PARTITION BY customer_id рахує рядки в межах одного клієнта й лишає кожен рядок на місці.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-03', kind: 'code', title: 'Частка замовлення в сумі клієнта', tables: ['orders'],
+    text: 'Виведи order_id, customer_id і pct: скільки відсотків становить amount від суми всіх замовлень клієнта. Округли до одного знака.',
+    right: ['SELECT order_id, customer_id,\n       ROUND(amount * 100.0 / SUM(amount) OVER (PARTITION BY customer_id), 1) AS pct\nFROM orders;'],
+    wrong: [
+      'SELECT order_id, customer_id, amount * 100 / SUM(amount) OVER (PARTITION BY customer_id) AS pct FROM orders;',
+      'SELECT order_id, customer_id, ROUND(amount * 100.0 / SUM(amount) OVER (), 1) AS pct FROM orders;',
+    ],
+    hints: ['Суму клієнта дає SUM(amount) OVER (PARTITION BY customer_id). На неї треба поділити.', 'Помнож на 100.0, а не на 100: ціле на ціле дає ціле число.'],
+    explain: 'Множник 100.0 робить ділення дробовим. Із 100 дробова частина зникла б.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-04', kind: 'bug', text: 'Потрібні замовлення клієнтів, які разом витратили понад 100. Де помилка?',
+    code: 'SELECT order_id, customer_id, amount\nFROM orders\nWHERE SUM(amount) OVER (PARTITION BY customer_id) > 100;',
+    lines: [3], proof: { tables: ['orders'], code: '' },
+    explain: 'WHERE виконується раніше за віконні функції. Порахуй суму в підзапиті, а відфільтруй ззовні.',
+  },
+  {
+    id: 'sql-11-05', kind: 'code', title: 'Дорожчі за середнє свого клієнта', tables: ['orders'],
+    text: 'Виведи order_id, customer_id і amount замовлень, які дорожчі за середнє замовлення того самого клієнта.',
+    right: [
+      'SELECT order_id, customer_id, amount\nFROM (\n  SELECT *, AVG(amount) OVER (PARTITION BY customer_id) AS avg_amount\n  FROM orders\n) t\nWHERE amount > avg_amount;',
+      'SELECT order_id, customer_id, amount FROM orders o WHERE amount > (SELECT AVG(amount) FROM orders x WHERE x.customer_id = o.customer_id)',
+    ],
+    wrong: [
+      'SELECT order_id, customer_id, amount FROM (SELECT *, AVG(amount) OVER () AS a FROM orders) t WHERE amount > a;',
+      'SELECT order_id, customer_id, amount FROM (SELECT *, AVG(amount) OVER (PARTITION BY customer_id) AS a FROM orders) t WHERE amount >= a;',
+    ],
+    hints: ['Спершу порахуй середнє кожного клієнта поруч із рядком.', 'У WHERE віконну функцію писати не можна. Загорни запит у підзапит і порівнюй ззовні.'],
+    explain: 'Вікно рахує середнє в підзапиті, а зовнішній WHERE уже бачить його як звичайний стовпець.', tsql: 'same',
+  },
+  // ---- заняття 2
+  {
+    id: 'sql-11-06', kind: 'choice', text: 'Два замовлення мають однакову дату. Що дасть для них цей вираз?',
+    code: 'SUM(amount) OVER (ORDER BY order_date)',
+    options: ['Однакову суму, до якої входять обидва', 'Різні суми: друга більша за першу', 'NULL для другого', 'Помилку через однакові дати'],
+    explain: 'Без ROWS рамка працює за значенням дати: усі рядки з тією самою датою входять разом. ROWS додає їх по одному.',
+  },
+  {
+    id: 'sql-11-07', kind: 'code', title: 'Наростаюча сума клієнта', tables: ['orders'],
+    text: 'Виведи order_id, customer_id, order_date і running_total: скільки клієнт витратив від першого замовлення до цього включно.',
+    right: ['SELECT order_id, customer_id, order_date,\n       SUM(amount) OVER (\n         PARTITION BY customer_id\n         ORDER BY order_date) AS running_total\nFROM orders;'],
+    wrong: [
+      'SELECT order_id, customer_id, order_date, SUM(amount) OVER (ORDER BY order_date) AS running_total FROM orders;',
+      'SELECT order_id, customer_id, order_date, SUM(amount) OVER (PARTITION BY customer_id) AS running_total FROM orders;',
+    ],
+    hints: ['ORDER BY всередині OVER перетворює суму на наростаючу.', 'Щоб для кожного клієнта рахунок починався з нуля, додай PARTITION BY customer_id.'],
+    explain: 'PARTITION BY починає рахунок заново для кожного клієнта, ORDER BY додає замовлення за датою.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-08', kind: 'code', title: 'Середнє за три дні', tables: ['daily'],
+    text: 'Виведи order_date і avg_3: середній revenue за цей день і два попередні. Округли до одного знака. На початку днів менше, це нормально.',
+    right: ['SELECT order_date,\n       ROUND(AVG(revenue) OVER (\n         ORDER BY order_date\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3\nFROM daily;'],
+    wrong: [
+      'SELECT order_date, ROUND(AVG(revenue) OVER (ORDER BY order_date ROWS BETWEEN 3 PRECEDING AND CURRENT ROW), 1) AS avg_3 FROM daily;',
+      'SELECT order_date, ROUND(AVG(revenue) OVER (ORDER BY order_date), 1) AS avg_3 FROM daily;',
+    ],
+    hints: ['Рамку вікна задає ROWS BETWEEN … AND ….', 'Три рядки це поточний і два перед ним: 2 PRECEDING і CURRENT ROW.'],
+    explain: 'Рамка рухається разом із рядком: два попередні й поточний.',
+    tsql: 'SELECT order_date,\n       ROUND(AVG(revenue * 1.0) OVER (\n         ORDER BY order_date\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3\nFROM daily;',
+  },
+  {
+    id: 'sql-11-09', kind: 'code', title: 'Скільки заробили до цього дня', tables: ['daily'],
+    text: 'Виведи order_date і before_today: суму revenue за всі попередні дні, без поточного. Для першого дня має бути NULL.',
+    right: ['SELECT order_date,\n       SUM(revenue) OVER (\n         ORDER BY order_date\n         ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS before_today\nFROM daily;'],
+    wrong: [
+      'SELECT order_date, SUM(revenue) OVER (ORDER BY order_date) AS before_today FROM daily;',
+      'SELECT order_date, SUM(revenue) OVER (ORDER BY order_date) - revenue AS before_today FROM daily;',
+      'SELECT order_date, LAG(revenue) OVER (ORDER BY order_date) AS before_today FROM daily;',
+    ],
+    hints: ['Рамка може закінчуватися не на поточному рядку, а раніше.', 'Початок рамки UNBOUNDED PRECEDING, кінець 1 PRECEDING.'],
+    explain: 'Для першого дня рамка порожня, тому SUM повертає NULL, а не 0.', tsql: 'same',
+  },
+  // ---- заняття 3
+  {
+    id: 'sql-11-10', kind: 'order', text: 'Склади запит: найбільше замовлення кожного клієнта.',
+    items: ['SELECT order_id, customer_id, amount', 'FROM (', '  SELECT *, ROW_NUMBER() OVER (', '    PARTITION BY customer_id', '    ORDER BY amount DESC) AS rn', '  FROM orders', ') t', 'WHERE rn = 1;'],
+    proof: { tables: ['orders'], code: '' },
+    explain: 'Номер рахується всередині, а рядок із номером 1 вибирає зовнішній запит.',
+  },
+  {
+    id: 'sql-11-11', kind: 'code', title: 'Останнє замовлення кожного клієнта', tables: ['orders'],
+    text: 'Виведи order_id, customer_id і order_date. Один рядок на клієнта.',
+    right: [LAST_ORDER, 'SELECT DISTINCT ON (customer_id) order_id, customer_id, order_date\nFROM orders\nORDER BY customer_id, order_date DESC;'],
+    wrong: [LAST_ORDER.replace(' DESC', ''), 'SELECT MAX(order_id) AS order_id, customer_id, MIN(order_date) AS order_date FROM orders GROUP BY customer_id;', 'SELECT order_id, customer_id, order_date FROM orders;'],
+    hints: ['Пронумеруй замовлення кожного клієнта: ROW_NUMBER() з PARTITION BY customer_id.', 'Номер 1 має отримати найновіше замовлення. Сортуй за датою від нової до старої.'],
+    explain: 'DESC ставить найновіше замовлення першим, тому rn = 1 отримує саме воно.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-12', kind: 'code', title: 'Дві найвищі зарплати у відділі', tables: ['employees'],
+    text: 'Виведи department, name і salary тих, чия зарплата перша або друга за розміром у своєму відділі. Однакові зарплати ділять одне місце.',
+    right: ['SELECT department, name, salary\nFROM (\n  SELECT *, DENSE_RANK() OVER (\n    PARTITION BY department\n    ORDER BY salary DESC) AS place\n  FROM employees\n) t\nWHERE place <= 2;'],
+    wrong: ['RANK()', 'ROW_NUMBER()'].map((f) => `SELECT department, name, salary FROM (SELECT *, ${f} OVER (PARTITION BY department ORDER BY salary DESC) AS place FROM employees) t WHERE place <= 2;`),
+    hints: ['У відділі Data двоє мають по 5000. Після них друга зарплата це 4200.', 'RANK після двох перших місць дасть 3. Потрібна функція без пропусків.'],
+    explain: 'DENSE_RANK не пропускає місця після однакових зарплат, тому третя людина має місце 2.', tsql: 'same',
+  },
+  // ---- заняття 4
+  {
+    id: 'sql-11-13', kind: 'code', title: 'Скільки днів до наступного замовлення', tables: ['orders'],
+    text: 'Виведи order_id, customer_id і days_to_next: через скільки днів клієнт замовив знову. Якщо наступного немає, NULL.',
+    right: ['SELECT order_id, customer_id,\n       LEAD(order_date) OVER (\n         PARTITION BY customer_id\n         ORDER BY order_date) - order_date AS days_to_next\nFROM orders;'],
+    wrong: [
+      'SELECT order_id, customer_id, order_date - LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date) AS days_to_next FROM orders;',
+      'SELECT order_id, customer_id, LEAD(order_date) OVER (ORDER BY order_date) - order_date AS days_to_next FROM orders;',
+    ],
+    hints: ['Наступний рядок бере LEAD, попередній бере LAG.', 'У PostgreSQL різниця двох дат це число днів. Від наступної дати відніми поточну.'],
+    explain: 'LEAD бере дату наступного замовлення того самого клієнта. Для останнього її немає, тому NULL.',
+    tsql: 'SELECT order_id, customer_id,\n       DATEDIFF(day, order_date, LEAD(order_date) OVER (\n         PARTITION BY customer_id\n         ORDER BY order_date)) AS days_to_next\nFROM orders;',
+  },
+  {
+    id: 'sql-11-14', kind: 'code', title: 'Зміна до попереднього місяця', tables: ['monthly'],
+    text: 'Виведи month, revenue і pct_change: на скільки відсотків revenue змінився порівняно з попереднім місяцем. Округли до одного знака. Якщо попередній місяць нульовий або його немає, NULL.',
+    right: ['SELECT month, revenue,\n       ROUND((revenue - LAG(revenue) OVER (ORDER BY month)) * 100.0\n             / NULLIF(LAG(revenue) OVER (ORDER BY month), 0), 1) AS pct_change\nFROM monthly;'],
+    wrong: [
+      'SELECT month, revenue, ROUND((revenue - LAG(revenue) OVER (ORDER BY month)) * 100.0 / LAG(revenue) OVER (ORDER BY month), 1) AS pct_change FROM monthly;',
+      'SELECT month, revenue, ROUND((revenue - LAG(revenue) OVER (ORDER BY month)) * 100.0 / NULLIF(revenue, 0), 1) AS pct_change FROM monthly;',
+    ],
+    hints: ['Попередній місяць дає LAG(revenue) OVER (ORDER BY month). Він потрібен двічі: у різниці й у дільнику.', 'У квітні revenue дорівнює 0. NULLIF(x, 0) перетворить його на NULL, і ділення не зламається.'],
+    explain: 'Ділимо на попередній місяць, бо зміну рахують від нього. NULLIF захищає травень від ділення на нуль.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-15', kind: 'code', title: 'Перше замовлення поруч із кожним', tables: ['orders'],
+    text: 'Виведи order_id, customer_id, amount і first_amount: суму найпершого за датою замовлення цього клієнта.',
+    right: ['SELECT order_id, customer_id, amount,\n       FIRST_VALUE(amount) OVER (\n         PARTITION BY customer_id\n         ORDER BY order_date) AS first_amount\nFROM orders;'],
+    wrong: [
+      'SELECT order_id, customer_id, amount, MIN(amount) OVER (PARTITION BY customer_id) AS first_amount FROM orders;',
+      'SELECT order_id, customer_id, amount, FIRST_VALUE(amount) OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS first_amount FROM orders;',
+    ],
+    hints: ['Потрібне перше за датою, а не найменше.', 'FIRST_VALUE бере значення з першого рядка вікна. Який рядок перший, вирішує ORDER BY.'],
+    explain: 'FIRST_VALUE бере суму з першого рядка вікна, а порядок у вікні задає order_date.', tsql: 'same',
+  },
+  // ---- перевірка, набір А
+  {
+    id: 'sql-11-a1', kind: 'code', title: 'Номер замовлення клієнта', tables: ['orders'],
+    text: 'Виведи order_id, customer_id і n: яким за рахунком є це замовлення для клієнта, від найдавнішого.',
+    right: ['SELECT order_id, customer_id,\n       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date) AS n\nFROM orders;'],
+    wrong: ['SELECT order_id, customer_id, ROW_NUMBER() OVER (ORDER BY order_date) AS n FROM orders;', 'SELECT order_id, customer_id, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS n FROM orders;'],
+    explain: 'PARTITION BY починає номери заново для кожного клієнта.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-a2', kind: 'code', title: 'Останній запис кожного email', tables: ['stg_customers'],
+    text: 'У stg_customers є дублікати. Виведи customer_id, email і loaded_at, лишивши для кожного email найновіший запис.',
+    right: ['SELECT customer_id, email, loaded_at\nFROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY email ORDER BY loaded_at DESC) AS rn\n  FROM stg_customers\n) t\nWHERE rn = 1;'],
+    wrong: [
+      'SELECT customer_id, email, loaded_at FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY email ORDER BY loaded_at) AS rn FROM stg_customers) t WHERE rn = 1;',
+      'SELECT customer_id, email, loaded_at FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY email ORDER BY customer_id DESC) AS rn FROM stg_customers) t WHERE rn = 1;',
+      'SELECT DISTINCT customer_id, email, loaded_at FROM stg_customers;',
+    ],
+    explain: 'Так прибирають дублікати під час завантаження: номер за ключем, найновіший запис перший, лишаємо rn = 1.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-a3', kind: 'code', title: 'Різниця з попереднім замовленням клієнта', tables: ['orders'],
+    text: 'Виведи order_id, customer_id, amount і diff: amount мінус amount попереднього за датою замовлення цього клієнта. Для першого NULL.',
+    right: ['SELECT order_id, customer_id, amount,\n       amount - LAG(amount) OVER (PARTITION BY customer_id ORDER BY order_date) AS diff\nFROM orders;'],
+    wrong: [
+      'SELECT order_id, customer_id, amount, amount - LAG(amount) OVER (ORDER BY order_date) AS diff FROM orders;',
+      'SELECT order_id, customer_id, amount, amount - LAG(amount, 1, 0) OVER (PARTITION BY customer_id ORDER BY order_date) AS diff FROM orders;',
+    ],
+    explain: 'Без PARTITION BY попереднім стало б замовлення іншого клієнта.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-a4', kind: 'choice', title: 'RANK чи DENSE_RANK', text: 'Двоє мають однакову найбільшу зарплату. Яка функція дасть наступній людині місце 2?',
+    options: ['DENSE_RANK', 'RANK', 'ROW_NUMBER', 'CUME_DIST'],
+    explain: 'RANK після двох перших місць дає 3, ROW_NUMBER теж 3. DENSE_RANK місця не пропускає.',
+  },
+  {
+    id: 'sql-11-a5', kind: 'code', title: 'Наростаюча сума з однаковими датами', tables: ['payments'],
+    text: 'Виведи payment_id і running_total. Рахуй за paid_on, а в межах одного дня за payment_id. Сума має зростати з кожним платежем, навіть якщо дата та сама.',
+    right: [
+      'SELECT payment_id,\n       SUM(amount) OVER (ORDER BY paid_on, payment_id) AS running_total\nFROM payments;',
+      'SELECT payment_id, SUM(amount) OVER (ORDER BY paid_on, payment_id ROWS UNBOUNDED PRECEDING) AS running_total FROM payments;',
+    ],
+    wrong: ['SELECT payment_id, SUM(amount) OVER (ORDER BY paid_on) AS running_total FROM payments;', 'SELECT payment_id, SUM(amount) OVER (PARTITION BY paid_on ORDER BY payment_id) AS running_total FROM payments;'],
+    explain: 'Якщо сортувати лише за paid_on, платежі одного дня отримають однакову суму. Другий ключ робить порядок однозначним.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-a6', kind: 'choice', title: 'Що поверне запит', text: 'У стовпці v значення 10, 20, 30. Що поверне вираз для цих рядків?', code: 'LAG(v, 1, 0) OVER (ORDER BY v)',
+    options: ['0, 10, 20', 'NULL, 10, 20', '20, 30, 0', '10, 20, 30'],
+    proof: { code: `SELECT string_agg(x::text, ', ' ORDER BY v) FROM (SELECT v, LAG(v, 1, 0) OVER (ORDER BY v) AS x FROM (VALUES (10), (20), (30)) a(v)) t` },
+    explain: 'LAG бере попередній рядок. Для першого його немає, тому працює третій аргумент: 0.',
+  },
+  // ---- перевірка, набір Б
+  {
+    id: 'sql-11-b1', kind: 'code', title: 'Місце за зарплатою у відділі', tables: ['employees'],
+    text: 'Виведи department, name і place: місце за salary від найбільшої у своєму відділі. Однакові зарплати ділять місце, а після них номер пропускається.',
+    right: ['SELECT department, name,\n       RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS place\nFROM employees;'],
+    wrong: ['SELECT department, name, DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS place FROM employees;', 'SELECT department, name, RANK() OVER (ORDER BY salary DESC) AS place FROM employees;'],
+    explain: 'RANK дає 1, 1, 3. Без пропусків рахував би DENSE_RANK.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-b2', kind: 'code', title: 'Найбільше замовлення кожного клієнта', tables: ['orders'],
+    text: 'Виведи order_id, customer_id і amount, один рядок на клієнта. Якщо найбільша сума трапляється двічі, бери раніше замовлення.',
+    right: ['SELECT order_id, customer_id, amount\nFROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY amount DESC, order_date) AS rn\n  FROM orders\n) t\nWHERE rn = 1;'],
+    wrong: [
+      'SELECT order_id, customer_id, amount FROM (SELECT *, RANK() OVER (PARTITION BY customer_id ORDER BY amount DESC) AS rn FROM orders) t WHERE rn = 1;',
+      'SELECT order_id, customer_id, amount FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY amount DESC, order_date DESC) AS rn FROM orders) t WHERE rn = 1;',
+    ],
+    explain: 'Клієнт 2 має два замовлення по 80. Другий ключ сортування вирішує, яке з них перше.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-b3', kind: 'code', title: 'Дні, коли виторг зріс', tables: ['daily'],
+    text: 'Виведи order_date і revenue тих днів, коли revenue був більший, ніж попереднього дня.',
+    right: ['SELECT order_date, revenue\nFROM (\n  SELECT *, LAG(revenue) OVER (ORDER BY order_date) AS prev\n  FROM daily\n) t\nWHERE revenue > prev;'],
+    wrong: [
+      'SELECT order_date, revenue FROM (SELECT *, LAG(revenue) OVER (ORDER BY order_date) AS prev FROM daily) t WHERE revenue >= prev;',
+      'SELECT order_date, revenue FROM (SELECT *, LEAD(revenue) OVER (ORDER BY order_date) AS prev FROM daily) t WHERE revenue > prev;',
+      'SELECT order_date, revenue FROM (SELECT *, LAG(revenue, 1, 0) OVER (ORDER BY order_date) AS prev FROM daily) t WHERE revenue > prev;',
+    ],
+    explain: 'Для першого дня LAG повертає NULL, порівняння з NULL не істинне, тому цей день не потрапляє в результат.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-b4', kind: 'choice', title: 'Як ділить NTILE', text: 'У таблиці 7 рядків. По скільки рядків матимуть групи NTILE(3)?',
+    options: ['3, 2, 2', '2, 2, 3', '3, 3, 1', 'Помилка: 7 не ділиться на 3'],
+    proof: { code: `SELECT string_agg(n::text, ', ' ORDER BY g) FROM (SELECT g, count(*) n FROM (SELECT NTILE(3) OVER (ORDER BY v) g FROM generate_series(1, 7) v) a GROUP BY g) b` },
+    explain: 'NTILE роздає зайві рядки першим групам, тому перша на рядок більша.',
+  },
+  {
+    id: 'sql-11-b5', kind: 'code', title: 'Наростаюча частка виторгу', tables: ['daily'],
+    text: 'Виведи order_date і pct_so_far: який відсоток усього revenue зароблено від першого дня до цього включно. Округли до одного знака.',
+    right: ['SELECT order_date,\n       ROUND(SUM(revenue) OVER (ORDER BY order_date) * 100.0 / SUM(revenue) OVER (), 1) AS pct_so_far\nFROM daily;'],
+    wrong: [
+      'SELECT order_date, ROUND(revenue * 100.0 / SUM(revenue) OVER (), 1) AS pct_so_far FROM daily;',
+      'SELECT order_date, ROUND(SUM(revenue) OVER (ORDER BY order_date) * 100.0 / SUM(revenue) OVER (ORDER BY order_date), 1) AS pct_so_far FROM daily;',
+    ],
+    explain: 'Чисельник наростає завдяки ORDER BY, а порожній OVER () завжди дає суму за всі дні.', tsql: 'same',
+  },
+  {
+    id: 'sql-11-b6', kind: 'choice', title: 'Що поверне запит', text: 'У стовпці v значення 10, 20, 30. Що поверне вираз для цих рядків?', code: 'LAST_VALUE(v) OVER (ORDER BY v)',
+    options: ['10, 20, 30', '30, 30, 30', '10, 10, 10', 'NULL, 10, 20'],
+    proof: { code: `SELECT string_agg(x::text, ', ' ORDER BY v) FROM (SELECT v, LAST_VALUE(v) OVER (ORDER BY v) AS x FROM (VALUES (10), (20), (30)) a(v)) t` },
+    explain: 'Рамка за замовчуванням закінчується на поточному рядку, тому останнє значення це він сам.',
+  },
+]
+
+export const topic: Topic = {
+  id: 'sql-11', name: 'Window Functions', sub: 'Рахувати по групі й не втрачати рядки.', video: '8:50:11',
+  can: ['знайти останній запис кожного клієнта', 'прибрати дублікати', 'порахувати running total'],
+  atWork: 'Дедуплікація під час завантаження. Ти використаєш її в етапі staging свого проєкту.',
+  lessons: [
+    {
+      id: 'sql-11-1', title: 'OVER і PARTITION BY', video: '8:50:11',
+      tasks: ['s102', 'sql-11-01', 's141', 'sql-11-02', 's023', 's140', 'sql-11-04', 'sql-11-03', 'sql-11-05'],
+      theory: [
+        {
+          title: 'Вікно рахує, але не згортає рядки', text: 'GROUP BY лишає один рядок на групу. OVER () рахує те саме й дописує результат до кожного рядка.', tables: ['orders'],
+          code: 'SELECT order_id, amount,\n       SUM(amount) OVER () AS total\nFROM orders;',
+          tryIt: 'Заміни SUM на AVG або COUNT і запусти ще раз.', mistake: 'Без OVER запит зупиниться: SUM поруч із order_id вимагає GROUP BY.',
+        },
+        {
+          title: 'PARTITION BY ділить рядки на групи', text: 'Кожна група рахується окремо. Рядки при цьому лишаються на місці.', tables: ['orders'],
+          code: 'SELECT order_id, customer_id, amount,\n       SUM(amount) OVER (\n         PARTITION BY customer_id) AS customer_total\nFROM orders;',
+          tryIt: 'Прибери PARTITION BY customer_id і подивись, що станеться із сумою.', mistake: 'PARTITION BY стоїть усередині дужок OVER, а не наприкінці запиту.',
+        },
+        {
+          title: 'Спершу WHERE, потім вікно', text: 'WHERE не бачить віконних функцій. Щоб відфільтрувати за ними, загорни запит у підзапит.', tables: ['orders'],
+          code: 'SELECT *\nFROM (\n  SELECT order_id, customer_id,\n         SUM(amount) OVER (\n           PARTITION BY customer_id) AS customer_total\n  FROM orders\n) t\nWHERE customer_total > 100;',
+          tryIt: 'Зміни 100 на 200 і подивись, хто лишиться.', mistake: 'WHERE усередині підзапиту прибирає рядки ще до підрахунку, і сума стає меншою.',
+        },
+      ],
+    },
+    {
+      id: 'sql-11-2', title: 'Агрегати у вікні, running total', video: '9:47:00',
+      tasks: ['s135', 's218', 'sql-11-06', 's136', 's006', 'sql-11-07', 'sql-11-08', 'sql-11-09'],
+      theory: [
+        {
+          title: 'ORDER BY робить суму наростаючою', text: 'Кожен рядок бачить себе й усе, що було раніше. Так рахують running total.', tables: ['daily'],
+          code: 'SELECT order_date, revenue,\n       SUM(revenue) OVER (\n         ORDER BY order_date) AS running_total\nFROM daily;',
+          tryIt: 'Додай DESC після order_date: сума почне рости з кінця.', mistake: 'ORDER BY в кінці запиту лише сортує вивід і суму не змінює.',
+        },
+        {
+          title: 'ROWS задає, скільки рядків узяти', text: '2 PRECEDING і CURRENT ROW разом дають три рядки: два попередні й поточний.', tables: ['daily'],
+          code: 'SELECT order_date, revenue,\n       SUM(revenue) OVER (\n         ORDER BY order_date\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS sum_3\nFROM daily;',
+          tryIt: 'Постав 1 замість 2 і порівняй.', mistake: '3 PRECEDING дає чотири рядки, бо поточний теж рахується.',
+        },
+        {
+          title: 'Однакові дати потрапляють разом', text: 'Без ROWS рядки з тією самою датою отримують спільну суму. З ROWS вони додаються по одному.', tables: ['payments'],
+          code: 'SELECT payment_id, paid_on, amount,\n       SUM(amount) OVER (ORDER BY paid_on) AS by_date,\n       SUM(amount) OVER (\n         ORDER BY paid_on, payment_id\n         ROWS UNBOUNDED PRECEDING) AS by_row\nFROM payments;',
+          tryIt: 'Порівняй обидва стовпці для платежів 2 і 3.', mistake: 'Наростаюча сума «стрибає», якщо забути про однакові дати.',
+        },
+      ],
+    },
+    {
+      id: 'sql-11-3', title: 'ROW_NUMBER, RANK, DENSE_RANK', video: '10:53:09',
+      tasks: ['s128', 's130', 's129', 's131', 's137', 's139', 'sql-11-10', 'sql-11-11', 'sql-11-12'],
+      theory: [
+        {
+          title: 'Три способи дати номер', text: 'Різниця видна лише там, де значення однакові. ROW_NUMBER не повторює номерів, RANK пропускає місця, DENSE_RANK ні.', tables: ['employees'],
+          code: 'SELECT name, salary,\n       ROW_NUMBER() OVER (ORDER BY salary DESC) AS row_number,\n       RANK() OVER (ORDER BY salary DESC) AS rank,\n       DENSE_RANK() OVER (ORDER BY salary DESC) AS dense_rank\nFROM employees;',
+          tryIt: 'Прибери DESC: місце 1 отримає найменша зарплата.', mistake: 'RANK після двох перших місць дає 3, а не 2.',
+        },
+        {
+          title: 'ROW_NUMBER нумерує рядки всередині групи', text: 'PARTITION BY ділить рядки на групи. ORDER BY вирішує, хто отримає номер 1. Жоден рядок не зникає.', tables: ['orders'],
+          code: 'SELECT customer_id, order_date,\n       ROW_NUMBER() OVER (\n         PARTITION BY customer_id\n         ORDER BY order_date) AS rn\nFROM orders;',
+          tryIt: 'Зміни ORDER BY і подивись, що станеться з rn.', mistake: 'Без ORDER BY номери роздаються в довільному порядку.',
+        },
+        {
+          title: 'Один рядок на групу: rn = 1', text: 'Пронумеруй у підзапиті, вибери номер 1 ззовні. Так знаходять останній запис і прибирають дублікати.', tables: ['stg_customers'],
+          code: 'SELECT customer_id, email, loaded_at\nFROM (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY email\n    ORDER BY loaded_at DESC) AS rn\n  FROM stg_customers\n) t\nWHERE rn = 1;',
+          tryIt: 'Постав rn > 1: побачиш саме дублікати.', mistake: 'Без DESC лишиться найстаріший запис, а не найновіший.',
+        },
+      ],
+    },
+    {
+      id: 'sql-11-4', title: 'LAG, LEAD, FIRST_VALUE', video: '11:56:05',
+      tasks: ['s132', 's133', 's134', 's007', 's008', 'sql-11-13', 'sql-11-14', 'sql-11-15'],
+      theory: [
+        {
+          title: 'LAG дивиться назад, LEAD вперед', text: 'Обидві функції беруть значення із сусіднього рядка. Якщо його немає, повертають NULL.', tables: ['daily'],
+          code: 'SELECT order_date, revenue,\n       LAG(revenue) OVER (ORDER BY order_date) AS yesterday,\n       LEAD(revenue) OVER (ORDER BY order_date) AS tomorrow\nFROM daily;',
+          tryIt: 'Напиши LAG(revenue, 2) і порівняй із позавчора.', mistake: 'Без PARTITION BY попереднім може стати рядок іншого клієнта.',
+        },
+        {
+          title: 'Зміна між періодами', text: 'Відніми попереднє значення від поточного. Для відсотків поділи на попереднє.', tables: ['monthly'],
+          code: 'SELECT month, revenue,\n       revenue - LAG(revenue) OVER (ORDER BY month) AS diff\nFROM monthly;',
+          tryIt: 'Додай третій аргумент: LAG(revenue, 1, 0). Що стало з першим місяцем?', mistake: 'Ділення на нульовий місяць зупиняє запит. Допомагає NULLIF.',
+        },
+        {
+          title: 'FIRST_VALUE і LAST_VALUE', text: 'FIRST_VALUE бере перший рядок вікна. Для LAST_VALUE рамку треба розтягнути до кінця.', tables: ['orders'],
+          code: 'SELECT order_id, customer_id, amount,\n       FIRST_VALUE(amount) OVER (\n         PARTITION BY customer_id ORDER BY order_date) AS first_amount,\n       LAST_VALUE(amount) OVER (\n         PARTITION BY customer_id ORDER BY order_date\n         ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS last_amount\nFROM orders;',
+          tryIt: 'Прибери рядок ROWS: last_amount стане таким самим, як amount.', mistake: 'LAST_VALUE без ROWS повертає поточний рядок, а не останній.',
+        },
+      ],
+    },
+  ],
+  checks: ['a', 'b'].map((s) => [1, 2, 3, 4, 5, 6].map((n) => `sql-11-${s}${n}`)),
+}

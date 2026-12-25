@@ -1,0 +1,23 @@
+import type { TableName } from './tables'
+
+type Base = { id: string; text: string; explain: string }
+/** Швидке завдання. proof: запит, яким тести доводять правильну відповідь. */
+export type Quick = Base & { title?: string; code?: string; proof?: { code: string; tables?: TableName[] } } & (
+  | { kind: 'choice'; options: string[] } // перший варіант правильний, на екрані перемішуємо
+  | { kind: 'fill'; code: string } // [[варіант|варіант]]
+  | { kind: 'bug'; code: string; lines: number[] }
+  | { kind: 'order'; items: string[] })
+export type CodeTask = Base & {
+  kind: 'code'; title: string; tables: TableName[]; ordered?: boolean; probe?: string
+  right: string[] // перший є еталоном
+  wrong: string[] // типові помилки, які перевірка мусить не зарахувати
+  hints?: [string, string] // у перевірці підказок немає
+  tsql: string // 'same' або запит для SQL Server
+}
+export type Task = Quick | CodeTask
+export type Theory = { title: string; text: string; tables: TableName[]; code: string; tryIt: string; mistake: string }
+export type Lesson = { id: string; title: string; video: string; theory: Theory[]; tasks: string[] }
+export type Topic = {
+  id: string; name: string; sub: string; video: string
+  can: string[]; atWork: string; lessons: Lesson[]; checks: string[][]
+}
