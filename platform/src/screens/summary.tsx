@@ -24,12 +24,12 @@ export function sqlOf(p: Progress, name: string, ids: string[]) {
   })
   return parts.length ? `${comment(`${name}\nPostgreSQL`)}\n\n${parts.join('\n\n')}\n` : ''
 }
-function copyAge(at: string | null) {
+export function copyAge(at: string | null) {
   if (!at) return 'Копії прогресу ще немає.'
   const days = Math.floor((Date.now() - Date.parse(at)) / 864e5)
   return days < 1 ? 'Копію прогресу збережено сьогодні.' : `Остання копія прогресу ${plural(days, 'день', 'дні', 'днів')} тому.`
 }
-function saveCopy() {
+export function saveCopy() {
   const now = new Date().toISOString()
   update((p) => ({ ...p, settings: { ...p.settings, at: now, copied: now } }))
   save(`de-progres-${now.slice(0, 10)}.json`, JSON.stringify(current()), 'application/json')

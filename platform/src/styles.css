@@ -1684,3 +1684,79 @@ a.plate {
     height: 36px !important;
   }
 }
+
+/* налаштування й перший вхід */
+.ink,
+.review-side .ink {
+  color: var(--ink);
+}
+
+.settings .answer {
+  gap: 8px;
+}
+
+.settings > .block {
+  gap: 4px;
+}
+
+.rows-list strong {
+  font-weight: 600;
+}
+
+.wide-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.wide-row > div {
+  min-width: 0;
+}
+
+.wide-row > .btn,
+.wide-row > .tag {
+  flex-shrink: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field > span {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--ctl);
+  border-radius: 8px;
+  background: var(--code);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.link-fix {
+  color: var(--fix);
+}
+
+.narrow {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (max-width: 600px) {
+  .wide-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

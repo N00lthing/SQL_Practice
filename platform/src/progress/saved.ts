@@ -37,6 +37,12 @@ export function start() {
 }
 export const current = () => now
 export const update = (change: (p: Progress) => Progress) => set(change(now), true)
+/** Стирає прогрес разом із відкладеним пошкодженим записом. Старих тренажерів не торкається. */
+export function wipe() {
+  try { localStorage.removeItem(`${KEY}.broken`) } catch { /* сховище вимкнено: стирати нічого */ }
+  broken = locked = false
+  set(empty(), true)
+}
 export const join = (other: Progress) => update((p) => merge(p, other))
 
 export function useProgress() {

@@ -1,4 +1,4 @@
-type Def = { columns: Record<string, string>; rows: (string | number)[][] }
+type Def = { columns: Record<string, string>; rows: (string | number | null)[][] }
 
 export const TABLES = {
   orders: {
@@ -27,10 +27,25 @@ export const TABLES = {
     rows: [[1, 'olena@example.com', '2026-05-01 08:00:00'], [2, 'max@example.com', '2026-05-01 08:00:00'], [3, 'olena@example.com', '2026-05-03 08:00:00'],
       [4, 'ira@example.com', '2026-05-02 08:00:00'], [5, 'max@example.com', '2026-05-04 08:00:00'], [6, 'olena@example.com', '2026-05-02 08:00:00']],
   },
+  // виробнича лінія: scrap і minutes інколи не вписали, raw_production інколи завантажують двічі
+  production: {
+    columns: { id: 'int', machine: 'text', work_date: 'date', qty: 'int', scrap: 'int' },
+    rows: [[1, 'M1', '2026-03-02', 480, 12], [2, 'M2', '2026-03-02', 510, null], [3, 'M1', '2026-03-03', 500, 10], [4, 'M3', '2026-03-03', 300, 9],
+      [5, 'M2', '2026-03-04', 510, 15], [6, 'M1', '2026-03-04', 460, null], [7, 'M3', '2026-03-05', 320, 8]],
+  },
+  raw_production: {
+    columns: { id: 'int', machine: 'text', work_date: 'date', qty: 'int', loaded_on: 'date' },
+    rows: [[1, 'M1', '2026-03-02', 480, '2026-03-03'], [2, 'M2', '2026-03-02', 450, '2026-03-03'], [3, 'M2', '2026-03-02', 510, '2026-03-05'],
+      [4, 'M1', '2026-03-03', 500, '2026-03-04'], [5, 'M1', '2026-03-03', 490, '2026-03-06'], [6, 'M1', '2026-03-03', 495, '2026-03-05'], [7, 'M2', '2026-03-04', null, '2026-03-05']],
+  },
+  stops: {
+    columns: { id: 'int', machine: 'text', stopped_on: 'date', minutes: 'int' },
+    rows: [[1, 'M1', '2026-03-02', 60], [2, 'M2', '2026-03-03', 45], [3, 'M1', '2026-03-03', 20], [4, 'M3', '2026-03-04', null], [5, 'M2', '2026-03-05', 15], [6, 'M1', '2026-03-05', 60]],
+  },
 } satisfies Record<string, Def>
 export type TableName = keyof typeof TABLES
 
-const value = (v: string | number) => (typeof v === 'number' ? String(v) : `'${v.replaceAll("'", "''")}'`)
+const value = (v: string | number | null) => (v === null ? 'NULL' : typeof v === 'number' ? String(v) : `'${v.replaceAll("'", "''")}'`)
 export const setup = (names: TableName[]) => names.map((n) => {
   const { columns, rows } = TABLES[n]
   return `CREATE TABLE ${n} (${Object.entries(columns).map(([c, t]) => `${c} ${t}`).join(', ')});

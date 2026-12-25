@@ -27,10 +27,11 @@ export type Progress = {
 }
 export type TaskRef = { id: string; topic: string; check?: boolean }
 
-const OLD = '1970-01-01T00:00:00.000Z'
+/** Дата «ще ніколи»: будь-який запис із датою новіший. */
+export const OLD = '1970-01-01T00:00:00.000Z'
 export const empty = (): Progress => ({
   v: 1, tasks: {}, lessons: {}, checks: {}, gold: {}, misses: {}, log: {}, drafts: {},
-  session: { at: OLD, now: null }, exams: {}, settings: { at: OLD, hours: 8, copied: null },
+  session: { at: OLD, now: null }, exams: {}, settings: { at: OLD, hours: 7, copied: null },
 })
 
 // ---- дні
@@ -160,7 +161,8 @@ export function merge(a: Progress, b: Progress): Progress {
   const checks = both(a.checks, b.checks, (x) => x)
   return {
     v: 1,
-    tasks: both(a.tasks, b.tasks, newer),
+    // обидва зі старого тренажера, дат немає: новіший той, де більше відповідей
+    tasks: both(a.tasks, b.tasks, (x, y) => (x.at || y.at ? newer(x, y) : y.right + y.wrong > x.right + x.wrong ? y : x)),
     lessons: both(a.lessons, b.lessons, first),
     checks,
     // перевірку, яку вже закінчено на іншому пристрої, не продовжуємо
@@ -224,3 +226,14 @@ export function fromOld(raw: string, kind: 's' | 'p', now: Date, known: (id: str
   }
   return out
 }
+
+/** Файл або текст із кнопки «Експорт» старого тренажера. */
+export function readOld(text: string, now: Date, known: (id: string) => boolean) {
+  let x: any
+  try { x = JSON.parse(text) } catch { x = null }
+  const kind = x?.trainer === 'sql' ? 's' as const : x?.trainer === 'python' ? 'p' as const : undefined
+  if (!kind) throw new Error('Це не файл зі старого тренажера. Натисни в ньому «Експорт» і вибери збережений файл.')
+  return { kind, old: fromOld(JSON.stringify(x.data), kind, now, known) }
+}
+/** Чи вже перенесено старий тренажер: такі записи не мають дати, доки на них не відповісти тут. */
+export const moved = (p: Progress, kind: 's' | 'p') => Object.entries(p.tasks).some(([id, t]) => id.startsWith(kind) && /^\d+$/.test(id.slice(1)) && !t.at)

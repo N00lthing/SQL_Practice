@@ -9,6 +9,7 @@ beforeEach(() => {
   vi.stubGlobal('addEventListener', () => {})
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => data.get(k) ?? null,
+    removeItem: (k: string) => data.delete(k),
     setItem: (k: string, v: string) => { if (full && !data.has(k)) throw new Error('quota'); data.set(k, v) },
   })
 })
@@ -30,4 +31,12 @@ test('немає місця для копії: оригінал не затер�
   data.set(KEY, '{bad'); full = true
   expect((await load()).unsaved).toBe(true)
   expect(data.get(KEY)).toBe('{bad')
+})
+test('видалення стирає лише записи платформи', async () => {
+  data.set(KEY, '{bad'); data.set('sqlTrainer.v2', 'x')
+  const m = await load()
+  m.wipe()
+  expect(m.broken).toBe(false)
+  expect([...data.keys()].sort()).toEqual([KEY, 'sqlTrainer.v2'])
+  expect(JSON.parse(data.get(KEY)!)).toEqual(empty())
 })

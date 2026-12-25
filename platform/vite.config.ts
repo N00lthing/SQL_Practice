@@ -1,7 +1,21 @@
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig } from 'vitest/config'
+
+/** Пише dist/sw.js: що зберегти для роботи без інтернету. Python і сторінку проби не зберігаємо. */
+const offline = {
+  name: 'offline', apply: 'build' as const,
+  writeBundle() {
+    const files = readdirSync('dist/assets').filter((f) => !/\.woff$|^proba|^python/.test(f)).map((f) => `assets/${f}`)
+    const code = readFileSync('tools/sw.js', 'utf8')
+    const version = createHash('sha256').update(code + files.join() + readFileSync('dist/index.html')).digest('hex').slice(0, 12)
+    writeFileSync('dist/sw.js', code.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(['./', ...files])))
+  },
+}
 
 export default defineConfig({
   base: './',
+  plugins: [offline],
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['@electric-sql/pglite', 'pyodide'] },
   build: { target: 'es2023', rolldownOptions: { input: ['index.html', 'proba.html'] } },

@@ -239,7 +239,8 @@ mark{background:#ffe36e;color:#000;border-radius:3px}
     <p class="note">Розділи дошки. Познач, що ганяти; смужка — частка правильно розв'язаних завдань.</p>
     <div class="topics" id="topics"></div>
     <div class="tlinks"><button id="allOn" type="button">Усі теми</button><button id="allOff" type="button">Жодної</button></div>
-    <div class="reset"><button class="chip" id="resetBtn" type="button">Скинути прогрес</button></div>
+    <div class="reset"><button class="chip" id="expBtn" type="button">Експорт</button> <button class="chip" id="resetBtn" type="button">Скинути прогрес</button></div>
+    <div class="reset" id="expBox" hidden><p>Файл збережено в завантаження. Якщо його там немає, скопіюй текст.</p><textarea id="expText" readonly rows="3" style="width:100%" aria-label="Прогрес для перенесення"></textarea><button class="chip" id="expCopy" type="button">Скопіювати</button></div>
   </aside>
 </div>
 
@@ -2390,6 +2391,11 @@ document.addEventListener("click",e=>{
   if(t.dataset.t!==undefined){const i=+t.dataset.t;st.sel=st.sel.includes(i)?st.sel.filter(x=>x!==i):[...st.sel,i].sort((a,b)=>a-b);save();build();stats();return}
   if(t.id==="allOn"){st.sel=TOPICS.map((_,i)=>i);save();build();stats();return}
   if(t.id==="allOff"){st.sel=[];save();build();stats();return}
+  if(t.id==="expBtn"){
+    const v=JSON.stringify({trainer:"sql",v:1,saved:new Date().toISOString(),data:{p:st.p}}),a=document.createElement("a");
+    $("expText").value=v;$("expBox").hidden=false;
+    a.href=URL.createObjectURL(new Blob([v],{type:"application/json"}));a.download="sql-trainer.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
+  if(t.id==="expCopy"){const x=$("expText");x.select();(navigator.clipboard?navigator.clipboard.writeText(x.value):Promise.reject()).then(()=>1,()=>document.execCommand("copy")).then(ok=>{t.textContent=ok?"Скопійовано":"Натисни Ctrl + C"});return}
   if(t.id==="resetBtn"){if(t.dataset.sure){st.p={};st.streak=0;save();build();stats();t.textContent="Скинути прогрес";delete t.dataset.sure}else{t.dataset.sure=1;t.textContent="Точно? Натисни ще раз"}}
 });
 $("q").addEventListener("input",e=>search(e.target.value));$("qs").addEventListener("input",e=>searchTpl(e.target.value));

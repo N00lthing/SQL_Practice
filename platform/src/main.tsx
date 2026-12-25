@@ -2,12 +2,14 @@ import { render } from 'preact'
 import { Page, TopNav, type NavSection } from './app/nav'
 import { useRoute } from './app/router'
 import { findLesson, known, TOPICS } from './content'
-import { easeIn, queue } from './progress/model'
-import { broken, start, unsaved, update, useProgress } from './progress/saved'
+import { easeIn, OLD, queue } from './progress/model'
+import { broken, current, start, unsaved, update, useProgress } from './progress/saved'
 import { CheckScreen } from './screens/check'
 import { LessonScreen } from './screens/lesson'
 import { ReviewHome, ReviewRun } from './screens/review'
 import { SqlSection } from './screens/section'
+import { DeleteScreen, SettingsScreen } from './screens/settings'
+import { StartScreen } from './screens/start'
 import { TopicScreen } from './screens/topic'
 import './styles.css'
 import { Answer, Button } from './ui/ui'
@@ -20,11 +22,13 @@ function App() {
   const topic = a === 'sql' && TOPICS.find((t) => t.id === `sql-${b}`)
   const screen = topic ? <TopicScreen topic={topic} />
     : a === 'povtorennia' ? <ReviewHome />
+    : a === 'dani' ? (b ? <DeleteScreen /> : <SettingsScreen />)
     : a === 'shliakh' || (a === 'sql' && !b) ? <SqlSection />
     : <Page title="Ще готується" sub="Цей екран з’явиться на наступних кроках." action={<Button full href="#/sql/11">Відкрити Window Functions</Button>} />
   const lesson = a === 'zaniattia' && TOPICS.some((t) => t.lessons.some((l) => l.id === b)) && findLesson(b)
   const check = a === 'perevirka' && TOPICS.find((t) => t.id === b)
-  const full = lesson ? <LessonScreen key={b} {...lesson} /> : check ? <CheckScreen key={b} topic={check} /> : a === 'povtorennia' && b ? <ReviewRun /> : undefined
+  const full = lesson ? <LessonScreen key={b} {...lesson} /> : check ? <CheckScreen key={b} topic={check} /> : a === 'povtorennia' && b ? <ReviewRun />
+    : a === 'start' ? <StartScreen key={b} again={!!b} /> : undefined
   return (
     <>
       {!full && <TopNav active={TABS[a] ?? 'path'} due={due} />}
@@ -38,4 +42,7 @@ function App() {
 
 start()
 update((p) => easeIn(p, new Date(), known))
+const p = current()
+if (!location.hash && p.settings.at === OLD && !Object.keys(p.tasks).length) location.replace('#/start')
+if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
 render(<App />, document.getElementById('app')!)

@@ -14,7 +14,7 @@ export const engines: Engines = { sql: (j) => sql.run(j), python: (j) => python.
 export const Sources = ({ names }: { names: TableName[] }) => <>{names.map((n) => (
   <section key={n} class="source">
     <h2>Таблиця {n}</h2>
-    <DataTable columns={Object.keys(TABLES[n].columns)} rows={TABLES[n].rows.map((r) => r.map(String))} />
+    <DataTable columns={Object.keys(TABLES[n].columns)} rows={TABLES[n].rows.map((r) => r.map((v) => (v === null ? null : String(v))))} />
   </section>
 ))}</>
 
@@ -67,6 +67,7 @@ export function useWork() {
     try { next = await job() } catch (e) {
       next = e instanceof TooLong
         ? { kind: 'stop', title: 'Код працював надто довго', text: 'Зупинено через 5 секунд. Перевір, чи запит не множить рядки без потреби.' }
+        : !navigator.onLine ? { kind: 'stop', title: 'Немає інтернету', text: 'PostgreSQL ще не збережено на цьому пристрої. Твій код лишився, спробуй, коли з’явиться зв’язок.' }
         : { kind: 'stop', title: 'PostgreSQL не відповів', text: `Твоя відповідь не оцінена. Спробуй ще раз. ${(e as Error).message}` }
     }
     const c = next.kind === 'run' || (next.kind === 'grade' && next.grade.state === 'ok') ? undefined : findCyrillic(code, 'sql')

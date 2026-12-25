@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { answer, day, easeIn, empty, finishCheck, fromOld, merge, minutes, parse, pickCheck, plus, queue, topicState, type Progress } from '../src/progress/model'
+import { answer, day, easeIn, empty, finishCheck, fromOld, merge, minutes, parse, pickCheck, plus, queue, readOld, moved, topicState, type Progress } from '../src/progress/model'
 
 const at = (d: string, h = 20) => new Date(2027, Number(d.slice(0, 2)) - 1, Number(d.slice(3)), h)
 const t = { id: 'x', topic: 'T' }
@@ -120,3 +120,14 @@ test('копія читається назад, пошкоджена ні', () =
     expect(() => parse(bad)).toThrow('копії')
 })
 test('день місцевий', () => expect(day(new Date(2027, 0, 5, 0, 30))).toBe('2027-01-05'))
+
+test('експорт старого тренажера: читається, повторне перенесення додає нове, чужий файл ні', () => {
+  const file = (c: number) => JSON.stringify({ trainer: 'python', v: 1, data: { p: { 5: { c, w: 0, l: 1 } } } })
+  const a = readOld(file(1), at('01-08'), all), b = readOld(file(3), at('01-09'), all)
+  expect(a.kind).toBe('p')
+  expect(moved(a.old, 'p')).toBe(true)
+  expect(moved(a.old, 's')).toBe(false)
+  expect(merge(a.old, b.old).tasks.p005.right).toBe(3)
+  expect(merge(b.old, a.old).tasks.p005.right).toBe(3)
+  for (const bad of ['', '{}', JSON.stringify(empty()), JSON.stringify({ trainer: 'sql' })]) expect(() => readOld(bad, at('01-08'), all)).toThrow()
+})
