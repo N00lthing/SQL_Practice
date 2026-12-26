@@ -164,7 +164,7 @@ export function Home() {
                 <span>{steps[0].minutes} хв</span>
               </a>
             </li>}
-            {!dueTomorrow.length && !steps[0] && <li><div><h3>Усе попереду готове</h3><p>На завтра завдань немає</p></div></li>}
+            {!dueTomorrow.length && !steps[0] && <li><div><h3>Завдань немає</h3><p>Нові теми ще готуються</p></div></li>}
           </ul>
         </Block>
       </div>
@@ -204,15 +204,17 @@ export function Home() {
     const first = plan[0]
     const soloLesson = plan.length === 1 && first.kind === 'lesson' ? lessonOf(first) : undefined
     const note = !plan.length
-      ? 'Усе заплановане пройдено.'
+      ? 'Нові теми ще готуються.'
       : `${plural(planMin, 'хвилина', 'хвилини', 'хвилин')}. ${time === 25 || plan.length < 2 ? 'Далі за бажанням.' : 'Після першого заняття можна зупинитися.'}`
 
     return <>
       <div class="home-head">
         <h1 class="big-title home-head-title">{line1}<br />{line2}</h1>
         <div class="home-head-time">
-          <span class="home-time-label">Скільки є часу?</span>
-          <Chips items={['25 хвилин', '50 хвилин']} value={time === 25 ? 0 : 1} onChange={(i) => setTime(i === 0 ? 25 : 50)} />
+          {first && <>
+            <span class="home-time-label">Скільки є часу?</span>
+            <Chips items={['25 хвилин', '50 хвилин']} value={time === 25 ? 0 : 1} onChange={(i) => setTime(i === 0 ? 25 : 50)} />
+          </>}
           <p class="note">{note}</p>
         </div>
         {first && <div class="home-head-action">

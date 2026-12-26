@@ -43,7 +43,7 @@
 
 .home-plate {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: min(240px, 100%);
   min-height: 292px;
   padding: 22px;
   color: var(--metal-ink);
