@@ -1,8 +1,9 @@
 import type { ComponentChildren } from 'preact'
 import { SectionBar } from '../app/nav'
 import { ahead } from '../progress/today'
-import { SQL_TOPICS, TOPICS, topicIds } from '../content'
+import { GIT, SQL_TOPICS, TOPICS, topicIds } from '../content'
 import type { Topic } from '../content/types'
+import type { IngotState } from '../ui/ui'
 import { day, plus, topicState, type Day, type Progress } from '../progress/model'
 
 export const video = (time: string) => {
@@ -38,14 +39,29 @@ export function nextStep(p: Progress) {
 
 export const stateOf = (p: Progress, t: Topic) => topicState(p, t.id, topicIds(t))
 
+/** Злиток теми SQL: бронзовий, коли всі заняття пройдено, а перевірки ще не було. */
+export const ingotOf = (p: Progress, t?: Topic): IngotState => {
+  if (!t) return 'soon'
+  const { metal } = stateOf(p, t)
+  return metal !== 'learning' ? metal : t.lessons.every((l) => p.lessons[l.id]) ? 'bronze' : 'learning'
+}
+export const gitState = (p: Progress, id: string) => topicState(p, id, { lessons: [], tasks: [] }).metal
+const passed = (m: string) => m === 'silver' || m === 'gold'
+/** Скільки тем розділу перевірено. */
+export const doneIn = (p: Progress) => ({ sql: TOPICS.filter((t) => passed(stateOf(p, t).metal)).length, git: GIT.filter((t) => passed(gitState(p, t.id))).length })
+/** Скільки тем буде в розділах, яких ще немає: ці самі числа показують «Шлях» і рядок розділів. */
+export const SOON = { python: 17, bi: 6, line: 4, auto: 4, docker: 1, project: 9 }
+
 export function Sections({ p, active }: { p: Progress; active: string }) {
-  const done = TOPICS.filter((t) => ['silver', 'gold'].includes(stateOf(p, t).metal)).length
+  const done = doneIn(p)
   return <SectionBar active={active} items={[
-    { id: 'sql', name: 'SQL', done, total: SQL_TOPICS.length },
-    { id: 'python', name: 'Python', total: 13 },
-    { id: 'git', name: 'Git і GitHub', total: 3 },
-    { id: 'de', name: 'Data Engineering', total: 4 },
-    { id: 'proiekt', name: 'Проєкт', total: 9 },
+    { id: 'sql', name: 'SQL', done: done.sql, total: SQL_TOPICS.length },
+    { id: 'python', name: 'Python', total: SOON.python },
+    { id: 'git', name: 'Git і GitHub', done: done.git, total: GIT.length },
+    { id: 'bi', name: 'Power BI', total: SOON.bi },
+    { id: 'vyrobnytstvo', name: 'Виробництво', total: SOON.line },
+    { id: 'avtomatyzatsiia', name: 'Автоматизація', total: SOON.auto + SOON.docker },
+    { id: 'proiekt', name: 'Проєкт', total: SOON.project },
     { id: 'robota', name: 'Робота' },
   ]} />
 }

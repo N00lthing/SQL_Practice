@@ -8,8 +8,8 @@ import { Block, Button, Link, Tag } from '../ui/ui'
 import { tryText } from './code-task'
 import { plural } from './common'
 
-export function save(name: string, text: string, type: string) {
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type })), download: name })
+export function save(name: string, body: string | Blob, type?: string) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([body], { type })), download: name })
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }

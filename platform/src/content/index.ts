@@ -1,4 +1,5 @@
 import type { TaskRef } from '../progress/model'
+import { GIT } from './git'
 import oldSql from './old/sql.json'
 import type { Quick, Task, Topic } from './types'
 
@@ -22,6 +23,14 @@ for (const { topic, tasks, gaps } of READY) {
   topic.checks.flat().forEach((id) => add(id, true))
 }
 
+for (const t of GIT) for (const task of t.review) all.set(task.id, { task, ref: { id: task.id, topic: t.id, check: true } })
+
+const names = new Map([...TOPICS, ...GIT].map((t) => [t.id, t.name]))
+export const topicName = (id: string) => names.get(id)!
+/** sql-11 → #/sql/11, git-02 → #/git/02 */
+export const topicHref = (id: string) => `#/${id.replace('-', '/')}`
+
+export { GIT }
 export const known = (id: string) => all.has(id)
 export const getTask = (id: string) => all.get(id)
 /** Заняття, де вчать це завдання: туди веде «Відкрити теорію». */

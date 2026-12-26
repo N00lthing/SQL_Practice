@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { Page } from '../app/nav'
 import { go } from '../app/router'
-import { getTask, known, TOPICS } from '../content'
+import { getTask, known, topicName } from '../content'
 import { answerReview, type Mark } from '../progress/exam'
 import { keepCode, spent, tickAt } from '../progress/lesson'
 import { controlOf, day, mistakes, plus, queue, type Progress, type Result } from '../progress/model'
@@ -20,10 +20,11 @@ export const reviewMinutes = (ids: string[]) => ids.reduce((n, id) => n + (getTa
 /** Скільки завдань закрито щойно: для рядка злитків після повторення. */
 let justDone = 0
 
+const isGit = (id: string) => getTask(id)!.ref.topic.startsWith('git')
 const about = (p: Progress, id: string) => {
   const t = p.tasks[id], ref = getTask(id)!.ref
   const what = t.helped ? 'з допомогою' : t.wrong > 1 ? plural(t.wrong, 'помилка', 'помилки', 'помилок') : t.last === 0 && t.at && day(t.at) === day(new Date()) ? 'помилка сьогодні' : '1 помилка'
-  return `${ref.topic.slice(4)} ${TOPICS.find((x) => x.id === ref.topic)!.name}, ${what}`
+  return `${isGit(id) ? 'Git ' : ''}${ref.topic.slice(4)} ${topicName(ref.topic)}, ${what}`
 }
 const weekday = new Intl.DateTimeFormat('uk', { weekday: 'long' })
 const SHOW = 5
@@ -54,7 +55,7 @@ export function ReviewHome() {
         : later ? `${laterN === 1 ? 'Наступне завдання прийде' : `Наступні ${tasksText(laterN)} прийдуть`} ${when(later)}.`
         : ever ? 'Усі завдання засвоєно.' : 'Завдання з’являться тут наступного дня після першого заняття.'}
       action={ids.length ? <Button full href={`${HOME}/zaraz`}>Почати повторення</Button> : go}>
-      {ids.length > 0 && <div class="plate plate-gold due"><h2>SQL</h2><p>{tasksText(ids.length)}</p></div>}
+      {[{ name: 'SQL', n: ids.filter((id) => !isGit(id)).length }, { name: 'Git', n: ids.filter(isGit).length }].map(({ name, n }) => n > 0 && <div key={name} class="plate plate-gold due"><h2>{name}</h2><p>{tasksText(n)}</p></div>)}
       {!ids.length && done > 0 && <div class="track" role="img" aria-label={`Повторено: ${tasksText(done)}`}>{Array.from({ length: Math.min(done, 24) }, (_, i) => <Ingot key={i} state="gold" />)}</div>}
       <div class="review">
         {all.length > 0 && <Block title="Мої помилки">
@@ -91,7 +92,7 @@ export function ReviewRun() {
   useEffect(() => { if (!ids.length) go(HOME) }, [])
   const id = ids[at]
   if (!id) return null
-  const { task, ref } = getTask(id)!, topic = TOPICS.find((t) => t.id === ref.topic)!
+  const { task, ref } = getTask(id)!, name = topicName(ref.topic)
 
   const say = (r: Result, last: boolean, code?: string) => {
     const had = current().gold[ref.topic]
@@ -110,9 +111,9 @@ export function ReviewRun() {
     setControl(controlOf(current(), getTask(ids[at + 1])!.ref, new Date()))
     setAt(at + 1)
   }
-  const note = gold ? `Тема ${topic.id.slice(4)} стала золотою. ${nextTime(p, id)}` : nextTime(p, id)
+  const note = gold ? `Тема «${name}» стала золотою. ${nextTime(p, id)}` : nextTime(p, id)
   return (
-    <Frame name={control ? `Контрольна через ${control === 7 ? '7 днів' : '21 день'}: ${topic.name}` : `Повторення: ${topic.name}`} href={HOME} onClose={() => go(HOME)}
+    <Frame name={control ? `Контрольна через ${control === 7 ? '7 днів' : '21 день'}: ${name}` : `Повторення: ${name}`} href={HOME} onClose={() => go(HOME)}
       steps={ids.length <= 15 ? { total: ids.length, current: at + 1, metal: 'gold' } : undefined} label={`Повторення ${at + 1} з ${ids.length}`}>
       <div class="lesson-body">
         {task.kind === 'code'

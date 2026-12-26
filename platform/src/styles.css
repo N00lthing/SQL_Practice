@@ -1876,3 +1876,302 @@ a.plate {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Git і GitHub, «Шлях» */
+.git-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.git-tiles .tile {
+  min-height: 190px;
+}
+
+.git-about {
+  color: var(--mut);
+}
+
+.plate .git-about {
+  color: inherit;
+}
+
+.git-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 56px;
+  align-items: start;
+}
+
+.git-main,
+.git-side,
+.git-proof,
+.git-file {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.git-side {
+  gap: 30px;
+}
+
+.git-proof {
+  gap: 16px;
+}
+
+.git-file {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.git-file-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  overflow-wrap: anywhere;
+}
+
+.git-side h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.git-side .block p,
+.git-panel p {
+  color: var(--mut);
+}
+
+.git-steps li + li {
+  border-top: 1px solid var(--line);
+}
+
+.git-step {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.git-step label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.git-step label > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.git-step strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.git-step .link {
+  flex-shrink: 0;
+}
+
+.git-check {
+  appearance: none;
+  flex: 0 0 26px;
+  height: 26px;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ctl);
+  border-radius: 6px;
+  background: var(--code);
+  cursor: pointer;
+}
+
+.git-check:checked {
+  background: var(--btn);
+  border-color: var(--btn);
+}
+
+.git-check:checked::after {
+  content: '✓';
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--on);
+}
+
+.git-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 0 18px;
+}
+
+.git-panel .code {
+  border: 1px solid var(--line);
+}
+
+.git-side details[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.git-side summary {
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+
+.git-side summary::-webkit-details-marker {
+  display: none;
+}
+
+.git-side details p {
+  margin: 6px 0 10px;
+}
+
+.git-err {
+  color: var(--fix);
+}
+
+.path-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.path-stage > h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.path-stage > h2 span {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--mut);
+}
+
+.path-row {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 20px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.path-row.path-now {
+  background: var(--soft);
+  border-color: var(--acc);
+}
+
+.path-row h3 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.path-row p,
+.path-state {
+  color: var(--mut);
+}
+
+.path-row p {
+  font-size: 15px;
+}
+
+.path-now .path-state {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.path-ingots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.path-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: var(--mut);
+}
+
+.path-foot div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+}
+
+.path-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.path-row:hover {
+    border-color: var(--ctl);
+  }
+
+  a.path-row.path-now:hover {
+    border-color: var(--acc);
+  }
+}
+
+@media (max-width: 999px) {
+  .git-tiles,
+  .git-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .git-tiles .tile {
+    min-height: 0;
+  }
+
+  .git-split {
+    gap: 34px;
+  }
+
+  .path-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 16px;
+  }
+
+  .path-ingots {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .git-step {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .git-step .link {
+    align-self: flex-start;
+    margin: 0 0 12px 42px;
+  }
+
+  .path-ingots .ingot {
+    width: 24px !important;
+    height: 30px !important;
+  }
+}

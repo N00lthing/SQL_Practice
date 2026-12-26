@@ -1,12 +1,14 @@
 import { render } from 'preact'
 import { Page, TopNav, type NavSection } from './app/nav'
 import { useRoute } from './app/router'
-import { findLesson, known, TOPICS } from './content'
+import { findLesson, GIT, known, TOPICS } from './content'
 import { easeIn, OLD, queue } from './progress/model'
 import { broken, current, start, unsaved, update, useProgress } from './progress/saved'
 import { CheckScreen } from './screens/check'
+import { GitSection, GitTopicScreen } from './screens/git'
 import { Home } from './screens/home'
 import { LessonScreen } from './screens/lesson'
+import { PathScreen } from './screens/path'
 import { ReferenceScreen } from './screens/reference'
 import { ReviewHome, ReviewRun } from './screens/review'
 import { SqlSection } from './screens/section'
@@ -22,12 +24,16 @@ function App() {
   const [a = '', b] = useRoute()
   const due = queue(useProgress(), new Date(), known).length
   const topic = a === 'sql' && TOPICS.find((t) => t.id === `sql-${b}`)
-  const screen = topic ? <TopicScreen topic={topic} />
+  const work = a === 'git' && GIT.find((t) => t.id === `git-${b}`)
+  const screen = work ? <GitTopicScreen key={b} topic={work} />
+    : topic ? <TopicScreen topic={topic} />
     : a === '' ? <Home />
     : a === 'povtorennia' ? <ReviewHome />
     : a === 'dovidnyk' ? <ReferenceScreen />
     : a === 'dani' ? (b ? <DeleteScreen /> : <SettingsScreen />)
-    : a === 'shliakh' || (a === 'sql' && !b) ? <SqlSection />
+    : a === 'shliakh' ? <PathScreen />
+    : a === 'sql' && !b ? <SqlSection />
+    : a === 'git' && !b ? <GitSection />
     : <Page title="Ще готується" sub="Цей екран з’явиться на наступних кроках." action={<Button full href="#/sql">Відкрити теми SQL</Button>} />
   const lesson = a === 'zaniattia' && TOPICS.some((t) => t.lessons.some((l) => l.id === b)) && findLesson(b)
   const check = a === 'perevirka' && TOPICS.find((t) => t.id === b)

@@ -26,6 +26,14 @@ export type Task = Quick | CodeTask
 export const startCode = (t: CodeTask) => (t.translate ? t.tsql : '')
 export type Theory = { title: string; text: string; tables: TableName[]; code: string; tryIt: string; mistake: string }
 export type Lesson = { id: string; title: string; file: string; video?: string; theory: Theory[]; tasks: string[] }
+/** Тема, яку проходять у своєму терміналі. code: команди, рядок із # означає дію руками. see: що видно, коли крок вийшов. */
+export type Step = { title: string; see: string; why: string; code: string }
+export type WorkTopic = {
+  id: string; name: string; short: string; about: string; result: string; steps: Step[]
+  link: { label: string; example: string }; ask: string
+  trouble: { title: string; text: string; code?: string }[]
+  review: [Quick, Quick] // питання через 7 і через 21 день
+}
 export type Topic = {
   id: string; name: string; sub: string; video?: string // теми після 16 не з відео
   can: string[]; atWork: string; lessons: Lesson[]; checks: string[][]

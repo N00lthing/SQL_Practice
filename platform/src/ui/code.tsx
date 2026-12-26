@@ -14,8 +14,8 @@ const paint = tagHighlighter([
 ])
 type GapTone = 'wait' | 'fix' | 'ok'
 
-/** Код лише для читання. gaps: чим заповнити пропуски [[…]]. mark: рядок із підсвіткою. */
-export function Code({ code, gaps, tone = 'wait', mark }: { code: string; gaps?: string[]; tone?: GapTone; mark?: number }) {
+/** Код лише для читання. gaps: чим заповнити пропуски [[…]]. mark: рядок із підсвіткою. shell: команди термінала. */
+export function Code({ code, gaps, tone = 'wait', mark, shell }: { code: string; gaps?: string[]; tone?: GapTone; mark?: number; shell?: boolean }) {
   let text = '', from = 0, n = 0
   const inGap: number[] = []
   for (const m of code.matchAll(/\[\[(.+?)\]\]/g)) {
@@ -28,9 +28,9 @@ export function Code({ code, gaps, tone = 'wait', mark }: { code: string; gaps?:
   }
   text += code.slice(from)
 
-  const lines: { text: string; cls: string; gap: number }[][] = [[]]
+  const lines: { text: string; cls: string; gap: number }[][] = shell ? text.split('\n').map((s) => [{ text: s, cls: s.startsWith('#') ? 'c-mut' : '', gap: 0 }]) : [[]]
   let pos = 0
-  highlightCode(text, PostgreSQL.language.parser.parse(text), paint, (part, cls) => {
+  if (!shell) highlightCode(text, PostgreSQL.language.parser.parse(text), paint, (part, cls) => {
     for (const ch of part) {
       const row = lines.at(-1)!, last = row.at(-1), gap = inGap[pos] ?? 0
       if (last && last.cls === cls && last.gap === gap) last.text += ch
@@ -42,7 +42,7 @@ export function Code({ code, gaps, tone = 'wait', mark }: { code: string; gaps?:
     <pre class="code" tabIndex={0} role="region" aria-label="Код"><code>
       {lines.map((row, i) => (
         <span key={i} class={mark === i + 1 ? 'code-line code-mark' : 'code-line'}>
-          <span class="code-num" aria-hidden="true">{i + 1}</span>
+          {!shell && <span class="code-num" aria-hidden="true">{i + 1}</span>}
           <span>{row.map((s, k) => <span key={k} class={s.gap ? `gap gap-${tone}` : s.cls}>{s.text}</span>)}{'\n'}</span>
         </span>
       ))}

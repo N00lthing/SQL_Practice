@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { Page } from '../app/nav'
 import { go } from '../app/router'
+import { dropFiles } from '../progress/files'
 import { moved, parse } from '../progress/model'
 import { join, useProgress, wipe } from '../progress/saved'
 import { Answer, Block, Button, Card, Link, Tag } from '../ui/ui'
@@ -79,10 +80,10 @@ export function DeleteScreen() {
   const tasks = Object.keys(p.tasks).length, lessons = Object.keys(p.lessons).length
   return (
     <Page title="Видалити весь прогрес?" crumb={{ href: '#/dani', text: 'Налаштування і дані' }}
-      sub={`Зникнуть відповіді на ${plural(tasks, 'завдання', 'завдання', 'завдань')}${lessons ? `, ${plural(lessons, 'пройдене заняття', 'пройдені заняття', 'пройдених занять')}` : ''}, твій код і план тижня. Повернути можна лише з файла копії.`}>
+      sub={`Зникнуть відповіді на ${plural(tasks, 'завдання', 'завдання', 'завдань')}${lessons ? `, ${plural(lessons, 'пройдене заняття', 'пройдені заняття', 'пройдених занять')}` : ''}, твій код, докази з Git і план тижня. Повернути можна лише з файла копії.`}>
       <div class="narrow">
         <Card hot><h2 class="block-title">Спершу збережи копію</h2><p>{copyAge(p.settings.copied)}</p><div><Button onClick={saveCopy}>Зберегти копію</Button></div></Card>
-        <form class="answer answer-fix" onSubmit={(e) => { e.preventDefault(); if (ok) { wipe(); go('start') } }}>
+        <form class="answer answer-fix" onSubmit={(e) => { e.preventDefault(); if (ok) { wipe(); void dropFiles().catch(() => {}); go('start') } }}>
           <label class="field"><span>Щоб видалити, напиши: видалити</span><input autocomplete="off" autocapitalize="off" value={text} onInput={(e) => setText(e.currentTarget.value)} /></label>
           <div class="row"><Button kind="danger" type="submit" disabled={!ok}>Видалити прогрес</Button><Button kind="line" href="#/dani">Скасувати</Button></div>
         </form>

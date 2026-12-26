@@ -12,6 +12,8 @@ export type Exam = { at: string; start: string; tasks: string[]; answers: { ok: 
 export type Check = { topic: string; at: string; results: Record<string, boolean> }
 /** tasks: повторення, екрани теорії theory:0…, завдання, наприкінці ті, де була помилка. tries: невдалі спроби. */
 export type Session = { lesson: string; start: string; tasks: string[]; at: number; tries: Record<string, number>; helped: string[] }
+/** Тема, яку закриває чекліст: позначені кроки, доказ і коли стала срібною. Сам файл лежить у files.ts. */
+export type Work = { at: string; steps: boolean[]; link: string; note: string; file: { name: string; size: number } | null; done: string | null }
 export type Progress = {
   v: 1
   tasks: Record<string, TaskLog>
@@ -23,6 +25,7 @@ export type Progress = {
   drafts: Record<string, { code: string; at: string; later: boolean }>
   session: { at: string; now: Session | null }
   exams: Record<string, Exam>
+  work: Record<string, Work>
   settings: { at: string; hours: number; copied: string | null }
 }
 export type TaskRef = { id: string; topic: string; check?: boolean }
@@ -31,7 +34,7 @@ export type TaskRef = { id: string; topic: string; check?: boolean }
 export const OLD = '1970-01-01T00:00:00.000Z'
 export const empty = (): Progress => ({
   v: 1, tasks: {}, lessons: {}, checks: {}, gold: {}, misses: {}, log: {}, drafts: {},
-  session: { at: OLD, now: null }, exams: {}, settings: { at: OLD, hours: 7, copied: null },
+  session: { at: OLD, now: null }, exams: {}, work: {}, settings: { at: OLD, hours: 7, copied: null },
 })
 
 // ---- дні
@@ -116,9 +119,13 @@ export const PASS = 5
 const passed = (c: Check) => Object.values(c.results).filter(Boolean).length >= PASS
 
 export function silverAt(p: Progress, topic: string) {
+  if (p.work[topic]) return p.work[topic].done ?? undefined
   return Object.values(p.checks).filter((c) => c.topic === topic && passed(c)).map((c) => c.at).sort()[0] as string | undefined
 }
 export function topicState(p: Progress, topic: string, has: { lessons: string[]; tasks: string[] }): { metal: Metal; refresh: boolean } {
+  const w = p.work[topic]
+  // знято позначку або прибрано доказ: тема знову «вчу», навіть якщо була золотою
+  if (w && !w.done) return { metal: w.steps.some(Boolean) || w.link || w.note || w.file ? 'learning' : 'none', refresh: false }
   const metal: Metal = p.gold[topic] ? 'gold' : silverAt(p, topic) ? 'silver'
     : has.lessons.some((l) => p.lessons[l]) || has.tasks.some((t) => p.tasks[t]) ? 'learning' : 'none'
   return { metal, refresh: (p.misses[topic]?.n ?? 0) >= 2 }
@@ -167,6 +174,8 @@ export function merge(a: Progress, b: Progress): Progress {
     checks,
     // перевірку, яку вже закінчено на іншому пристрої, не продовжуємо
     exams: Object.fromEntries(Object.entries(both(a.exams, b.exams, newer)).filter(([t, e]) => e.answers.length >= e.tasks.length || !checks[checkId(t, e)])),
+    // завершену тему не затирає новіша, але незакінчена з іншого пристрою
+    work: both(a.work, b.work, (x, y) => (!x.done === !y.done ? newer(x, y) : x.done ? x : y)),
     gold: both(a.gold, b.gold, first),
     misses: both(a.misses, b.misses, newer),
     log: both(a.log, b.log, (x, y) => (y.minutes > x.minutes ? y : x)),
@@ -189,7 +198,7 @@ export function parse(text: string): Progress {
   let x: any
   try { x = JSON.parse(text) } catch { throw new Error('Це не файл копії: його не вдалося прочитати.') }
   const s = x?.session?.now
-  if (isObj(x)) x.exams ??= {} // копії до появи перевірок
+  if (isObj(x)) { x.exams ??= {}; x.work ??= {} } // копії до появи перевірок і чеклістів
   const good = isObj(x) && x.v === 1
     && every(x.tasks, (t) => isObj(t) && isInt(t.right) && isInt(t.wrong) && [0, 1, null].includes(t.last) && typeof t.helped === 'boolean'
       && (t.at === null || isTime(t.at)) && isInt(t.step) && (t.due === null || isDay(t.due)) && (t.control === undefined || isDay(t.control)))
@@ -200,6 +209,9 @@ export function parse(text: string): Progress {
     && every(x.drafts, (d) => isObj(d) && typeof d.code === 'string' && isTime(d.at) && typeof d.later === 'boolean')
     && every(x.exams, (e) => isObj(e) && isTime(e.at) && isTime(e.start) && isTexts(e.tasks) && e.tasks.length > 0 && Array.isArray(e.answers)
       && e.answers.length <= e.tasks.length && e.answers.every((r: any) => isObj(r) && typeof r.ok === 'boolean' && typeof r.note === 'string'))
+    && every(x.work, (w) => isObj(w) && isTime(w.at) && Array.isArray(w.steps) && w.steps.every((s: unknown) => typeof s === 'boolean')
+      && typeof w.link === 'string' && typeof w.note === 'string' && (w.done === null || isTime(w.done))
+      && (w.file === null || (isObj(w.file) && typeof w.file.name === 'string' && isNum(w.file.size))))
     && isObj(x.session) && isTime(x.session.at)
     && (s === null || (isObj(s) && typeof s.lesson === 'string' && isTime(s.start) && isTexts(s.tasks) && isTexts(s.helped)
       && isInt(s.at) && every(s.tries, isInt)))

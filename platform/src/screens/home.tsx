@@ -8,8 +8,8 @@ import { day, minutes, plus, queue, type Progress } from '../progress/model'
 import { useProgress } from '../progress/saved'
 import { ahead, doneToday, planFor, wasAway, type Step } from '../progress/today'
 import { Code } from '../ui/code'
-import { Block, Button, Chips, Ingot, Link, type IngotState } from '../ui/ui'
-import { plural, stateOf } from './common'
+import { Block, Button, Chips, Ingot, Link } from '../ui/ui'
+import { ingotOf, plural, stateOf } from './common'
 import { reviewMinutes } from './review'
 import { copyAge, saveCopy } from './summary'
 
@@ -93,12 +93,6 @@ export function Home() {
   const afterH = (weekMin + planMin) / 60
 
   const ready = new Map(TOPICS.map((t) => [Number(t.id.slice(4)) - 1, t]))
-  const ingotOf = (t?: Topic): IngotState => {
-    if (!t) return 'soon'
-    const { metal } = stateOf(p, t)
-    if (metal === 'silver' || metal === 'gold' || metal === 'none') return metal
-    return t.lessons.every((l) => p.lessons[l.id]) ? 'bronze' : 'learning'
-  }
   const silverN = TOPICS.filter((t) => stateOf(p, t).metal === 'silver').length
   const goldN = TOPICS.filter((t) => stateOf(p, t).metal === 'gold').length
   const aheadN = SQL_TOPICS.length - silverN - goldN
@@ -288,7 +282,7 @@ export function Home() {
 
       <Block title={`${SQL_TOPICS.length} тем SQL`}>
         <div class="track" role="img" aria-label={`SQL: ${plural(silverN, 'срібний', 'срібні', 'срібних')}, ${plural(goldN, 'золотий', 'золоті', 'золотих')}, ${aheadN} попереду`}>
-          {SQL_TOPICS.map(([name], i) => <Ingot key={name} state={ingotOf(ready.get(i))} />)}
+          {SQL_TOPICS.map(([name], i) => <Ingot key={name} state={ingotOf(p, ready.get(i))} />)}
         </div>
         <div class="home-legend">
           <div class="home-legend-items">
