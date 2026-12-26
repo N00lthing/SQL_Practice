@@ -12,7 +12,7 @@ export function SqlSection() {
   return (
     <>
       <Sections p={p} active="sql" />
-      <Page title="SQL" sub={`Порядок тем як у відео. Відкрито ${plural(TOPICS.length, 'тему', 'теми', 'тем')} з ${SQL_TOPICS.length}, решта готується.`}
+      <Page title="SQL" sub="Порядок тем як у відео."
         action={<Button full href={`#/sql/${next.id.slice(4)}`}>Відкрити тему {next.id.slice(4)}</Button>}>
         <div class="tiles">
           {SQL_TOPICS.map(([name, time], i) => {
