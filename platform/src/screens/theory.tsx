@@ -17,7 +17,7 @@ export function TheoryScreen({ lesson, n, onBack, onNext, next = 'Далі' }: {
         <Plate title={t.title}><p>{t.text}</p></Plate>
         <Sources names={t.tables} />
         <div class="tip"><h2>Типова помилка</h2><p>{t.mistake}</p></div>
-        <div class="side-foot"><OutLink href={video(lesson.video)}>Відео з {lesson.video}</OutLink></div>
+        {lesson.video && <div class="side-foot"><OutLink href={video(lesson.video)}>Відео з {lesson.video}</OutLink></div>}
       </aside>
       <main class="desk">
         <div class="desk-head"><h2>Приклад можна змінювати</h2><Link onClick={() => { setCode(t.code); void w.run(t.tables, t.code) }}>Скинути</Link></div>

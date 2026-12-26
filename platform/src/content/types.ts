@@ -19,12 +19,15 @@ export type CodeTask = Base & {
   hints?: [string, string] // у перевірці підказок немає
   then?: Then // є в кожному завданні занять, у перевірці немає
   tsql: string // 'same' або запит для SQL Server
+  translate?: true // редактор відкривається із запитом tsql, його треба переписати для PostgreSQL
 }
 export type Task = Quick | CodeTask
+/** З чого починається порожній редактор. */
+export const startCode = (t: CodeTask) => (t.translate ? t.tsql : '')
 export type Theory = { title: string; text: string; tables: TableName[]; code: string; tryIt: string; mistake: string }
-export type Lesson = { id: string; title: string; file: string; video: string; theory: Theory[]; tasks: string[] }
+export type Lesson = { id: string; title: string; file: string; video?: string; theory: Theory[]; tasks: string[] }
 export type Topic = {
-  id: string; name: string; sub: string; video: string
+  id: string; name: string; sub: string; video?: string // теми після 16 не з відео
   can: string[]; atWork: string; lessons: Lesson[]; checks: string[][]
   weak: Record<string, number> // завдання перевірки → номер заняття, де цього вчать
 }

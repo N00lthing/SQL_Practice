@@ -26,7 +26,7 @@ export function TopicScreen({ topic }: { topic: Topic }) {
           : <Button full href={`#/perevirka/${topic.id}`}>{passed ? 'Пройти перевірку ще раз' : 'Почати перевірку'}</Button>}>
         <div class="lessons">
           {topic.lessons.map((l, i) => {
-            const about = `${plural(l.tasks.length, 'завдання', 'завдання', 'завдань')}, відео з ${l.video}`
+            const about = `${plural(l.tasks.length, 'завдання', 'завдання', 'завдань')}${l.video ? `, відео з ${l.video}` : ''}`
             if (p.lessons[l.id]) return (
               <a key={l.id} class="plate plate-bronze" href={`#/zaniattia/${l.id}`}>
                 <h2>Заняття {i + 1}</h2><p>{l.title}</p><p class="down">{about}</p><p><strong>Пройдено</strong></p>
@@ -35,7 +35,7 @@ export function TopicScreen({ topic }: { topic: Topic }) {
             if (i === now) return (
               <Card key={l.id} hot class="now">
                 <p>Зараз, близько 25 хвилин</p><h2>Заняття {i + 1}</h2><p class="now-title">{l.title}</p>
-                <div class="down"><Out href={video(l.video)}>Відео з {l.video}</Out></div>
+                {l.video && <div class="down"><Out href={video(l.video)}>Відео з {l.video}</Out></div>}
               </Card>
             )
             return <Card key={l.id}><h2>Заняття {i + 1}</h2><p>{l.title}</p><p class="down">{about}</p></Card>

@@ -121,6 +121,41 @@ export const TABLES = {
     rows: [[1, 'M1', '2025-12-31 23:50:00', 'E101'], [2, 'M2', '2026-01-01 00:00:00', 'W205'], [3, 'M1', '2026-01-15 09:00:00', 'e101'], [4, 'M3', '2026-01-31 18:20:00', 'E117'],
       [5, 'M2', '2026-02-01 00:00:00', 'I300'], [6, 'M1', '2026-02-10 07:30:00', 'E200']],
   },
+  // контроль деталей: пропуски, подвоєний номер, збій датчика -999, M9 немає в довіднику
+  inspections: {
+    columns: { id: 'int', part_no: 'text', machine: 'text', temp: 'numeric', scrap_pct: 'numeric', checked_on: 'date' },
+    rows: [[1, 'P-1001', 'M1', 21.5, 2.5, '2026-03-02'], [2, 'P-1002', 'M2', 22, 0, '2026-03-02'], [3, 'p1003', 'M1', 19.8, 1.2, '2026-03-03'], [4, 'P-1002', 'M2', 22, 0, '2026-03-03'],
+      [5, null, 'M3', -999, 3, '2026-03-03'], [6, 'P-1005', 'M9', 23.1, 140, '2026-03-04'], [7, 'P-10O6', null, 20.4, null, '2026-03-04'], [8, 'P-1007', 'M3', null, 0.5, '2062-03-05'], [9, 'P-10081', 'M1', 21, 1, '2026-03-05']],
+  },
+  // довідник матеріалів із дублікатами; Paint у літрах і Paint у кілограмах це різні матеріали
+  material_master: {
+    columns: { id: 'int', name: 'text', unit: 'text', supplier: 'text', price: 'numeric', updated_at: 'date' },
+    rows: [[1, 'Bolt M8', 'pcs', 'Fixo', 0.12, '2026-01-10'], [2, 'bolt m8 ', 'pcs', null, 0.13, '2026-03-01'], [3, 'BOLT  M8', 'pcs', 'Fixo', null, '2026-02-15'], [4, 'Paint', 'l', 'Color', 9.5, '2026-01-20'],
+      [5, 'Paint', 'kg', 'Color', 8.1, '2026-02-01'], [6, 'Grease', 'kg', null, 6, '2026-01-05'], [7, ' grease', 'kg', 'Oilex', 6.2, '2026-02-20'], [8, 'Steel rod', 'kg', 'Nord', 3.1, '2026-01-15']],
+  },
+  material_map: {
+    columns: { old_id: 'int', master_id: 'int' },
+    rows: [[1, 3], [2, 3], [3, 3], [4, 4], [5, 5], [6, 7], [7, 7], [8, 8]],
+  },
+  stock_moves: {
+    columns: { id: 'int', material_id: 'int', qty: 'int' },
+    rows: [[1, 1, 200], [2, 2, 50], [3, 3, -30], [4, 6, 5], [5, 7, 10], [6, 8, 40], [7, 99, 15]],
+  },
+  // стара система: усе текстом, німецький запис дат і чисел. У erp_orders A-4 загубилося, A-6 подвоїлося, в A-2 і A-5 інші значення
+  legacy_orders: {
+    columns: { order_no: 'text', client: 'text', order_date: 'text', amount: 'text', state: 'text' },
+    rows: [['A-1', 'Kranbau', '05.01.2026', '1.250,50', 'O'], ['A-2', 'Metallix', '12.01.2026', '80,00', 'C'], ['A-3', 'Kranbau', '28.01.2026', '430,10', 'C'],
+      ['A-4', 'Holzer', '02.02.2026', '99,90', 'X'], ['A-5', 'Metallix', '15.02.2026', '2.000,00', 'O'], ['A-6', 'Holzer', '20.02.2026', null, 'O']],
+  },
+  erp_orders: {
+    columns: { order_no: 'text', client: 'text', order_date: 'date', amount: 'numeric', status: 'text' },
+    rows: [['A-1', 'Kranbau', '2026-01-05', 1250.5, 'open'], ['A-2', 'Metallix', '2026-12-01', 80, 'closed'], ['A-3', 'Kranbau', '2026-01-28', 430.1, 'closed'],
+      ['A-5', 'Metallix', '2026-02-15', 2, 'open'], ['A-6', 'Holzer', '2026-02-20', null, 'open'], ['A-6', 'Holzer', '2026-02-20', null, 'open']],
+  },
+  status_map: {
+    columns: { state: 'text', status: 'text' },
+    rows: [['O', 'open'], ['C', 'closed']],
+  },
 } satisfies Record<string, Def>
 export type TableName = keyof typeof TABLES
 

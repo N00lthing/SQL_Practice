@@ -12,7 +12,7 @@ export function SqlSection() {
   return (
     <>
       <Sections p={p} active="sql" />
-      <Page title="SQL" sub="Порядок тем як у відео."
+      <Page title="SQL" sub="Теми 01–16 ідуть за відео, 17 і 18 після них."
         action={<Button full href={`#/sql/${next.id.slice(4)}`}>Відкрити тему {next.id.slice(4)}</Button>}>
         <div class="tiles">
           {SQL_TOPICS.map(([name, time], i) => {
@@ -25,7 +25,7 @@ export function SqlSection() {
             const body = <>
               <span class="tile-name"><span class="tile-num">{num}</span>{name}</span>
               {learning && <div class="tile-steps"><Steps total={topic!.lessons.length} current={now < 0 ? topic!.lessons.length + 1 : now + 1} /></div>}
-              <span class="tile-foot"><span>Відео з {time}</span>
+              <span class="tile-foot"><span>{time ? `Відео з ${time}` : 'Без відео'}</span>
                 <span class="tile-state">{!topic ? 'Готується' : s!.refresh ? 'Освіжити' : !learning ? '' : now < 0 ? 'Перевірка' : `Заняття ${now + 1} з ${topic.lessons.length}`}</span></span>
             </>
             return topic ? <a key={num} class={`tile ${metal}`} href={`#/sql/${num}`} aria-label={`Тема ${num}, ${name}, ${WORD[s!.metal]}${s!.refresh ? ', варто освіжити' : ''}`}>{body}</a> : <div key={num} class="tile card">{body}</div>
@@ -41,10 +41,9 @@ export function SqlSection() {
             </div>
           </Block>
           <Block title="Розділ завершено, коли">
-            <List items={['теми 01–12 перевірено', '20 шаблонів написано без підглядання']} />
-            <p>Теми 13–16 можна лишити на час Databricks.</p>
+            <List items={['усі 18 тем перевірено', '20 шаблонів написано без підглядання']} />
           </Block>
-          <Block title="Порядок як у відео"><p>Data with Baraa, SQL Full Course, 30 годин.</p><div><Out href={video('0:00')}>Відкрити відео</Out></div></Block>
+          <Block title="Порядок як у відео"><p>Data with Baraa, SQL Full Course, 30 годин. Теми 17 і 18 додано для роботи з SQL Server і перевірки даних.</p><div><Out href={video('0:00')}>Відкрити відео</Out></div></Block>
           <Block title="PostgreSQL і T-SQL"><p>Код виконує PostgreSQL. Де T-SQL пишеться інакше, поруч є варіант для SQL Server.</p></Block>
         </div>
       </Page>

@@ -33,8 +33,8 @@ export const findLesson = (id: string) => {
 }
 export const topicIds = (t: Topic) => ({ lessons: t.lessons.map((l) => l.id), tasks: [...t.lessons.flatMap((l) => l.tasks), ...t.checks.flat()] })
 
-/** Зміст розділу SQL, порядок і таймкоди з відео. */
-export const SQL_TOPICS: [name: string, video: string][] = [
+/** Зміст розділу SQL. Перші 16 тем у порядку відео з таймкодами, далі теми без відео. */
+export const SQL_TOPICS: [name: string, video?: string][] = [
   ['Вступ і налаштування', '7:38'],
   ['SELECT', '34:01'],
   ['DDL: CREATE, ALTER, DROP', '1:32:31'],
@@ -51,4 +51,6 @@ export const SQL_TOPICS: [name: string, video: string][] = [
   ['Індекси та продуктивність', '18:23:42'],
   ['AI і SQL', '22:24:25'],
   ['Проєкти: DWH, EDA, аналітика', '23:21:04'],
+  ['Відмінності T-SQL'],
+  ['Якість даних'],
 ]

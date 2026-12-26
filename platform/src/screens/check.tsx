@@ -3,7 +3,7 @@ import { grade, type Grade } from '../check/grade'
 import { go } from '../app/router'
 import { getTask, SQL_TOPICS, TOPICS } from '../content'
 import { setup } from '../content/tables'
-import type { CodeTask, Quick, Topic } from '../content/types'
+import { startCode, type CodeTask, type Quick, type Topic } from '../content/types'
 import { answerExam, closeExam, examOver, openExam } from '../progress/exam'
 import { solved, tickAt } from '../progress/lesson'
 import { checkId, PASS, silverAt, type Exam, type Progress } from '../progress/model'
@@ -55,7 +55,7 @@ export function CheckScreen({ topic }: { topic: Topic }) {
 }
 
 function ExamCode({ task, draft, onDraft, onAnswer }: { task: CodeTask; draft: string; onDraft: (c: string) => void; onAnswer: (ok: boolean, note: string, code?: string) => void }) {
-  const [code, setCode] = useState(draft)
+  const [code, setCode] = useState(draft || startCode(task))
   const w = useWork()
   const edit = (c: string) => { setCode(c); onDraft(c) }
   const run = () => void w.run(task.tables, code, task.probe)
@@ -73,7 +73,7 @@ function ExamCode({ task, draft, onDraft, onAnswer }: { task: CodeTask; draft: s
         <ExamNote />
       </aside>
       <main class="desk">
-        <div class="desk-head"><h2>PostgreSQL</h2><Link onClick={() => { edit(''); w.clear() }}>Скинути</Link></div>
+        <div class="desk-head"><h2>PostgreSQL</h2><Link onClick={() => { edit(startCode(task)); w.clear() }}>Скинути</Link></div>
         <Editor value={code} onChange={edit} onRun={run} tall bad={w.line} autoFocus />
         <div class="row">
           <Button onClick={send} disabled={w.busy}>Відповісти й далі</Button>
@@ -119,7 +119,7 @@ function Result({ p, e, topic, home }: { p: Progress; e: Exam; topic: Topic; hom
           </> : <>
             {open && <Button full href={`#/sql/${open.id.slice(4)}`}>Почати тему {open.id.slice(4)}</Button>}
             <Button full kind={open ? 'line' : 'main'} href={home}>На сьогодні досить</Button>
-            {next && <p class="note center">Далі: {next[0]}, відео з {next[1]}.{open ? '' : ' Тема ще готується.'}</p>}
+            {next && <p class="note center">Далі: {next[0]}{next[1] && `, відео з ${next[1]}`}.{open ? '' : ' Тема ще готується.'}</p>}
           </>}
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { grade } from '../check/grade'
-import type { CodeTask, Then } from '../content/types'
+import { startCode, type CodeTask, type Then } from '../content/types'
 import { setup } from '../content/tables'
 import { Code, Editor, Rich } from '../ui/code'
 import { Answer, Button, Card, Link, Plate, type Metal } from '../ui/ui'
@@ -27,7 +27,7 @@ export type CodeProps = {
 }
 export function CodeScreen(p: CodeProps) {
   const { task } = p
-  const [code, setCode] = useState(p.draft)
+  const [code, setCode] = useState(p.draft || startCode(task))
   const [hints, setHints] = useState(0)
   const [solution, setSolution] = useState<{ mine: string }>()
   const [memory, setMemory] = useState(p.helped)
@@ -97,12 +97,12 @@ export function CodeScreen(p: CodeProps) {
             <p class="note">{task.tsql === 'same' ? 'У SQL Server цей запит такий самий.' : 'У SQL Server запит трохи інший:'}</p>
             {task.tsql !== 'same' && <Code code={task.tsql} />}
           </div>
-          <div class="row"><Button onClick={() => { setSolution(undefined); setMemory(true); edit(''); w.clear() }}>Сховати й написати з пам’яті</Button><p class="note">Завдання повернеться завтра як нове</p></div>
+          <div class="row"><Button onClick={() => { setSolution(undefined); setMemory(true); edit(startCode(task)); w.clear() }}>Сховати й написати з пам’яті</Button><p class="note">Завдання повернеться завтра як нове</p></div>
         </main>
       ) : (
         <main class="desk">
           {memory && stage === 'code' && <h2 class="desk-title">Тепер напиши запит із пам’яті</h2>}
-          <div class="desk-head"><h2>PostgreSQL</h2>{!line && <Link onClick={() => { edit(''); if (stage === 'code') w.clear() }}>Скинути</Link>}</div>
+          <div class="desk-head"><h2>PostgreSQL</h2>{!line && <Link onClick={() => { edit(startCode(task)); if (stage === 'code') w.clear() }}>Скинути</Link>}</div>
           <Editor key={String(memory)} value={code} onChange={edit} onRun={run} tall bad={w.line} mark={line && lineOf(code, line.quote)} autoFocus />
           {!line && <div class="row">
             <Button kind={done ? 'line' : 'main'} onClick={check} disabled={w.busy}>Перевірити</Button>

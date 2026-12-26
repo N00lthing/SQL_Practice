@@ -37,7 +37,8 @@ describe.each(TOPICS)('$name', (topic) => {
   describe.each(code)('$id $title', (t) => {
     const g = (c: string) => grade({ ...t, lang: 'sql', setup: setup(t.tables) }, c, run)
     test.each(t.right)('зараховує %s', async (c) => expect(await g(c)).toMatchObject({ state: 'ok' }))
-    test.each(t.wrong)('не зараховує %s', async (c) => expect((await g(c)).state).not.toBe('ok'))
+    // запит для SQL Server, з яким відкривається редактор, сам не підходить
+    test.each(t.translate ? [...t.wrong, t.tsql] : t.wrong)('не зараховує %s', async (c) => expect((await g(c)).state).not.toBe('ok'))
     test('є підказки в занятті й запит для SQL Server', () => {
       expect(!!t.hints).toBe(!topic.checks.flat().includes(t.id))
       expect(t.tsql).toBeTruthy()
