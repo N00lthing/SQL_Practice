@@ -66,6 +66,56 @@ export const TABLES = {
     columns: { id: 'int', product: 'text', qty: 'int', due: 'date' },
     rows: [[103, 'Frame', 90, '2026-03-11'], [108, 'Frame', 30, '2026-03-25'], [109, 'Cover', null, '2026-03-26']],
   },
+  operators: {
+    columns: { id: 'int', name: 'text', line: 'text', boss_id: 'int' },
+    rows: [[1, 'Olena', 'L1', null], [2, 'Max', 'L1', 1], [3, 'Ira', 'L2', 1], [4, 'Jonas', 'L2', 3], [5, 'Anna', null, 3]],
+  },
+  // оператора 9 немає в довіднику, машину M7 вписали помилково, Анна ще не працювала
+  shifts: {
+    columns: { id: 'int', operator_id: 'int', machine: 'text', worked_on: 'date', hours: 'numeric' },
+    rows: [[1, 1, 'M1', '2026-03-02', 8], [2, 2, 'M2', '2026-03-02', 7.5], [3, 1, 'M1', '2026-03-03', 8], [4, 3, 'M3', '2026-03-03', 6],
+      [5, 9, 'M2', '2026-03-04', 8], [6, 2, 'M7', '2026-03-04', 4], [7, null, 'M1', '2026-03-04', 8], [8, 4, 'M3', '2026-03-05', 8]],
+  },
+  plan_march: {
+    columns: { product: 'text', qty: 'int' },
+    rows: [['Frame', 130], ['Door', 35], ['Panel', 75], ['Door', 35], ['Cover', null]],
+  },
+  plan_april: {
+    columns: { product: 'text', qty: 'int' },
+    rows: [['Frame', 130], ['Door', 50], ['Shelf', 40], ['Cover', null]],
+  },
+  repairs: {
+    columns: { id: 'int', machine: 'text', started_at: 'timestamp', ended_at: 'timestamp', cost: 'numeric' },
+    rows: [[1, 'M1', '2026-01-12 08:00:00', '2026-01-12 11:30:00', 240], [2, 'M3', '2026-01-28 14:00:00', '2026-01-29 09:00:00', 1250.5], [3, 'M2', '2026-02-03 07:15:00', '2026-02-03 08:00:00', 80],
+      [4, 'M1', '2026-02-20 22:30:00', '2026-02-21 01:00:00', 310], [5, 'M3', '2026-03-05 06:00:00', null, null], [6, 'M2', '2026-03-31 10:00:00', '2026-03-31 10:20:00', 0]],
+  },
+  // так контакти прийшли з Excel: пробіли, регістр, різні позначки порожнього
+  raw_contacts: {
+    columns: { id: 'int', full_name: 'text', email: 'text', phone: 'text', hired: 'text' },
+    rows: [[1, '  Olena Koval ', 'OLENA@example.com', '+49 151-234-567', '2024-05-01'], [2, 'Max Braun', 'max@example.com', '0151 777 888', '2025-11-17'], [3, 'ira  bondar', '', null, '2023-02-28'],
+      [4, 'Jonas Weber', null, 'n/a', ''], [5, 'Anna Klein', ' anna@example.com', '+49-160-111-222', '2025-01-09']],
+  },
+  // склад виробу: parent_id вказує, у що входить деталь
+  parts: {
+    columns: { id: 'int', name: 'text', parent_id: 'int', qty: 'int' },
+    rows: [[1, 'Door', null, 1], [2, 'Panel', 1, 1], [3, 'Lock', 1, 1], [4, 'Steel sheet', 2, 2], [5, 'Bolt M8', 2, 8], [6, 'Spring', 3, 1], [7, 'Bolt M8', 3, 4]],
+  },
+  // шар bronze: усе текстом, рядок 3 завантажено двічі
+  raw_lines: {
+    columns: { line_no: 'text', machine: 'text', work_date: 'text', qty: 'text', scrap: 'text', loaded_at: 'timestamp' },
+    rows: [['1', ' m1', '2026-03-02', '480', '12', '2026-03-03 06:00:00'], ['2', 'M2', '2026-03-02', '510', '', '2026-03-03 06:00:00'], ['3', 'M1', '2026-03-03', '500', '10', '2026-03-04 06:00:00'],
+      ['3', 'M1', '2026-03-03', '505', '10', '2026-03-05 06:00:00'], ['4', 'm3 ', '2026-03-03', 'n/a', '9', '2026-03-04 06:00:00'], ['5', 'M2', '2026-03-04', '510', '15', '2026-03-05 06:00:00']],
+  },
+  // SCD Type 2: M3 переїхав на іншу лінію
+  dim_machine: {
+    key: 'machine_key',
+    columns: { machine_key: 'int', machine: 'text', line: 'text', valid_from: 'date', valid_to: 'date', is_current: 'boolean' },
+    rows: [[1, 'M1', 'L1', '2026-01-01', null, 'true'], [2, 'M2', 'L1', '2026-01-01', null, 'true'], [3, 'M3', 'L1', '2026-01-01', '2026-03-04', 'false'], [4, 'M3', 'L2', '2026-03-04', null, 'true']],
+  },
+  fact_production: {
+    columns: { work_date: 'date', machine_key: 'int', qty: 'int', scrap: 'int' },
+    rows: [['2026-03-02', 1, 480, 12], ['2026-03-02', 2, 510, null], ['2026-03-03', 1, 500, 10], ['2026-03-03', 3, 300, 9], ['2026-03-04', 2, 510, 15], ['2026-03-04', 1, 460, null], ['2026-03-05', 4, 320, 8]],
+  },
   events: {
     columns: { id: 'int', machine: 'text', logged_at: 'timestamp', code: 'text' },
     rows: [[1, 'M1', '2025-12-31 23:50:00', 'E101'], [2, 'M2', '2026-01-01 00:00:00', 'W205'], [3, 'M1', '2026-01-15 09:00:00', 'e101'], [4, 'M3', '2026-01-31 18:20:00', 'E117'],

@@ -16,7 +16,7 @@ export function TopNav({ active, due }: TopNavProps) {
     <header className="top-header">
       <nav className="top-nav" aria-label="Головне меню">
         <a href="#/" className="nav-brand">
-          DE-тренажер
+          Дата-тренажер
         </a>
         <div className="nav-links">
           <a

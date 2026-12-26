@@ -1,14 +1,10 @@
 import type { TaskRef } from '../progress/model'
 import oldSql from './old/sql.json'
-import * as sql01 from './sql-01'
-import * as sql02 from './sql-02'
-import * as sql03 from './sql-03'
-import * as sql04 from './sql-04'
-import * as sql05 from './sql-05'
-import * as sql11 from './sql-11'
 import type { Quick, Task, Topic } from './types'
 
-const READY = [sql01, sql02, sql03, sql04, sql05, sql11]
+// нова тема з’являється сама, щойно є файл sql-NN.ts
+const READY = Object.values(import.meta.glob<{ topic: Topic; tasks: Task[]; gaps: Record<string, string[][]> }>('./sql-*.ts', { eager: true }))
+  .sort((a, b) => a.topic.id.localeCompare(b.topic.id))
 export const TOPICS: Topic[] = READY.map((x) => x.topic)
 const old = new Map((oldSql as unknown as Quick[]).map((t) => [t.id, t]))
 
