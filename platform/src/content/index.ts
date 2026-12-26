@@ -1,18 +1,25 @@
 import type { TaskRef } from '../progress/model'
 import oldSql from './old/sql.json'
+import * as sql01 from './sql-01'
+import * as sql02 from './sql-02'
+import * as sql03 from './sql-03'
+import * as sql04 from './sql-04'
+import * as sql05 from './sql-05'
 import * as sql11 from './sql-11'
 import type { Quick, Task, Topic } from './types'
 
-export const TOPICS: Topic[] = [sql11.topic]
+const READY = [sql01, sql02, sql03, sql04, sql05, sql11]
+export const TOPICS: Topic[] = READY.map((x) => x.topic)
 const old = new Map((oldSql as unknown as Quick[]).map((t) => [t.id, t]))
 
 const all = new Map<string, { task: Task; ref: TaskRef }>()
-for (const { topic, tasks, gaps } of [sql11]) {
+for (const { topic, tasks, gaps } of READY) {
   const own = new Map(tasks.map((t) => [t.id, t]))
   const add = (id: string, check: boolean) => {
     const base = own.get(id) ?? old.get(id)
     const task = base?.kind === 'fill' ? { ...base, gaps: gaps[id] } : base
     if (!task) throw new Error(`${topic.id}: немає завдання ${id}`)
+    if (all.has(id)) throw new Error(`${topic.id}: завдання ${id} уже є в іншій темі`)
     all.set(id, { task, ref: { id, topic: topic.id, check } })
   }
   topic.lessons.forEach((l) => l.tasks.forEach((id) => add(id, false)))

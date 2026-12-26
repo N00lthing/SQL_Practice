@@ -17,6 +17,8 @@ const weekday = new Intl.DateTimeFormat('uk', { weekday: 'long' })
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 const topicNum = (t: Topic) => t.id.slice(4)
 const lessonOf = (s: Step) => (s.topic && s.n ? s.topic.lessons[s.n - 1] : undefined)
+/** Тем кілька, і в кожній є своє «Заняття 1». */
+const lessonName = (s: Step) => `Тема ${topicNum(s.topic!)}. ${lessonOf(s)!.title}`
 const stepHref = (s: Step) =>
   s.kind === 'lesson' ? `#/zaniattia/${s.id}` : s.kind === 'check' ? `#/perevirka/${s.id}` : '#/povtorennia/zaraz'
 const stepMetal = (s: Step) => (s.kind === 'lesson' ? 'bronze' : s.kind === 'check' ? 'silver' : 'gold')
@@ -139,7 +141,7 @@ export function Home() {
             <p class="home-plate-min">Сьогодні зроблено</p>
             <h2 class="home-plate-title">{doneTitle(done)}</h2>
             <ul class="home-done-list">
-              {done.map((s) => <li key={`${s.kind}-${s.id}`}>{s.kind === 'lesson' ? lessonOf(s)?.title : s.topic?.name}</li>)}
+              {done.map((s) => <li key={`${s.kind}-${s.id}`}>{s.kind === 'lesson' ? lessonName(s) : s.topic?.name}</li>)}
             </ul>
           </div>
           <p class="home-plate-foot">
@@ -159,7 +161,7 @@ export function Home() {
               <a class="home-row-link" href={stepHref(steps[0])}>
                 <div>
                   <h3>{stepName(steps[0])}</h3>
-                  <p>{steps[0].kind === 'lesson' ? lessonOf(steps[0])?.title : steps[0].topic?.name}</p>
+                  <p>{steps[0].kind === 'lesson' ? lessonName(steps[0]) : steps[0].topic?.name}</p>
                 </div>
                 <span>{steps[0].minutes} хв</span>
               </a>
@@ -191,7 +193,7 @@ export function Home() {
           <div class="home-away-btn"><Button full href="#/povtorennia/zaraz">Почати з повторення</Button></div>
           {steps[0] && <a class="home-skip-card" href={stepHref(steps[0])}>
             <strong>{steps[0].kind === 'lesson' ? `Одразу до заняття ${steps[0].n}` : `Одразу до перевірки теми ${topicNum(steps[0].topic!)}`}</strong>
-            <span>{steps[0].kind === 'lesson' ? lessonOf(steps[0])?.title : steps[0].topic?.name}</span>
+            <span>{steps[0].kind === 'lesson' ? lessonName(steps[0]) : steps[0].topic?.name}</span>
           </a>}
         </div>
         {Object.values(p.tasks).some((t) => t.due === plus(now, 1)) && <p class="note">Решту повторень розкладено по 10 на день.</p>}
@@ -229,7 +231,7 @@ export function Home() {
             const codeCount = lesson ? lesson.tasks.filter((id) => getTask(id)?.task.kind === 'code').length : 0
             const showCode = !!soloLesson && s === first && !!soloLesson.theory[0]?.code
             const title = stepName(s)
-            const name = s.kind === 'lesson' ? lesson!.title : s.kind === 'check' ? s.topic!.name : 'SQL'
+            const name = s.kind === 'lesson' ? lessonName(s) : s.kind === 'check' ? s.topic!.name : 'SQL'
             const desc = s.kind === 'lesson'
               ? lesson!.theory[0]?.title
               : s.kind === 'check'
@@ -260,7 +262,7 @@ export function Home() {
           <Block title="Якщо лишиться час">
             <ul class="home-rest-list">
               {rest.map((s) => {
-                const sub = s.kind === 'lesson' ? lessonOf(s)?.title
+                const sub = s.kind === 'lesson' ? lessonName(s)
                   : s.kind === 'check' ? s.topic?.name
                   : plural(ids.length, 'завдання', 'завдання', 'завдань')
                 return <li key={`${s.kind}-${s.id}`}>

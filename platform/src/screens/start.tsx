@@ -92,7 +92,7 @@ function Move({ again, onNext }: { again: boolean; onNext: () => void }) {
 const STEPS = [
   { name: 'Прогрес', title: 'SQL і Python тепер на одній платформі', text: 'Перенеси прогрес зі старих тренажерів. Самі тренажери й дані в них не зміняться.' },
   { name: 'План тижня', title: 'Скільки часу є на тиждень?', text: 'За цим числом «Головна» показує, як іде тиждень. Змінити можна будь-коли.' },
-  { name: 'Перший крок', title: 'З чого почнемо?', text: 'Поки готова одна тема. Вона відкрита вся, у будь-якому порядку.' },
+  { name: 'Перший крок', title: 'З чого почнемо?', text: 'Почни з першої теми або з тієї, яку зараз вивчаєш. Готові відкриті в будь-якому порядку.' },
 ]
 /** again: прийшли з «Налаштувань» лише перенести прогрес. */
 export function StartScreen({ again }: { again: boolean }) {
@@ -102,8 +102,8 @@ export function StartScreen({ again }: { again: boolean }) {
     if (!again) update((p) => ({ ...p, settings: { ...p.settings, at: new Date().toISOString() } }))
     go(again ? 'dani' : '')
   }
-  const topic = TOPICS[0], num = topic.id.slice(4)
   const next = nextStep(current())
+  const topic = next?.topic ?? TOPICS[0], num = topic.id.slice(4)
   return (
     <Frame name={again ? 'Перенесення прогресу' : 'Перший вхід'} href="#/" onClose={close} steps={again ? undefined : { total: 3, current: at + 1 }} label={again ? '' : `Крок ${at + 1} з 3`}>
       <div class="lesson-body"><div class="split">
@@ -118,7 +118,7 @@ export function StartScreen({ again }: { again: boolean }) {
           {at === 2 && <>
             {next && <Card hot class="wide-row"><div><p class="note">Радимо</p><h3>Тема {num}, {topic.name}</h3><p class="note">{next.about}</p></div><Button href={next.href}>{next.label}</Button></Card>}
             <Card class="wide-row"><div><h3>Матеріал уже знайомий</h3><p class="note">6 завдань без підказок. 5 правильних дадуть теми срібло.</p></div><Button kind="line" href={`#/perevirka/${topic.id}`}>Перевірити тему {num}</Button></Card>
-            <Card class="wide-row"><div><h3>SQL із самого початку і Python</h3><p class="note">Ці заняття ще готуються.</p></div><Button kind="line" href="#/shliakh">Подивитися теми</Button></Card>
+            <Card class="wide-row"><div><h3>Інша тема SQL</h3><p class="note">Готові теми можна починати одразу.</p></div><Button kind="line" href="#/shliakh">Подивитися теми</Button></Card>
           </>}
         </main>
       </div></div>

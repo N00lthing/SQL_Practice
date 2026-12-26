@@ -10,10 +10,11 @@ export type Step = {
   n?: number
 }
 
-/** Усі ще не закриті кроки по темах: незавершені заняття по черзі, потім перевірка теми. */
+/** Усі ще не закриті кроки по темах: спершу вже почата тема, далі порядок відео. */
 export function ahead(p: Progress, topics: Topic[]): Step[] {
   const out: Step[] = []
-  for (const topic of topics) {
+  const begun = (t: Topic) => t.lessons.some((l) => p.lessons[l.id] || p.session.now?.lesson === l.id)
+  for (const topic of [...topics.filter(begun), ...topics.filter((t) => !begun(t))]) {
     const metal = topicState(p, topic.id, topicIds(topic)).metal
     if (metal === 'silver' || metal === 'gold') continue
     topic.lessons.forEach((l, i) => {

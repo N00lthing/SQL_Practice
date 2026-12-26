@@ -58,7 +58,7 @@ function ExamCode({ task, draft, onDraft, onAnswer }: { task: CodeTask; draft: s
   const [code, setCode] = useState(draft)
   const w = useWork()
   const edit = (c: string) => { setCode(c); onDraft(c) }
-  const run = () => void w.run(task.tables, code)
+  const run = () => void w.run(task.tables, code, task.probe)
   // відповідь записуємо всередині роботи: якщо рушій збоїть, завдання лишається без оцінки
   const send = () => void w.work(code, async () => {
     const g = await grade({ ...task, lang: 'sql', setup: setup(task.tables) }, code, engines)

@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact'
 import { SectionBar } from '../app/nav'
+import { ahead } from '../progress/today'
 import { SQL_TOPICS, TOPICS, topicIds } from '../content'
 import type { Topic } from '../content/types'
 import { day, plus, topicState, type Day, type Progress } from '../progress/model'
@@ -27,12 +28,12 @@ export const nextTime = (p: Progress, id: string) => {
 }
 /** Що робити далі: заняття, потім перевірка. Перевірену тему пропускаємо. */
 export function nextStep(p: Progress) {
-  for (const t of TOPICS) {
-    if (['silver', 'gold'].includes(stateOf(p, t).metal)) continue
-    const n = t.lessons.findIndex((l) => !p.lessons[l.id])
-    if (n >= 0) return { href: `#/zaniattia/${t.lessons[n].id}`, label: `Почати заняття ${n + 1}`, about: `${t.lessons[n].title}, близько 25 хвилин` }
-    return { href: `#/perevirka/${t.id}`, label: `Перевірка теми ${t.id.slice(4)}`, about: '6 завдань, 30–40 хвилин' }
-  }
+  const s = ahead(p, TOPICS)[0]
+  if (!s) return
+  const topic = s.topic!
+  return s.kind === 'lesson'
+    ? { topic, href: `#/zaniattia/${s.id}`, label: `Почати заняття ${s.n}`, about: `${topic.lessons[s.n! - 1].title}, близько 25 хвилин` }
+    : { topic, href: `#/perevirka/${s.id}`, label: `Перевірка теми ${s.id.slice(4)}`, about: '6 завдань, 30–40 хвилин' }
 }
 
 export const stateOf = (p: Progress, t: Topic) => topicState(p, t.id, topicIds(t))

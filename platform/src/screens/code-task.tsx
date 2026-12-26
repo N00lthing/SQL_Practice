@@ -45,7 +45,7 @@ export function CodeScreen(p: CodeProps) {
   useEffect(() => { if (done) end.current?.querySelector('button')?.focus() }, [done])
 
   const edit = (c: string) => { setCode(c); if (stage === 'code') p.onDraft(c) }
-  const run = () => { if (!line) void w.run(task.tables, code) }
+  const run = () => { if (!line) void w.run(task.tables, code, task.probe) }
   const check = async () => {
     const sent = code
     const out = await w.work(sent, async () => ({ kind: 'grade', grade: await grade({ ...task, ...goal, lang: 'sql', setup: setup(task.tables) }, sent, engines) }))

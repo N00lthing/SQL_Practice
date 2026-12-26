@@ -76,8 +76,10 @@ export function useWork() {
     setBusy(false)
     return next
   }
-  const run = (names: TableName[], code: string) => work(code, async () => {
-    const { table, error } = await sql.run({ setup: setup(names), code })
+  const run = (names: TableName[], code: string, probe?: string) => work(code, async () => {
+    let { table, error } = await sql.run({ setup: setup(names), code })
+    // запит нічого не повернув: показуємо, що він змінив
+    if (!table && !error && probe) ({ table, error } = await sql.run({ setup: setup(names), code, probe }))
     return error ? { kind: 'stop', title: error.line ? `Код зупинився в рядку ${error.line}` : 'Код зупинився з помилкою', text: error.message, line: error.line, mono: true }
       : { kind: 'run', table }
   })

@@ -2,13 +2,13 @@ import { Page } from '../app/nav'
 import { SQL_TOPICS, TOPICS } from '../content'
 import { useProgress } from '../progress/saved'
 import { Block, Button, Ingot, List, Steps } from '../ui/ui'
-import { Out, plural, Sections, stateOf, video } from './common'
+import { nextStep, Out, plural, Sections, stateOf, video } from './common'
 
 const WORD = { none: 'не почато', learning: 'вчу', silver: 'перевірено', gold: 'закріплено' }
 
 export function SqlSection() {
   const p = useProgress()
-  const next = TOPICS[0]
+  const next = nextStep(p)?.topic ?? TOPICS[0]
   return (
     <>
       <Sections p={p} active="sql" />
