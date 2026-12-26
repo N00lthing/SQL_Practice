@@ -29,6 +29,12 @@ export const tasks: Task[] = [
     ],
     hints: ['GROUP BY згорнув би рядки. Потрібна агрегатна функція з OVER.', 'Рахуй COUNT(*) окремо для кожного customer_id: PARTITION BY.'],
     explain: 'PARTITION BY customer_id рахує рядки в межах одного клієнта й лишає кожен рядок на місці.', tsql: 'same',
+    then: {
+      kind: 'line', quote: 'PARTITION BY', ask: 'Що зміниться, якщо прибрати PARTITION BY customer_id?',
+      options: ['Кожен рядок отримає 6, кількість усіх замовлень', 'Лишиться по одному рядку на клієнта', 'Запит зупиниться з помилкою'],
+      explain: 'Порожній OVER () бере всю таблицю як одне вікно. Рядки при цьому не зникають.',
+      proof: `SELECT count(*) = 6 AND bool_and(n = 6) FROM (SELECT COUNT(*) OVER () AS n FROM orders) t`,
+    },
   },
   {
     id: 'sql-11-03', kind: 'code', title: 'Частка замовлення в сумі клієнта', tables: ['orders'],
@@ -40,6 +46,12 @@ export const tasks: Task[] = [
     ],
     hints: ['Суму клієнта дає SUM(amount) OVER (PARTITION BY customer_id). На неї треба поділити.', 'Помнож на 100.0, а не на 100: ціле на ціле дає ціле число.'],
     explain: 'Множник 100.0 робить ділення дробовим. Із 100 дробова частина зникла б.', tsql: 'same',
+    then: {
+      kind: 'change', title: 'Тепер частка від усіх замовлень', text: 'Зміни свій запит: pct рахуй від суми всіх замовлень, а не одного клієнта. Стовпці ті самі.',
+      explain: 'Порожній OVER () дає суму за всю таблицю, тож усі частки разом становлять близько 100.',
+      right: ['SELECT order_id, customer_id,\n       ROUND(amount * 100.0 / SUM(amount) OVER (), 1) AS pct\nFROM orders;'],
+      wrong: ['SELECT order_id, customer_id, amount * 100 / SUM(amount) OVER () AS pct FROM orders;'],
+    },
   },
   {
     id: 'sql-11-04', kind: 'bug', text: 'Потрібні замовлення клієнтів, які разом витратили понад 100. Де помилка?',
@@ -60,6 +72,12 @@ export const tasks: Task[] = [
     ],
     hints: ['Спершу порахуй середнє кожного клієнта поруч із рядком.', 'У WHERE віконну функцію писати не можна. Загорни запит у підзапит і порівнюй ззовні.'],
     explain: 'Вікно рахує середнє в підзапиті, а зовнішній WHERE уже бачить його як звичайний стовпець.', tsql: 'same',
+    then: {
+      kind: 'line', quote: 'amount >', ask: 'Що зміниться, якщо замість > написати >=?',
+      options: ['Додадуться замовлення, які дорівнюють середньому свого клієнта', 'Нічого, бо сум, рівних середньому, тут немає', 'Лишиться лише найдорожче замовлення кожного клієнта'],
+      explain: 'У клієнта 2 обидва замовлення по 80, а в клієнта 3 замовлення одне. Вони дорівнюють своєму середньому.',
+      proof: `SELECT string_agg(order_id::text, ',' ORDER BY order_id) = '2,4,5' FROM (SELECT *, AVG(amount) OVER (PARTITION BY customer_id) AS a FROM orders) t WHERE amount = a`,
+    },
   },
   // ---- заняття 2
   {
@@ -78,6 +96,12 @@ export const tasks: Task[] = [
     ],
     hints: ['ORDER BY всередині OVER перетворює суму на наростаючу.', 'Щоб для кожного клієнта рахунок починався з нуля, додай PARTITION BY customer_id.'],
     explain: 'PARTITION BY починає рахунок заново для кожного клієнта, ORDER BY додає замовлення за датою.', tsql: 'same',
+    then: {
+      kind: 'change', title: 'Тепер сума всіх клієнтів разом', text: 'Зміни свій запит: running_total має рости за датою через усі замовлення, без поділу на клієнтів. Стовпці ті самі.',
+      explain: 'Без PARTITION BY вікно одне на всю таблицю, а ORDER BY і далі робить суму наростаючою.',
+      right: ['SELECT order_id, customer_id, order_date,\n       SUM(amount) OVER (\n         ORDER BY order_date) AS running_total\nFROM orders;'],
+      wrong: ['SELECT order_id, customer_id, order_date, SUM(amount) OVER () AS running_total FROM orders;'],
+    },
   },
   {
     id: 'sql-11-08', kind: 'code', title: 'Середнє за три дні', tables: ['daily'],
@@ -90,6 +114,12 @@ export const tasks: Task[] = [
     hints: ['Рамку вікна задає ROWS BETWEEN … AND ….', 'Три рядки це поточний і два перед ним: 2 PRECEDING і CURRENT ROW.'],
     explain: 'Рамка рухається разом із рядком: два попередні й поточний.',
     tsql: 'SELECT order_date,\n       ROUND(AVG(revenue * 1.0) OVER (\n         ORDER BY order_date\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3\nFROM daily;',
+    then: {
+      kind: 'line', quote: 'PRECEDING', ask: 'Що порахує avg_3, якщо замість 2 PRECEDING написати 1 PRECEDING?',
+      options: ['Середнє за два дні: попередній і цей', 'Середнє за три дні, як і було', 'Лише значення попереднього дня'],
+      explain: 'Рамка завжди включає поточний рядок, тому 1 PRECEDING і CURRENT ROW разом дають два рядки.',
+      proof: `SELECT max(n) = 2 FROM (SELECT COUNT(*) OVER (ORDER BY order_date ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS n FROM daily) t`,
+    },
   },
   {
     id: 'sql-11-09', kind: 'code', title: 'Скільки заробили до цього дня', tables: ['daily'],
@@ -102,6 +132,12 @@ export const tasks: Task[] = [
     ],
     hints: ['Рамка може закінчуватися не на поточному рядку, а раніше.', 'Початок рамки UNBOUNDED PRECEDING, кінець 1 PRECEDING.'],
     explain: 'Для першого дня рамка порожня, тому SUM повертає NULL, а не 0.', tsql: 'same',
+    then: {
+      kind: 'change', title: 'Тепер разом із цим днем', text: 'Зміни свій запит: замість before_today виведи with_today, суму за всі попередні дні й поточний.',
+      explain: 'Рамка закінчується на CURRENT ROW, тому перший день має свою суму, а не NULL.',
+      right: ['SELECT order_date,\n       SUM(revenue) OVER (\n         ORDER BY order_date\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS with_today\nFROM daily;', 'SELECT order_date, SUM(revenue) OVER (ORDER BY order_date) AS with_today FROM daily;'],
+      wrong: ['SELECT order_date, SUM(revenue) OVER (ORDER BY order_date ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS with_today FROM daily;'],
+    },
   },
   // ---- заняття 3
   {
@@ -117,6 +153,12 @@ export const tasks: Task[] = [
     wrong: [LAST_ORDER.replace(' DESC', ''), 'SELECT MAX(order_id) AS order_id, customer_id, MIN(order_date) AS order_date FROM orders GROUP BY customer_id;', 'SELECT order_id, customer_id, order_date FROM orders;'],
     hints: ['Пронумеруй замовлення кожного клієнта: ROW_NUMBER() з PARTITION BY customer_id.', 'Номер 1 має отримати найновіше замовлення. Сортуй за датою від нової до старої.'],
     explain: 'DESC ставить найновіше замовлення першим, тому rn = 1 отримує саме воно.', tsql: 'same',
+    then: {
+      kind: 'change', title: 'Тепер два останні замовлення', text: 'Зміни свій запит: до двох найновіших замовлень на клієнта. Стовпці ті самі.',
+      explain: 'Номери вже є, змінюється лише умова: rn <= 2. DISTINCT ON так не вміє, він лишає рівно один рядок.',
+      right: ['SELECT order_id, customer_id, order_date\nFROM (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY customer_id\n    ORDER BY order_date DESC) AS rn\n  FROM orders\n) t\nWHERE rn <= 2;'],
+      wrong: ['SELECT order_id, customer_id, order_date FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date DESC) AS rn FROM orders) t WHERE rn = 2;', 'SELECT order_id, customer_id, order_date FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date) AS rn FROM orders) t WHERE rn <= 2;'],
+    },
   },
   {
     id: 'sql-11-12', kind: 'code', title: 'Дві найвищі зарплати у відділі', tables: ['employees'],
@@ -125,6 +167,12 @@ export const tasks: Task[] = [
     wrong: ['RANK()', 'ROW_NUMBER()'].map((f) => `SELECT department, name, salary FROM (SELECT *, ${f} OVER (PARTITION BY department ORDER BY salary DESC) AS place FROM employees) t WHERE place <= 2;`),
     hints: ['У відділі Data двоє мають по 5000. Після них друга зарплата це 4200.', 'RANK після двох перших місць дасть 3. Потрібна функція без пропусків.'],
     explain: 'DENSE_RANK не пропускає місця після однакових зарплат, тому третя людина має місце 2.', tsql: 'same',
+    then: {
+      kind: 'line', quote: 'DENSE_RANK', ask: 'Що зміниться, якщо замість DENSE_RANK написати ROW_NUMBER?',
+      options: ['З відділу Data зникне Марія із зарплатою 4200', 'Нічого, бо умова та сама', 'З відділу Data зникне одна з двох зарплат 5000'],
+      explain: 'ROW_NUMBER дасть двом зарплатам по 5000 номери 1 і 2, тож 4200 матиме номер 3.',
+      proof: `SELECT bool_and(salary = 5000) AND count(*) = 2 FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY department ORDER BY salary DESC) AS place FROM employees) t WHERE place <= 2 AND department = 'Data'`,
+    },
   },
   // ---- заняття 4
   {
@@ -138,6 +186,12 @@ export const tasks: Task[] = [
     hints: ['Наступний рядок бере LEAD, попередній бере LAG.', 'У PostgreSQL різниця двох дат це число днів. Від наступної дати відніми поточну.'],
     explain: 'LEAD бере дату наступного замовлення того самого клієнта. Для останнього її немає, тому NULL.',
     tsql: 'SELECT order_id, customer_id,\n       DATEDIFF(day, order_date, LEAD(order_date) OVER (\n         PARTITION BY customer_id\n         ORDER BY order_date)) AS days_to_next\nFROM orders;',
+    then: {
+      kind: 'change', title: 'Тепер дні від попереднього', text: 'Зміни свій запит: замість days_to_next виведи days_from_prev, скільки днів минуло від попереднього замовлення клієнта. Для першого NULL.',
+      explain: 'LAG бере попередню дату. Тепер її віднімаємо від поточної, тому порядок у різниці змінився.',
+      right: ['SELECT order_id, customer_id,\n       order_date - LAG(order_date) OVER (\n         PARTITION BY customer_id\n         ORDER BY order_date) AS days_from_prev\nFROM orders;'],
+      wrong: ['SELECT order_id, customer_id, LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date) - order_date AS days_from_prev FROM orders;', 'SELECT order_id, customer_id, order_date - LAG(order_date) OVER (ORDER BY order_date) AS days_from_prev FROM orders;'],
+    },
   },
   {
     id: 'sql-11-14', kind: 'code', title: 'Зміна до попереднього місяця', tables: ['monthly'],
@@ -149,6 +203,12 @@ export const tasks: Task[] = [
     ],
     hints: ['Попередній місяць дає LAG(revenue) OVER (ORDER BY month). Він потрібен двічі: у різниці й у дільнику.', 'У квітні revenue дорівнює 0. NULLIF(x, 0) перетворить його на NULL, і ділення не зламається.'],
     explain: 'Ділимо на попередній місяць, бо зміну рахують від нього. NULLIF захищає травень від ділення на нуль.', tsql: 'same',
+    then: {
+      kind: 'line', quote: 'NULLIF', ask: 'Для якого місяця тут потрібен NULLIF?',
+      options: ['Для травня, бо у квітні revenue дорівнює 0', 'Для січня, бо попереднього місяця немає', 'Для квітня, бо його revenue дорівнює 0'],
+      explain: 'Ділимо на попередній місяць. Для травня це квітень із нулем. Для січня LAG і так дає NULL, а квітень ділиться на березень.',
+      proof: `SELECT string_agg(month::text, ',') = '2026-05-01' FROM (SELECT month, LAG(revenue) OVER (ORDER BY month) AS prev FROM monthly) t WHERE prev = 0`,
+    },
   },
   {
     id: 'sql-11-15', kind: 'code', title: 'Перше замовлення поруч із кожним', tables: ['orders'],
@@ -160,6 +220,12 @@ export const tasks: Task[] = [
     ],
     hints: ['Потрібне перше за датою, а не найменше.', 'FIRST_VALUE бере значення з першого рядка вікна. Який рядок перший, вирішує ORDER BY.'],
     explain: 'FIRST_VALUE бере суму з першого рядка вікна, а порядок у вікні задає order_date.', tsql: 'same',
+    then: {
+      kind: 'change', title: 'Тепер різниця з першим', text: 'Зміни свій запит: замість first_amount виведи diff, на скільки amount більший за суму першого замовлення клієнта.',
+      explain: 'Результат FIRST_VALUE можна одразу використати у виразі. Для першого замовлення різниця 0.',
+      right: ['SELECT order_id, customer_id, amount,\n       amount - FIRST_VALUE(amount) OVER (\n         PARTITION BY customer_id\n         ORDER BY order_date) AS diff\nFROM orders;'],
+      wrong: ['SELECT order_id, customer_id, amount, amount - MIN(amount) OVER (PARTITION BY customer_id) AS diff FROM orders;', 'SELECT order_id, customer_id, amount, amount - LAG(amount) OVER (PARTITION BY customer_id ORDER BY order_date) AS diff FROM orders;'],
+    },
   },
   // ---- перевірка, набір А
   {

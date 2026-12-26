@@ -76,10 +76,10 @@ const theme = [
 
 export type EditorProps = {
   value: string; onChange: (code: string) => void; onRun: () => void
-  tall?: boolean; bad?: number; autoFocus?: boolean
+  tall?: boolean; bad?: number; mark?: number; autoFocus?: boolean
 }
 /** Поле коду. Нове value ззовні (Скинути) замінює текст, його можна повернути через Ctrl + Z. */
-export function Editor({ value, onChange, onRun, tall, bad, autoFocus }: EditorProps) {
+export function Editor({ value, onChange, onRun, tall, bad, mark, autoFocus }: EditorProps) {
   const box = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView | undefined>(undefined)
   const marks = useRef(new Compartment())
@@ -107,8 +107,9 @@ export function Editor({ value, onChange, onRun, tall, bad, autoFocus }: EditorP
   }, [value])
   useEffect(() => {
     const { doc } = view.current!.state
-    view.current!.dispatch({ effects: marks.current.reconfigure(bad && bad <= doc.lines
-      ? EditorView.decorations.of(Decoration.set([Decoration.line({ class: 'code-bad' }).range(doc.line(bad).from)])) : []) })
-  }, [bad])
+    const n = mark ?? bad
+    view.current!.dispatch({ effects: marks.current.reconfigure(n && n <= doc.lines
+      ? [EditorView.decorations.of(Decoration.set([Decoration.line({ class: mark ? 'code-mark' : 'code-bad' }).range(doc.line(n).from)])), mark ? EditorState.readOnly.of(true) : []] : []) })
+  }, [bad, mark])
   return <div ref={box} class={tall ? 'editor editor-tall' : 'editor'} />
 }

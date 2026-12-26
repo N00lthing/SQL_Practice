@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { go } from '../app/router'
 import { findLesson, getTask, known } from '../content'
 import type { Lesson, Topic } from '../content/types'
-import { close, codeDone, codeFailed, codeShown, open, over, place, quick, readTheory, result, theoryAt, tick } from '../progress/lesson'
+import { askAgain, close, codeDone, codeFailed, codeShown, open, over, place, quick, readTheory, result, theoryAt, tick } from '../progress/lesson'
 import { current, update, useProgress } from '../progress/saved'
 import { CodeScreen } from './code-task'
 import { nextTime, plural } from './common'
@@ -51,6 +51,7 @@ export function LessonScreen({ topic, lesson, n }: { topic: Topic; lesson: Lesso
         onDraft={draft(id)} onNext={step}
         onFail={() => update((x) => codeFailed(x, plan, ref, new Date()))}
         onSolution={() => { keep(); update((x) => codeShown(x, plan, ref, new Date())) }}
+        onAgain={at.kind === 'task' ? () => update((x) => askAgain(x, id, new Date())) : undefined}
         onDone={(code) => { drop(); update((x) => codeDone(x, plan, ref, code, new Date())) }} />
     )
     const home = findLesson(id)

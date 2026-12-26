@@ -7,11 +7,17 @@ export type Quick = Base & { title?: string; code?: string; proof?: { code: stri
   | { kind: 'fill'; code: string; gaps?: string[][] } // [[правильне|теж правильне]], gaps: хибні набори для всіх пропусків
   | { kind: 'bug'; code: string; lines: number[] }
   | { kind: 'order'; items: string[] })
+/** Після правильного коду в занятті. line: питання про рядок, у якому є quote; перший варіант правильний, proof повертає t.
+ *  change: нова умова для того самого запиту. */
+export type Then =
+  | { kind: 'line'; quote: string; ask: string; options: string[]; explain: string; proof: string }
+  | { kind: 'change'; title: string; text: string; explain: string; right: string[]; wrong: string[] }
 export type CodeTask = Base & {
   kind: 'code'; title: string; tables: TableName[]; ordered?: boolean; probe?: string
   right: string[] // перший є еталоном
   wrong: string[] // типові помилки, які перевірка мусить не зарахувати
   hints?: [string, string] // у перевірці підказок немає
+  then?: Then // є в кожному завданні занять, у перевірці немає
   tsql: string // 'same' або запит для SQL Server
 }
 export type Task = Quick | CodeTask

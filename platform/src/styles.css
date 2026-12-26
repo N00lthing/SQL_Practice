@@ -1150,6 +1150,10 @@ a.plate {
   height: 318px;
 }
 
+.editor .code-mark {
+  background: var(--soft);
+}
+
 .editor .code-bad {
   background: var(--fixbg);
 }
@@ -1758,5 +1762,33 @@ a.plate {
   .wide-row {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+/* рух: лише там, де щось щойно з'явилося або зараховано */
+.answer,
+.tip,
+.desk > .card {
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.step {
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answer,
+  .tip,
+  .desk > .card {
+    transition: opacity 180ms ease;
+
+    @starting-style {
+      transform: none;
+    }
   }
 }

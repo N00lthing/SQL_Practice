@@ -96,7 +96,7 @@ export const mistakes = (p: Progress, known: (id: string) => boolean) =>
   Object.entries(p.tasks).filter(([id, t]) => t.due && (t.wrong > 0 || t.helped) && known(id))
     .sort(([a, x], [b, y]) => x.due!.localeCompare(y.due!) || a.localeCompare(b)).map(([id]) => id)
 
-const lastDay = (p: Progress) =>
+export const lastDay = (p: Progress) =>
   [...Object.values(p.tasks).map((t) => t.at), ...Object.values(p.log).map((l) => l.at)].reduce<string | null>((a, b) => (b && (!a || b > a) ? b : a), null)
 
 /** Після двох тижнів перерви: сьогодні 8 найзнайоміших, решта по 10 на день. */

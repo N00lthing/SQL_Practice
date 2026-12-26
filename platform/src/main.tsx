@@ -5,6 +5,7 @@ import { findLesson, known, TOPICS } from './content'
 import { easeIn, OLD, queue } from './progress/model'
 import { broken, current, start, unsaved, update, useProgress } from './progress/saved'
 import { CheckScreen } from './screens/check'
+import { Home } from './screens/home'
 import { LessonScreen } from './screens/lesson'
 import { ReviewHome, ReviewRun } from './screens/review'
 import { SqlSection } from './screens/section'
@@ -21,6 +22,7 @@ function App() {
   const due = queue(useProgress(), new Date(), known).length
   const topic = a === 'sql' && TOPICS.find((t) => t.id === `sql-${b}`)
   const screen = topic ? <TopicScreen topic={topic} />
+    : a === '' ? <Home />
     : a === 'povtorennia' ? <ReviewHome />
     : a === 'dani' ? (b ? <DeleteScreen /> : <SettingsScreen />)
     : a === 'shliakh' || (a === 'sql' && !b) ? <SqlSection />

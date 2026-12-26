@@ -1,4 +1,4 @@
-import { answer, day, queue, type Progress, type Result, type Session, type TaskRef } from './model'
+import { answer, day, plus, queue, type Progress, type Result, type Session, type TaskRef } from './model'
 
 export type Plan = { id: string; tasks: string[]; theory: number }
 export type Item = TaskRef & { kind: string }
@@ -82,6 +82,11 @@ export function codeDone(p: Progress, plan: Plan, task: TaskRef, code: string, n
   const s = p.session.now!
   const out = s.helped.includes(task.id) ? p : answer(p, task, 'right', now, review(s, plan, task.id))
   return forward(keepCode(out, task.id, code, now), s, now, 1)
+}
+/** Код правильний, але питання про нього ні: «Правильно» лишається, завдання повертається завтра. */
+export function askAgain(p: Progress, id: string, now: Date): Progress {
+  const t = p.tasks[id]
+  return t ? { ...p, tasks: { ...p.tasks, [id]: { ...t, step: 0, due: plus(now, 1) } } } : p
 }
 /** Чернетку прибираємо, зарахований код лишаємо. */
 export function keepCode(p: Progress, id: string, code: string | undefined, now: Date): Progress {

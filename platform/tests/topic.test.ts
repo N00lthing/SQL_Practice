@@ -1,9 +1,13 @@
 import { PGlite } from '@electric-sql/pglite'
-import { beforeAll, describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { grade, type Engines } from '../src/check/grade'
 import { getTask, TOPICS } from '../src/content'
 import { setup } from '../src/content/tables'
 import { runSql } from '../src/engine/sql'
+import { lineOf } from '../src/screens/code-task'
+
+// рушій браузера тут не потрібен, запускаємо PostgreSQL напряму
+vi.mock('../src/engine/runner', () => ({}))
 
 let db: PGlite, run: Engines
 beforeAll(async () => {
@@ -38,6 +42,23 @@ describe.each(TOPICS)('$name', (topic) => {
       expect(!!t.hints).toBe(!topic.checks.flat().includes(t.id))
       expect(t.tsql).toBeTruthy()
     })
+  })
+  test('після кожного завдання заняття є питання або нова умова, у перевірці немає', () => {
+    for (const t of code) expect(!!t.then, t.id).toBe(!topic.checks.flat().includes(t.id))
+  })
+  test.each(code.filter((t) => t.then))('$id продовження перевірено', async (t) => {
+    const n = t.then!
+    if (n.kind === 'line') {
+      expect(lineOf(t.right[0], n.quote)).toBeTruthy()
+      expect(new Set(n.options).size).toBe(3)
+      const { error, table } = await runSql(db, { setup: setup(t.tables), code: n.proof })
+      expect(error).toBeUndefined()
+      return expect(table!.rows[0][0]).toBe('t')
+    }
+    const g = async (c: string) => (await grade({ ...t, ...n, lang: 'sql', setup: setup(t.tables) }, c, run)).state
+    for (const c of n.right) expect(await g(c), c).toBe('ok')
+    // перший запит без змін теж не підходить
+    for (const c of [...n.wrong, t.right[0]]) expect(await g(c), c).not.toBe('ok')
   })
   test.each(list.filter((t) => t.kind !== 'code' && t.proof))('$id доведено запуском', async (t) => {
     if (t.kind === 'code') return

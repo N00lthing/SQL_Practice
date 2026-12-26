@@ -57,26 +57,26 @@ function Move({ again, onNext }: { again: boolean; onNext: () => void }) {
       setOld((o) => ({ ...o, [kind]: p })); setError(''); setPaste(false); setText('')
     } catch (e) { setError((e as Error).message) }
   }
-  const card = (kind: 's' | 'p', name: string) => {
+  const card = (kind: 's' | 'p', name: string, how: string) => {
     const p = old[kind]
     return (
       <Card hot={!!p} class="wide-row">
-        <div><h3>{name}</h3><p class="note">{p ? tasksIn(p) : 'Відкрий його, натисни «Експорт» і вибери тут збережений файл.'}</p></div>
-        {p ? <Tag kind="ok">{p === here ? 'Знайдено на цьому пристрої' : 'Прочитано'}</Tag> : <FileButton onText={read}>Вибрати файл</FileButton>}
+        <div><h3>{name}</h3><p class="note">{p ? tasksIn(p) : how}</p></div>
+        {p ? <Tag kind="ok">{p === here ? 'Знайдено на цьому пристрої' : 'Прочитано'}</Tag> : kind === 's' ? <FileButton onText={read}>Вибрати файл</FileButton> : <Button kind="line" onClick={() => setPaste(true)}>Вставити текст</Button>}
       </Card>
     )
   }
   return (
     <>
-      {card('s', 'SQL-тренажер')}
-      {card('p', 'Python-тренажер')}
+      {card('s', 'SQL-тренажер', 'Відкрий його, натисни «Експорт» і вибери тут збережений файл.')}
+      {card('p', 'Python-тренажер', 'Відкрий його в Claude, натисни «Експорт», потім «Скопіювати».')}
       {error && <Answer tone="fix" title="Прогрес не прочитано"><p>{error}</p></Answer>}
       {paste
         ? <form class="desk-form" onSubmit={(e) => { e.preventDefault(); read(text) }}>
-            <label class="field"><span>Скопійований текст</span><textarea rows={4} spellcheck={false} value={text} onInput={(e) => setText(e.currentTarget.value)} /></label>
+            <label class="field"><span>Скопійований текст</span><textarea rows={4} autoFocus spellcheck={false} value={text} onInput={(e) => setText(e.currentTarget.value)} /></label>
             <div class="row"><Button kind="line" type="submit" disabled={!text.trim()}>Прочитати текст</Button></div>
           </form>
-        : <p class="note">Файл не зберігся? Натисни в тренажері «Скопіювати» і <Link onClick={() => setPaste(true)}>встав текст</Link>.</p>}
+        : <p class="note">Файл SQL не зберігся? Натисни в тренажері «Скопіювати» і <Link onClick={() => setPaste(true)}>встав текст</Link>.</p>}
       <p class="note">Старі відповіді матимуть стан «Вчу». Срібло дає лише перевірка теми з кодом.</p>
       <div class="row">
         <Button disabled={!old.s && !old.p} onClick={() => { for (const p of [old.s, old.p]) if (p) join(p); onNext() }}>Перенести прогрес</Button>

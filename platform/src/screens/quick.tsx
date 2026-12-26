@@ -6,7 +6,7 @@ import { Answer, Button, Link, Plate, type Metal } from '../ui/ui'
 import { Sources } from './work'
 
 const LABEL = { choice: 'Вибери відповідь', fill: 'Пропуск у коді', bug: 'Знайди рядок із помилкою', order: 'Порядок рядків' }
-const shuffle = <T,>(a: T[]) => {
+export const shuffle = <T,>(a: T[]) => {
   const out = [...a]
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]] }
   return out
@@ -19,12 +19,31 @@ export function heading(t: { title?: string; text: string }) {
 }
 const gapsOf = (code: string) => [...code.matchAll(/\[\[(.+?)\]\]/g)].map((m) => m[1].split('|')[0])
 
-type Option = { text: string; ok: boolean; gaps?: string[] }
+export type Option = { text: string; ok: boolean; gaps?: string[] }
 function optionsOf(t: Quick): Option[] {
   if (t.kind === 'choice') return shuffle(t.options.map((text, i) => ({ text, ok: i === 0 })))
   if (t.kind === 'fill') return shuffle([gapsOf(t.code), ...(t.gaps ?? [])].map((gaps, i) => ({ text: gaps.join(', '), ok: i === 0, gaps })))
   if (t.kind === 'bug') return t.code.split('\n').map((s, i) => ({ text: `${i + 1}  ${s.trim()}`, ok: t.lines.includes(i + 1) }))
   return []
+}
+
+export function Options({ label, options, picked, onPick, done, mono }: { label: string; options: Option[]; picked?: number; onPick: (i: number) => void; done: boolean; mono?: boolean }) {
+  return (
+    <fieldset class="options" disabled={done}>
+      <legend class="sr">{label}</legend>
+      {options.map((o, i) => {
+        const mine = i === picked, tone = !done ? '' : o.ok ? ' option-ok' : mine ? ' option-fix' : ' option-off'
+        return (
+          <label key={i} class={`option${mine && !done ? ' option-on' : ''}${tone}`}>
+            <input type="radio" name="answer" checked={mine} onChange={() => onPick(i)} />
+            <span class="option-dot" aria-hidden="true">{done && o.ok ? '✓' : done && mine ? '✕' : ''}</span>
+            <span class={mono ? 'option-text mono' : 'option-text'}><Rich text={o.text} /></span>
+            {done && (mine || o.ok) && <span class="option-note">{mine ? 'Твоя відповідь' : 'Правильна відповідь'}</span>}
+          </label>
+        )
+      })}
+    </fieldset>
+  )
 }
 
 export const SKIP = 'Пропущене рахується як помилка'
@@ -63,20 +82,7 @@ export function QuickScreen({ task, metal, again, onAnswer, onNext, onTheory, no
         {task.kind !== 'order' && task.code && <Code code={task.code} gaps={chosen?.gaps} tone={!result || !chosen ? 'wait' : chosen.ok ? 'ok' : 'fix'} />}
         <form class="desk-form" onSubmit={check}>
           {task.kind === 'order' ? <Order items={task.items} placed={placed} onChange={setPlaced} locked={!!result} /> : (
-            <fieldset class="options" disabled={!!result}>
-              <legend class="sr">{LABEL[task.kind]}</legend>
-              {options.map((o, i) => {
-                const mine = i === picked, tone = !result ? '' : o.ok ? ' option-ok' : mine ? ' option-fix' : ' option-off'
-                return (
-                  <label key={i} class={`option${mine && !result ? ' option-on' : ''}${tone}`}>
-                    <input type="radio" name="answer" checked={mine} onChange={() => setPicked(i)} />
-                    <span class="option-dot" aria-hidden="true">{result && o.ok ? '✓' : result && mine ? '✕' : ''}</span>
-                    <span class={mono ? 'option-text mono' : 'option-text'}><Rich text={o.text} /></span>
-                    {result && (mine || o.ok) && <span class="option-note">{mine ? 'Твоя відповідь' : 'Правильна відповідь'}</span>}
-                  </label>
-                )
-              })}
-            </fieldset>
+            <Options label={LABEL[task.kind]} options={options} picked={picked} onPick={setPicked} done={!!result} mono={mono} />
           )}
           {!result && <div class="row"><Button type="submit" disabled={!ready}>{exam ? 'Відповісти й далі' : 'Перевірити'}</Button><Link onClick={() => answer('helped')}>{exam ? 'Пропустити' : 'Не знаю'}</Link>
             <p class="note">{exam ? SKIP : 'Покажемо пояснення й повернемо завдання завтра'}</p></div>}
