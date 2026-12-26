@@ -1,14 +1,513 @@
 [
-{"id":"select","name":"Вибірка і фільтри","desc":"Подивитися дані, взяти частину, відфільтрувати.","items":[{"n":"Перші N рядків для огляду","use":"Швидко глянути на таблицю, не тягнучи всі дані.","code":"SELECT TOP 10 OrderID, OrderDate, Sales\nFROM Sales.Orders\nORDER BY OrderDate DESC;","pg":"SELECT order_id, order_date, sales\nFROM orders\nORDER BY order_date DESC\nLIMIT 10;"},{"n":"Пагінація","use":"Третя сторінка по 20 рядків. Без ORDER BY порядок не гарантований.","code":"SELECT OrderID, OrderDate, Sales\nFROM Sales.Orders\nORDER BY OrderID\nOFFSET 40 ROWS FETCH NEXT 20 ROWS ONLY;","pg":"SELECT order_id, order_date, sales\nFROM orders\nORDER BY order_id\nLIMIT 20 OFFSET 40;"},{"n":"Унікальні значення","use":"Які країни / статуси взагалі є в даних.","code":"SELECT DISTINCT Country\nFROM Sales.Customers\nORDER BY Country;"},{"n":"Кілька умов одночасно","use":"Дужки навколо OR обов'язкові: AND сильніший.","code":"SELECT *\nFROM Sales.Orders\nWHERE OrderStatus IN ('Shipped', 'Delivered')\n  AND Sales BETWEEN 20 AND 100\n  AND (ShipAddress LIKE '%St.%' OR BillAddress IS NULL);"},{"n":"Пошук тексту","use":"Шаблон з початку рядка використовує індекс, '%…%' — ні.","code":"SELECT * FROM Sales.Customers WHERE LastName LIKE 'Gold%';  -- починається\nSELECT * FROM Sales.Customers WHERE LastName LIKE '%er';    -- закінчується\nSELECT * FROM Sales.Customers WHERE FirstName LIKE '__r%';  -- r на 3-й позиції","pg":"-- без урахування регістру\nSELECT * FROM customers WHERE last_name ILIKE 'gold%';"},{"n":"Найбільші / найменші значення","use":"Top-3 за балами; WITH TIES додає рядки з таким самим значенням.","code":"SELECT TOP 3 WITH TIES *\nFROM Sales.Customers\nORDER BY Score DESC;","pg":"SELECT *\nFROM customers\nORDER BY score DESC\nFETCH FIRST 3 ROWS WITH TIES;"}]},
-{"id":"dates","name":"Дати","desc":"Періоди, різниця між датами, календар без пропусків.","items":[{"n":"Діапазон дат [start, end)","use":"Головний патерн фільтра по датах: працює індекс, нічого не губиться після 00:00.","code":"SELECT *\nFROM Sales.Orders\nWHERE OrderDate >= '2025-01-01'\n  AND OrderDate <  '2026-01-01';","pg":"-- той самий синтаксис"},{"n":"Останні N днів","use":"","code":"SELECT *\nFROM Sales.Orders\nWHERE OrderDate >= DATEADD(day, -30, CAST(GETDATE() AS DATE));","pg":"SELECT *\nFROM orders\nWHERE order_date >= CURRENT_DATE - INTERVAL '30 days';"},{"n":"Поточний місяць","use":"","code":"SELECT *\nFROM Sales.Orders\nWHERE OrderDate >= DATETRUNC(month, GETDATE())\n  AND OrderDate <  DATEADD(month, 1, DATETRUNC(month, GETDATE()));","pg":"SELECT *\nFROM orders\nWHERE order_date >= DATE_TRUNC('month', CURRENT_DATE)\n  AND order_date <  DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month';"},{"n":"Метрики по місяцях","use":"Кількість і сума за кожен місяць.","code":"SELECT DATETRUNC(month, OrderDate) AS OrderMonth,\n       COUNT(*)   AS TotalOrders,\n       SUM(Sales) AS TotalSales\nFROM Sales.Orders\nGROUP BY DATETRUNC(month, OrderDate)\nORDER BY OrderMonth;","pg":"SELECT DATE_TRUNC('month', order_date)::date AS month,\n       COUNT(*), SUM(sales)\nFROM orders\nGROUP BY 1\nORDER BY 1;"},{"n":"Різниця між датами","use":"Дні доставки, вік, середній час по місяцях.","code":"SELECT OrderID,\n       DATEDIFF(day, OrderDate, ShipDate) AS ShipDays\nFROM Sales.Orders;\n\nSELECT EmployeeID,\n       DATEDIFF(year, BirthDate, GETDATE()) AS Age\nFROM Sales.Employees;","pg":"SELECT order_id, ship_date - order_date AS ship_days\nFROM orders;\n\nSELECT employee_id, DATE_PART('year', AGE(birth_date)) AS age\nFROM employees;"},{"n":"Дні від попередньої події","use":"Скільки днів минуло від попереднього замовлення клієнта.","code":"SELECT OrderID, CustomerID, OrderDate,\n       DATEDIFF(day,\n                LAG(OrderDate) OVER (PARTITION BY CustomerID ORDER BY OrderDate),\n                OrderDate) AS DaysSincePrev\nFROM Sales.Orders;","pg":"order_date - LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date)"},{"n":"Календар без «дір»","use":"Дні без замовлень теж потрапляють у звіт з нулем.","code":"WITH Calendar AS (\n  SELECT CAST('2025-01-01' AS DATE) AS d\n  UNION ALL\n  SELECT DATEADD(day, 1, d) FROM Calendar WHERE d < '2025-03-31'\n)\nSELECT c.d,\n       COUNT(o.OrderID)          AS Orders,\n       COALESCE(SUM(o.Sales), 0) AS Sales\nFROM Calendar c\nLEFT JOIN Sales.Orders o ON o.OrderDate = c.d\nGROUP BY c.d\nORDER BY c.d\nOPTION (MAXRECURSION 400);","pg":"SELECT d::date AS day,\n       COUNT(o.order_id), COALESCE(SUM(o.sales), 0)\nFROM generate_series('2025-01-01'::date, '2025-03-31', INTERVAL '1 day') AS d\nLEFT JOIN orders o ON o.order_date = d::date\nGROUP BY d ORDER BY d;"},{"n":"Перевірити, чи рядок — дата","use":"Перед CAST сирих даних зі staging.","code":"SELECT OrderDate,\n       CASE WHEN ISDATE(OrderDate) = 1\n            THEN CAST(OrderDate AS DATE)\n            ELSE NULL END AS CleanDate\nFROM stg_orders;","pg":"-- PG: pg_input_is_valid(order_date, 'date')  (PG 16+)"}]},
-{"id":"agg","name":"Агрегація і сегменти","desc":"Підсумки, групи, частки, категорії.","items":[{"n":"Підсумки таблиці","use":"Перший запит при знайомстві з даними.","code":"SELECT COUNT(*)                   AS TotalOrders,\n       COUNT(DISTINCT CustomerID) AS Customers,\n       SUM(Sales)                 AS Revenue,\n       AVG(Sales)                 AS AvgCheck,\n       MIN(OrderDate)             AS FirstOrder,\n       MAX(OrderDate)             AS LastOrder\nFROM Sales.Orders;"},{"n":"Метрики по групах + фільтр груп","use":"WHERE — до групування, HAVING — після.","code":"SELECT c.Country,\n       COUNT(*)     AS Orders,\n       SUM(o.Sales) AS Revenue\nFROM Sales.Orders o\nJOIN Sales.Customers c ON c.CustomerID = o.CustomerID\nWHERE o.OrderStatus = 'Delivered'\nGROUP BY c.Country\nHAVING SUM(o.Sales) > 50\nORDER BY Revenue DESC;"},{"n":"Умовна агрегація (pivot)","use":"Статуси в окремих колонках.","code":"SELECT CustomerID,\n       COUNT(*) AS Total,\n       SUM(CASE WHEN OrderStatus = 'Delivered' THEN 1 ELSE 0 END) AS Delivered,\n       SUM(CASE WHEN OrderStatus = 'Shipped'   THEN 1 ELSE 0 END) AS Shipped,\n       SUM(CASE WHEN Sales > 30 THEN Sales ELSE 0 END)           AS HighSales\nFROM Sales.Orders\nGROUP BY CustomerID;","pg":"COUNT(*) FILTER (WHERE order_status = 'Delivered') AS delivered"},{"n":"Категорії через CASE","use":"Перша істинна умова виграє — найвужчу пиши першою.","code":"SELECT Category, SUM(Sales) AS TotalSales\nFROM (\n  SELECT Sales,\n         CASE WHEN Sales > 50 THEN 'High'\n              WHEN Sales > 20 THEN 'Medium'\n              ELSE 'Low' END AS Category\n  FROM Sales.Orders\n) t\nGROUP BY Category\nORDER BY TotalSales DESC;"},{"n":"Частка від загального","use":"CAST у FLOAT, інакше INT / INT відріже дріб.","code":"SELECT OrderID, Sales,\n       ROUND(CAST(Sales AS FLOAT) / SUM(Sales) OVER () * 100, 2) AS PctOfTotal\nFROM Sales.Orders;","pg":"ROUND(sales * 100.0 / SUM(sales) OVER (), 2)"},{"n":"Частка всередині групи","use":"Агрегат поверх агрегату у вікні.","code":"SELECT p.Category, p.Product,\n       SUM(o.Sales) AS Revenue,\n       ROUND(CAST(SUM(o.Sales) AS FLOAT)\n             / SUM(SUM(o.Sales)) OVER (PARTITION BY p.Category) * 100, 1) AS PctInCategory\nFROM Sales.Orders o\nJOIN Sales.Products p ON p.ProductID = o.ProductID\nGROUP BY p.Category, p.Product;"},{"n":"Порівняння з середнім","use":"Хто вище, хто нижче середнього — без двох запитів.","code":"SELECT EmployeeID, FirstName, Salary,\n       CASE WHEN Salary > AVG(Salary) OVER () THEN 'Above Average'\n            WHEN Salary < AVG(Salary) OVER () THEN 'Below Average'\n            ELSE 'Average' END AS Status\nFROM Sales.Employees;"},{"n":"Передагрегована таблиця для звітів","use":"Важкий підсумок рахуємо раз і зберігаємо.","code":"SELECT DATETRUNC(month, OrderDate) AS OrderMonth,\n       SUM(Sales) AS TotalSales\nINTO Sales.SalesSummary\nFROM Sales.Orders\nGROUP BY DATETRUNC(month, OrderDate);","pg":"CREATE TABLE sales_summary AS\nSELECT DATE_TRUNC('month', order_date) AS month, SUM(sales) AS total_sales\nFROM orders GROUP BY 1;"}]},
-{"id":"join","name":"JOIN і пошук пар","desc":"Зібрати дані з кількох таблиць, знайти записи з парою і без.","items":[{"n":"JOIN кількох таблиць","use":"Головна таблиця — факт (Orders), довідники підтягуємо LEFT JOIN.","code":"SELECT o.OrderID, o.Sales,\n       c.FirstName AS Customer,\n       p.Product,\n       e.FirstName AS SalesPerson\nFROM Sales.Orders AS o\nLEFT JOIN Sales.Customers AS c ON o.CustomerID = c.CustomerID\nLEFT JOIN Sales.Products  AS p ON o.ProductID = p.ProductID\nLEFT JOIN Sales.Employees AS e ON o.SalesPersonID = e.EmployeeID;"},{"n":"Усі клієнти + кількість замовлень (навіть 0)","use":"COUNT по колонці правої таблиці, не COUNT(*).","code":"SELECT c.CustomerID, c.FirstName,\n       COUNT(o.OrderID) AS Orders\nFROM Sales.Customers c\nLEFT JOIN Sales.Orders o ON o.CustomerID = c.CustomerID\nGROUP BY c.CustomerID, c.FirstName\nORDER BY Orders DESC;"},{"n":"Записи без пари (NOT EXISTS)","use":"Клієнти без замовлень. Безпечніше за NOT IN, коли є NULL.","code":"SELECT c.*\nFROM Sales.Customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM Sales.Orders o\n  WHERE o.CustomerID = c.CustomerID\n);"},{"n":"Записи без пари (LEFT ANTI JOIN)","use":"Той самий результат через JOIN.","code":"SELECT c.*\nFROM Sales.Customers c\nLEFT JOIN Sales.Orders o ON o.CustomerID = c.CustomerID\nWHERE o.CustomerID IS NULL;"},{"n":"Без пари з обох боків (FULL ANTI JOIN)","use":"Клієнти без замовлень і замовлення без клієнтів.","code":"SELECT c.CustomerID, o.OrderID\nFROM Sales.Customers c\nFULL JOIN Sales.Orders o ON c.CustomerID = o.CustomerID\nWHERE c.CustomerID IS NULL OR o.CustomerID IS NULL;"},{"n":"Є пара (EXISTS)","use":"Замовлення клієнтів з Німеччини.","code":"SELECT o.*\nFROM Sales.Orders o\nWHERE EXISTS (\n  SELECT 1 FROM Sales.Customers c\n  WHERE c.CustomerID = o.CustomerID\n    AND c.Country = 'Germany'\n);"},{"n":"Фільтр правої таблиці в LEFT JOIN","use":"Умова в ON зберігає всі рядки зліва; у WHERE LEFT стане INNER.","code":"SELECT c.CustomerID, COUNT(o.OrderID) AS DeliveredOrders\nFROM Sales.Customers c\nLEFT JOIN Sales.Orders o\n  ON o.CustomerID = c.CustomerID\n AND o.OrderStatus = 'Delivered'\nGROUP BY c.CustomerID;"},{"n":"Об'єднати таблиці з міткою джерела","use":"Поточні й архівні замовлення в одному звіті.","code":"SELECT 'Orders' AS SourceTable, OrderID, OrderDate, Sales\nFROM Sales.Orders\nUNION ALL\nSELECT 'OrdersArchive', OrderID, OrderDate, Sales\nFROM Sales.OrdersArchive\nORDER BY OrderID;"},{"n":"Різниця / перетин двох наборів","use":"Хто з співробітників не є клієнтом і хто є.","code":"SELECT FirstName, LastName FROM Sales.Employees\nEXCEPT\nSELECT FirstName, LastName FROM Sales.Customers;\n\nSELECT FirstName, LastName FROM Sales.Employees\nINTERSECT\nSELECT FirstName, LastName FROM Sales.Customers;"}]},
-{"id":"dups","name":"Дублікати","desc":"Знайти, показати, лишити один, видалити.","items":[{"n":"Знайти дубльовані ключі","use":"","code":"SELECT OrderID, COUNT(*) AS Cnt\nFROM Sales.OrdersArchive\nGROUP BY OrderID\nHAVING COUNT(*) > 1;"},{"n":"Показати всі рядки-дублікати","use":"Віконний COUNT не згортає рядки — видно кожен дубль.","code":"SELECT *\nFROM (\n  SELECT *, COUNT(*) OVER (PARTITION BY OrderID) AS DupCnt\n  FROM Sales.OrdersArchive\n) t\nWHERE DupCnt > 1;"},{"n":"Залишити найсвіжіший запис","use":"Чистий результат без дублікатів (SELECT, нічого не видаляє).","code":"SELECT *\nFROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY OrderID\n                               ORDER BY CreationTime DESC) AS rn\n  FROM Sales.OrdersArchive\n) t\nWHERE rn = 1;"},{"n":"Видалити дублікати","use":"SQL Server дозволяє DELETE через CTE. Спершу ROLLBACK, переконайся — потім COMMIT.","code":"BEGIN TRANSACTION;\nWITH d AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY OrderID\n                               ORDER BY CreationTime DESC) AS rn\n  FROM Sales.OrdersArchive\n)\nDELETE FROM d WHERE rn > 1;\nROLLBACK;  -- заміни на COMMIT","pg":"DELETE FROM orders_archive\nWHERE ctid IN (\n  SELECT ctid FROM (\n    SELECT ctid, ROW_NUMBER() OVER (PARTITION BY order_id\n                                    ORDER BY creation_time DESC) AS rn\n    FROM orders_archive) x\n  WHERE rn > 1);"}]},
-{"id":"rank","name":"Ранжування і Top-N","desc":"Найкращі в кожній групі, останній запис, рейтинги, сегменти.","items":[{"n":"Top-N у кожній групі","use":"Найбільший продаж кожного продукту; rn <= N — N найкращих.","code":"SELECT *\nFROM (\n  SELECT OrderID, ProductID, Sales,\n         ROW_NUMBER() OVER (PARTITION BY ProductID\n                            ORDER BY Sales DESC) AS rn\n  FROM Sales.Orders\n) t\nWHERE rn <= 2;"},{"n":"Останній запис по ключу","use":"Останнє замовлення кожного клієнта.","code":"SELECT *\nFROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY CustomerID\n                               ORDER BY OrderDate DESC) AS rn\n  FROM Sales.Orders\n) t\nWHERE rn = 1;","pg":"SELECT DISTINCT ON (customer_id) *\nFROM orders\nORDER BY customer_id, order_date DESC;"},{"n":"Рейтинг після GROUP BY","use":"Клієнти за сумою продажів. RANK — з пропусками після нічиїх, DENSE_RANK — без.","code":"SELECT CustomerID,\n       SUM(Sales) AS TotalSales,\n       RANK()       OVER (ORDER BY SUM(Sales) DESC) AS Rnk,\n       DENSE_RANK() OVER (ORDER BY SUM(Sales) DESC) AS DenseRnk\nFROM Sales.Orders\nGROUP BY CustomerID;"},{"n":"Bottom-N","use":"Два клієнти з найменшими продажами.","code":"SELECT *\nFROM (\n  SELECT CustomerID, SUM(Sales) AS TotalSales,\n         ROW_NUMBER() OVER (ORDER BY SUM(Sales)) AS rn\n  FROM Sales.Orders\n  GROUP BY CustomerID\n) t\nWHERE rn <= 2;"},{"n":"Топ X% за значенням","use":"Продукти у верхніх 40% за ціною.","code":"SELECT *\nFROM (\n  SELECT Product, Price,\n         CUME_DIST() OVER (ORDER BY Price DESC) AS DistRank\n  FROM Sales.Products\n) t\nWHERE DistRank <= 0.4;"},{"n":"Сегменти на рівні групи","use":"Ділимо замовлення на High / Medium / Low третини.","code":"SELECT OrderID, Sales,\n       CASE NTILE(3) OVER (ORDER BY Sales DESC)\n            WHEN 1 THEN 'High'\n            WHEN 2 THEN 'Medium'\n            ELSE 'Low' END AS Segment\nFROM Sales.Orders;"},{"n":"Порядковий ID для рядків","use":"Нумерація таблиці без ключа.","code":"SELECT ROW_NUMBER() OVER (ORDER BY OrderID, OrderDate) AS UniqueID, *\nFROM Sales.OrdersArchive;"}]},
-{"id":"time","name":"Аналітика в часі","desc":"Наростаючі підсумки, ковзні середні, зміни між періодами, серії й когорти.","items":[{"n":"Running total","use":"Наростаюча сума від першого рядка до поточного.","code":"SELECT OrderDate, Sales,\n       SUM(Sales) OVER (ORDER BY OrderDate\n                        ROWS UNBOUNDED PRECEDING) AS RunningTotal\nFROM Sales.Orders;"},{"n":"Ковзне середнє","use":"За 3 рядки: 2 попередні + поточний. Для 7 днів — 6 PRECEDING.","code":"SELECT OrderDate, Sales,\n       AVG(Sales) OVER (ORDER BY OrderDate\n                        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS MovingAvg3\nFROM Sales.Orders;"},{"n":"Month-over-Month у %","use":"NULLIF захищає від ділення на нуль.","code":"WITH m AS (\n  SELECT DATETRUNC(month, OrderDate) AS OrderMonth,\n         SUM(Sales) AS MonthSales\n  FROM Sales.Orders\n  GROUP BY DATETRUNC(month, OrderDate)\n)\nSELECT OrderMonth, MonthSales,\n       LAG(MonthSales) OVER (ORDER BY OrderMonth) AS PrevMonth,\n       ROUND(CAST(MonthSales - LAG(MonthSales) OVER (ORDER BY OrderMonth) AS FLOAT)\n             / NULLIF(LAG(MonthSales) OVER (ORDER BY OrderMonth), 0) * 100, 1) AS MoM_Perc\nFROM m\nORDER BY OrderMonth;","pg":"-- DATE_TRUNC('month', order_date) замість DATETRUNC; * 100.0 замість CAST"},{"n":"Year-over-Year","use":"Для помісячних даних рік тому = 12 рядків назад.","code":"LAG(MonthSales, 12) OVER (ORDER BY OrderMonth) AS SameMonthLastYear"},{"n":"Лояльність: дні між замовленнями","use":"Хто купує найчастіше; клієнти з одним замовленням ідуть у кінець.","code":"SELECT CustomerID,\n       AVG(DaysUntilNext) AS AvgDays,\n       RANK() OVER (ORDER BY COALESCE(AVG(DaysUntilNext), 999999)) AS RankAvg\nFROM (\n  SELECT CustomerID,\n         DATEDIFF(day, OrderDate,\n                  LEAD(OrderDate) OVER (PARTITION BY CustomerID ORDER BY OrderDate)) AS DaysUntilNext\n  FROM Sales.Orders\n) t\nGROUP BY CustomerID;"},{"n":"Мін / макс у групі поруч з рядком","use":"Різниця між продажем і найменшим продажем продукту.","code":"SELECT OrderID, ProductID, Sales,\n       FIRST_VALUE(Sales) OVER (PARTITION BY ProductID ORDER BY Sales) AS Lowest,\n       LAST_VALUE(Sales)  OVER (PARTITION BY ProductID ORDER BY Sales\n                                ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS Highest,\n       Sales - FIRST_VALUE(Sales) OVER (PARTITION BY ProductID ORDER BY Sales) AS DiffFromLowest\nFROM Sales.Orders;"},{"n":"Серії днів поспіль (gaps & islands)","use":"Дата мінус номер рядка стала, поки дні йдуть підряд — це ключ серії.","code":"WITH days AS (\n  SELECT DISTINCT CustomerID, CAST(OrderDate AS DATE) AS d\n  FROM Sales.Orders\n), grp AS (\n  SELECT CustomerID, d,\n         DATEADD(day, -ROW_NUMBER() OVER (PARTITION BY CustomerID ORDER BY d), d) AS island\n  FROM days\n)\nSELECT CustomerID, MIN(d) AS StreakStart, MAX(d) AS StreakEnd, COUNT(*) AS StreakDays\nFROM grp\nGROUP BY CustomerID, island;","pg":"d - (ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY d))::int AS island"},{"n":"Сесії: новий сеанс після 30 хв тиші","use":"Позначаємо початок сесії, наростаюча сума дає її номер.","code":"WITH marked AS (\n  SELECT UserID, EventTime,\n         CASE WHEN DATEDIFF(minute,\n                    LAG(EventTime) OVER (PARTITION BY UserID ORDER BY EventTime),\n                    EventTime) <= 30\n              THEN 0 ELSE 1 END AS IsNew\n  FROM Events\n)\nSELECT UserID, EventTime,\n       SUM(IsNew) OVER (PARTITION BY UserID ORDER BY EventTime\n                        ROWS UNBOUNDED PRECEDING) AS SessionID\nFROM marked;","pg":"CASE WHEN event_time - LAG(event_time) OVER (…) <= INTERVAL '30 minutes' THEN 0 ELSE 1 END"},{"n":"Когорти: retention по місяцях","use":"Когорта — місяць першої покупки; month_n — скільки місяців минуло.","code":"WITH first_order AS (\n  SELECT CustomerID, DATETRUNC(month, MIN(OrderDate)) AS Cohort\n  FROM Sales.Orders GROUP BY CustomerID\n), activity AS (\n  SELECT DISTINCT CustomerID, DATETRUNC(month, OrderDate) AS ActiveMonth\n  FROM Sales.Orders\n), cohort AS (\n  SELECT f.Cohort,\n         DATEDIFF(month, f.Cohort, a.ActiveMonth) AS MonthN,\n         COUNT(DISTINCT a.CustomerID) AS Active\n  FROM first_order f\n  JOIN activity a ON a.CustomerID = f.CustomerID\n  GROUP BY f.Cohort, DATEDIFF(month, f.Cohort, a.ActiveMonth)\n)\nSELECT *, ROUND(CAST(Active AS FLOAT)\n       / FIRST_VALUE(Active) OVER (PARTITION BY Cohort ORDER BY MonthN) * 100, 1) AS RetentionPct\nFROM cohort\nORDER BY Cohort, MonthN;"}]},
-{"id":"null","name":"NULL і очищення","desc":"Замінити, прибрати, безпечно порахувати.","items":[{"n":"Замінити NULL значенням","use":"COALESCE — стандарт; ISNULL — лише SQL Server.","code":"SELECT CustomerID,\n       COALESCE(Score, 0) AS Score,\n       FirstName + ' ' + COALESCE(LastName, '') AS FullName\nFROM Sales.Customers;","pg":"first_name || ' ' || COALESCE(last_name, '')"},{"n":"Порожнє і пробіли → 'unknown'","use":"Одна політика для NULL, '' і '   '.","code":"SELECT COALESCE(NULLIF(TRIM(Category), ''), 'unknown') AS Category\nFROM Sales.Products;"},{"n":"Безпечне ділення","use":"NULL замість помилки ділення на нуль.","code":"SELECT OrderID, Sales / NULLIF(Quantity, 0) AS Price\nFROM Sales.Orders;"},{"n":"NULL в кінці сортування","use":"","code":"SELECT CustomerID, Score\nFROM Sales.Customers\nORDER BY CASE WHEN Score IS NULL THEN 1 ELSE 0 END, Score;","pg":"ORDER BY score NULLS LAST"},{"n":"Знайти зайві пробіли","use":"Імена з пробілами на початку чи в кінці.","code":"SELECT FirstName\nFROM Sales.Customers\nWHERE LEN(FirstName) != LEN(TRIM(FirstName));","pg":"WHERE first_name <> TRIM(first_name)"},{"n":"Середнє з NULL як 0","use":"AVG пропускає NULL — результат відрізняється.","code":"SELECT AVG(Score)              AS AvgWithoutNull,\n       AVG(COALESCE(Score, 0)) AS AvgNullAsZero\nFROM Sales.Customers;"}]},
-{"id":"dml","name":"Зміни даних","desc":"Вставка, оновлення, видалення, UPSERT, інкремент.","items":[{"n":"Безпечна зміна в транзакції","use":"Спершу SELECT з тим самим WHERE, потім зміна, потім COMMIT або ROLLBACK.","code":"BEGIN TRANSACTION;\n\nSELECT * FROM Sales.Customers WHERE Score IS NULL;  -- що зачепиш\n\nUPDATE Sales.Customers\nSET Score = 0\nWHERE Score IS NULL;\n\nCOMMIT;  -- або ROLLBACK","pg":"BEGIN; … COMMIT;"},{"n":"Вставка кількох рядків","use":"","code":"INSERT INTO Sales.Customers (CustomerID, FirstName, LastName, Country, Score)\nVALUES (6, 'Anna', 'Adams', 'USA', NULL),\n       (7, 'Sam',  'Lee',   NULL,  100);"},{"n":"Скопіювати в архів / snapshot","use":"INSERT … SELECT у наявну таблицю або SELECT INTO у нову.","code":"INSERT INTO Sales.OrdersArchive\nSELECT * FROM Sales.Orders\nWHERE OrderStatus = 'Delivered';\n\nSELECT * INTO Sales.Orders_Snapshot_20251218\nFROM Sales.Orders;","pg":"CREATE TABLE orders_snapshot AS SELECT * FROM orders;"},{"n":"UPSERT через MERGE","use":"Є ключ — оновити, немає — вставити.","code":"MERGE INTO Sales.Customers AS t\nUSING stg_customers AS s\n  ON t.CustomerID = s.CustomerID\nWHEN MATCHED THEN\n  UPDATE SET t.Country = s.Country, t.Score = s.Score\nWHEN NOT MATCHED THEN\n  INSERT (CustomerID, FirstName, Country, Score)\n  VALUES (s.CustomerID, s.FirstName, s.Country, s.Score);","pg":"INSERT INTO customers (customer_id, first_name, country, score)\nSELECT customer_id, first_name, country, score FROM stg_customers\nON CONFLICT (customer_id) DO UPDATE\nSET country = EXCLUDED.country, score = EXCLUDED.score;"},{"n":"Інкремент по watermark","use":"Беремо лише нове, потім зсуваємо позначку.","code":"DECLARE @wm DATETIME2 = (SELECT LastLoadedAt FROM etl_watermarks\n                         WHERE TableName = 'Orders');\n\nINSERT INTO dwh.Orders\nSELECT * FROM stg.Orders\nWHERE CreationTime > @wm;\n\nUPDATE etl_watermarks\nSET LastLoadedAt = (SELECT MAX(CreationTime) FROM stg.Orders)\nWHERE TableName = 'Orders';"},{"n":"Staging через temp table","use":"Копія → чистка → завантаження.","code":"SELECT * INTO #Orders FROM Sales.Orders;\n\nDELETE FROM #Orders WHERE OrderStatus = 'Delivered';\n\nSELECT * INTO Sales.OrdersTest FROM #Orders;","pg":"CREATE TEMP TABLE tmp_orders AS SELECT * FROM orders;"},{"n":"Повне перезавантаження","use":"Full load: очистити й залити заново.","code":"TRUNCATE TABLE dwh.Customers;\n\nINSERT INTO dwh.Customers (CustomerID, FirstName, Country, Score)\nSELECT CAST(CustomerID AS INT),\n       TRIM(FirstName),\n       COALESCE(NULLIF(TRIM(Country), ''), 'n/a'),\n       COALESCE(Score, 0)\nFROM stg.Customers;"}]},
-{"id":"tree","name":"Ієрархії і рекурсія","desc":"Дерева, рівні, послідовності.","items":[{"n":"Дерево: менеджер → підлеглі","use":"Anchor — корінь, рекурсивна частина приєднує дітей.","code":"WITH Hierarchy AS (\n  SELECT EmployeeID, FirstName, ManagerID, 1 AS Level\n  FROM Sales.Employees\n  WHERE ManagerID IS NULL\n  UNION ALL\n  SELECT e.EmployeeID, e.FirstName, e.ManagerID, h.Level + 1\n  FROM Sales.Employees e\n  INNER JOIN Hierarchy h ON e.ManagerID = h.EmployeeID\n)\nSELECT * FROM Hierarchy;","pg":"WITH RECURSIVE hierarchy AS (…)"},{"n":"Шлях у дереві","use":"Повний ланцюжок «директор > менеджер > співробітник».","code":"WITH Hierarchy AS (\n  SELECT EmployeeID, ManagerID,\n         CAST(FirstName AS VARCHAR(500)) AS Path\n  FROM Sales.Employees WHERE ManagerID IS NULL\n  UNION ALL\n  SELECT e.EmployeeID, e.ManagerID,\n         CAST(h.Path + ' > ' + e.FirstName AS VARCHAR(500))\n  FROM Sales.Employees e\n  JOIN Hierarchy h ON e.ManagerID = h.EmployeeID\n)\nSELECT * FROM Hierarchy ORDER BY Path;","pg":"h.path || ' > ' || e.first_name"},{"n":"Послідовність чисел","use":"Генератор рядків; понад 100 рівнів — MAXRECURSION.","code":"WITH Series AS (\n  SELECT 1 AS n\n  UNION ALL\n  SELECT n + 1 FROM Series WHERE n < 1000\n)\nSELECT * FROM Series\nOPTION (MAXRECURSION 5000);","pg":"SELECT generate_series(1, 1000) AS n;"}]},
-{"id":"dq","name":"Якість даних","desc":"Перевірки після кожного завантаження: failed_rows має бути 0.","items":[{"n":"Пакет перевірок","use":"Кожен рядок результату — одна перевірка.","code":"SELECT 'not_null: Customers.Country' AS CheckName, COUNT(*) AS FailedRows\nFROM Sales.Customers WHERE Country IS NULL\nUNION ALL\nSELECT 'unique: Orders.OrderID', COUNT(*)\nFROM (SELECT OrderID FROM Sales.Orders\n      GROUP BY OrderID HAVING COUNT(*) > 1) d\nUNION ALL\nSELECT 'accepted_values: OrderStatus', COUNT(*)\nFROM Sales.Orders WHERE OrderStatus NOT IN ('Delivered', 'Shipped')\nUNION ALL\nSELECT 'positive: Orders.Sales', COUNT(*)\nFROM Sales.Orders WHERE Sales <= 0;"},{"n":"Orphans: посилання в нікуди","use":"Замовлення з неіснуючим продуктом.","code":"SELECT o.*\nFROM Sales.Orders o\nWHERE o.ProductID IS NOT NULL\n  AND NOT EXISTS (SELECT 1 FROM Sales.Products p\n                  WHERE p.ProductID = o.ProductID);"},{"n":"Reconciliation: source vs target","use":"Кількість і сума мають збігатися.","code":"SELECT 'source' AS Side, COUNT(*) AS RowsCnt, SUM(Sales) AS Total\nFROM stg.Orders\nUNION ALL\nSELECT 'target', COUNT(*), SUM(Sales)\nFROM dwh.Orders;"},{"n":"Що загубилося при завантаженні","use":"Рядки джерела, яких немає в цілі.","code":"SELECT OrderID FROM stg.Orders\nEXCEPT\nSELECT OrderID FROM dwh.Orders;"}]},
-{"id":"objects","name":"Об'єкти БД","desc":"View, процедура, тригер, індекс — заготовки для створення.","items":[{"n":"View зі звітом","use":"Перестворити, якщо вже існує.","code":"IF OBJECT_ID('Sales.V_Monthly_Summary', 'V') IS NOT NULL\n  DROP VIEW Sales.V_Monthly_Summary;\nGO\nCREATE VIEW Sales.V_Monthly_Summary AS\nSELECT DATETRUNC(month, OrderDate) AS OrderMonth,\n       SUM(Sales) AS TotalSales,\n       COUNT(OrderID) AS TotalOrders\nFROM Sales.Orders\nGROUP BY DATETRUNC(month, OrderDate);","pg":"CREATE OR REPLACE VIEW v_monthly_summary AS …"},{"n":"Процедура з параметром і обробкою помилок","use":"","code":"CREATE OR ALTER PROCEDURE GetCustomerSummary\n  @Country NVARCHAR(50) = 'USA'\nAS\nBEGIN\n  BEGIN TRY\n    SELECT COUNT(*) AS TotalCustomers, AVG(Score) AS AvgScore\n    FROM Sales.Customers\n    WHERE Country = @Country;\n  END TRY\n  BEGIN CATCH\n    PRINT('Error: ' + ERROR_MESSAGE());\n  END CATCH\nEND\nGO\nEXEC GetCustomerSummary @Country = 'Germany';"},{"n":"Тригер-лог на вставку","use":"","code":"CREATE TRIGGER trg_AfterInsertEmployee ON Sales.Employees\nAFTER INSERT\nAS\nBEGIN\n  INSERT INTO Sales.EmployeeLogs (EmployeeID, LogMessage, LogDate)\n  SELECT EmployeeID,\n         'New Employee Added = ' + CAST(EmployeeID AS VARCHAR),\n         GETDATE()\n  FROM INSERTED;\nEND;"},{"n":"Індекс під фільтр і JOIN","use":"Composite: рівність — першою колонкою.","code":"CREATE NONCLUSTERED INDEX IX_Orders_CustomerID\nON Sales.Orders (CustomerID);\n\nCREATE INDEX IX_Customers_Country_Score\nON Sales.Customers (Country, Score);","pg":"CREATE INDEX ix_orders_customer_id ON orders (customer_id);"}]}
+ {
+  "id": "select",
+  "name": "Вибірка і фільтри",
+  "desc": "Подивитися дані, взяти частину, відфільтрувати.",
+  "items": [
+   {
+    "n": "Перші N рядків для огляду",
+    "use": "Швидко глянути на таблицю, не тягнучи всі дані.",
+    "code": "SELECT TOP 10 OrderID, OrderDate, Sales\nFROM Sales.Orders\nORDER BY OrderDate DESC;",
+    "pg": "SELECT order_id, order_date, sales\nFROM orders\nORDER BY order_date DESC\nLIMIT 10;"
+   },
+   {
+    "n": "Пагінація",
+    "use": "Третя сторінка по 20 рядків. Без ORDER BY порядок не гарантований.",
+    "code": "SELECT OrderID, OrderDate, Sales\nFROM Sales.Orders\nORDER BY OrderID\nOFFSET 40 ROWS FETCH NEXT 20 ROWS ONLY;",
+    "pg": "SELECT order_id, order_date, sales\nFROM orders\nORDER BY order_id\nLIMIT 20 OFFSET 40;"
+   },
+   {
+    "n": "Унікальні значення",
+    "use": "Які країни / статуси взагалі є в даних.",
+    "code": "SELECT DISTINCT Country\nFROM Sales.Customers\nORDER BY Country;"
+   },
+   {
+    "n": "Кілька умов одночасно",
+    "use": "Дужки навколо OR обов'язкові: AND сильніший.",
+    "code": "SELECT *\nFROM Sales.Orders\nWHERE OrderStatus IN ('Shipped', 'Delivered')\n  AND Sales BETWEEN 20 AND 100\n  AND (ShipAddress LIKE '%St.%' OR BillAddress IS NULL);"
+   },
+   {
+    "n": "Пошук тексту",
+    "use": "'Gold%' шукає з початку рядка й може йти по індексу, '%gold%' переглядає всю таблицю.",
+    "code": "SELECT * FROM Sales.Customers WHERE LastName LIKE 'Gold%';  -- починається\nSELECT * FROM Sales.Customers WHERE LastName LIKE '%er';    -- закінчується\nSELECT * FROM Sales.Customers WHERE FirstName LIKE '__r%';  -- r на 3-й позиції",
+    "pg": "-- без урахування регістру\nSELECT * FROM customers WHERE last_name ILIKE 'gold%';"
+   },
+   {
+    "n": "Найбільші / найменші значення",
+    "use": "Top-3 за балами; WITH TIES додає рядки з таким самим значенням.",
+    "code": "SELECT TOP 3 WITH TIES *\nFROM Sales.Customers\nORDER BY Score DESC;",
+    "pg": "SELECT *\nFROM customers\nORDER BY score DESC\nFETCH FIRST 3 ROWS WITH TIES;"
+   }
+  ],
+  "topic": "sql-05"
+ },
+ {
+  "id": "dates",
+  "name": "Дати",
+  "desc": "Періоди, різниця між датами, календар без пропусків.",
+  "items": [
+   {
+    "n": "Діапазон дат [start, end)",
+    "use": "Головний патерн фільтра по датах: працює індекс, нічого не губиться після 00:00.",
+    "code": "SELECT *\nFROM Sales.Orders\nWHERE OrderDate >= '2025-01-01'\n  AND OrderDate <  '2026-01-01';",
+    "pg": "SELECT *\nFROM orders\nWHERE order_date >= '2025-01-01'\n  AND order_date <  '2026-01-01';"
+   },
+   {
+    "n": "Останні N днів",
+    "use": "",
+    "code": "SELECT *\nFROM Sales.Orders\nWHERE OrderDate >= DATEADD(day, -30, CAST(GETDATE() AS DATE));",
+    "pg": "SELECT *\nFROM orders\nWHERE order_date >= CURRENT_DATE - INTERVAL '30 days';"
+   },
+   {
+    "n": "Поточний місяць",
+    "use": "",
+    "code": "SELECT *\nFROM Sales.Orders\nWHERE OrderDate >= DATETRUNC(month, GETDATE())\n  AND OrderDate <  DATEADD(month, 1, DATETRUNC(month, GETDATE()));",
+    "pg": "SELECT *\nFROM orders\nWHERE order_date >= DATE_TRUNC('month', CURRENT_DATE)\n  AND order_date <  DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month';"
+   },
+   {
+    "n": "Метрики по місяцях",
+    "use": "Кількість і сума за кожен місяць.",
+    "code": "SELECT DATETRUNC(month, OrderDate) AS OrderMonth,\n       COUNT(*)   AS TotalOrders,\n       SUM(Sales) AS TotalSales\nFROM Sales.Orders\nGROUP BY DATETRUNC(month, OrderDate)\nORDER BY OrderMonth;",
+    "pg": "SELECT DATE_TRUNC('month', order_date)::date AS month,\n       COUNT(*), SUM(sales)\nFROM orders\nGROUP BY 1\nORDER BY 1;"
+   },
+   {
+    "n": "Різниця між датами",
+    "use": "Дні доставки, вік, середній час по місяцях.",
+    "code": "SELECT OrderID,\n       DATEDIFF(day, OrderDate, ShipDate) AS ShipDays\nFROM Sales.Orders;\n\nSELECT EmployeeID,\n       DATEDIFF(year, BirthDate, GETDATE()) AS Age\nFROM Sales.Employees;",
+    "pg": "SELECT order_id, ship_date - order_date AS ship_days\nFROM orders;\n\nSELECT employee_id, DATE_PART('year', AGE(birth_date)) AS age\nFROM employees;"
+   },
+   {
+    "n": "Дні від попередньої події",
+    "use": "Скільки днів минуло від попереднього замовлення клієнта.",
+    "code": "SELECT OrderID, CustomerID, OrderDate,\n       DATEDIFF(day,\n                LAG(OrderDate) OVER (PARTITION BY CustomerID ORDER BY OrderDate),\n                OrderDate) AS DaysSincePrev\nFROM Sales.Orders;",
+    "pg": "SELECT order_id, customer_id, order_date,\n       order_date - LAG(order_date) OVER (\n         PARTITION BY customer_id ORDER BY order_date) AS days_since_prev\nFROM orders;"
+   },
+   {
+    "n": "Календар без «дір»",
+    "use": "Дні без замовлень теж потрапляють у звіт з нулем.",
+    "code": "WITH Calendar AS (\n  SELECT CAST('2025-01-01' AS DATE) AS d\n  UNION ALL\n  SELECT DATEADD(day, 1, d) FROM Calendar WHERE d < '2025-03-31'\n)\nSELECT c.d,\n       COUNT(o.OrderID)          AS Orders,\n       COALESCE(SUM(o.Sales), 0) AS Sales\nFROM Calendar c\nLEFT JOIN Sales.Orders o ON o.OrderDate = c.d\nGROUP BY c.d\nORDER BY c.d\nOPTION (MAXRECURSION 400);",
+    "pg": "SELECT d::date AS day,\n       COUNT(o.order_id), COALESCE(SUM(o.sales), 0)\nFROM generate_series('2025-01-01'::date, '2025-03-31', INTERVAL '1 day') AS d\nLEFT JOIN orders o ON o.order_date = d::date\nGROUP BY d ORDER BY d;"
+   },
+   {
+    "n": "Перевірити, чи рядок є датою",
+    "use": "Перед CAST сирих даних зі staging.",
+    "code": "SELECT OrderDate,\n       CASE WHEN ISDATE(OrderDate) = 1\n            THEN CAST(OrderDate AS DATE)\n            ELSE NULL END AS CleanDate\nFROM stg_orders;",
+    "pg": "SELECT raw,\n       CASE WHEN pg_input_is_valid(raw, 'date') THEN raw::date END AS clean_date\nFROM (VALUES ('2025-08-20'), ('20.13.2025'), ('')) AS t(raw);"
+   }
+  ],
+  "topic": "sql-08"
+ },
+ {
+  "id": "agg",
+  "name": "Агрегація і сегменти",
+  "desc": "Підсумки, групи, частки, категорії.",
+  "items": [
+   {
+    "n": "Підсумки таблиці",
+    "use": "Перший запит при знайомстві з даними.",
+    "code": "SELECT COUNT(*)                   AS TotalOrders,\n       COUNT(DISTINCT CustomerID) AS Customers,\n       SUM(Sales)                 AS Revenue,\n       AVG(Sales)                 AS AvgCheck,\n       MIN(OrderDate)             AS FirstOrder,\n       MAX(OrderDate)             AS LastOrder\nFROM Sales.Orders;"
+   },
+   {
+    "n": "Метрики по групах + фільтр груп",
+    "use": "WHERE відбирає рядки до групування, HAVING відбирає вже готові групи.",
+    "code": "SELECT c.Country,\n       COUNT(*)     AS Orders,\n       SUM(o.Sales) AS Revenue\nFROM Sales.Orders o\nJOIN Sales.Customers c ON c.CustomerID = o.CustomerID\nWHERE o.OrderStatus = 'Delivered'\nGROUP BY c.Country\nHAVING SUM(o.Sales) > 50\nORDER BY Revenue DESC;"
+   },
+   {
+    "n": "Умовна агрегація (pivot)",
+    "use": "Статуси в окремих колонках.",
+    "code": "SELECT CustomerID,\n       COUNT(*) AS Total,\n       SUM(CASE WHEN OrderStatus = 'Delivered' THEN 1 ELSE 0 END) AS Delivered,\n       SUM(CASE WHEN OrderStatus = 'Shipped'   THEN 1 ELSE 0 END) AS Shipped,\n       SUM(CASE WHEN Sales > 30 THEN Sales ELSE 0 END)           AS HighSales\nFROM Sales.Orders\nGROUP BY CustomerID;",
+    "pg": "SELECT customer_id,\n       COUNT(*) FILTER (WHERE order_status = 'Delivered') AS delivered,\n       COUNT(*) FILTER (WHERE order_status = 'Shipped')   AS shipped\nFROM orders\nGROUP BY customer_id;"
+   },
+   {
+    "n": "Категорії через CASE",
+    "use": "Перша істинна умова виграє: найвужчу пиши першою.",
+    "code": "SELECT Category, SUM(Sales) AS TotalSales\nFROM (\n  SELECT Sales,\n         CASE WHEN Sales > 50 THEN 'High'\n              WHEN Sales > 20 THEN 'Medium'\n              ELSE 'Low' END AS Category\n  FROM Sales.Orders\n) t\nGROUP BY Category\nORDER BY TotalSales DESC;"
+   },
+   {
+    "n": "Частка від загального",
+    "use": "INT / INT відрізає дріб, тому множимо на 100.0 або приводимо тип.",
+    "code": "SELECT OrderID, Sales,\n       ROUND(CAST(Sales AS FLOAT) / SUM(Sales) OVER () * 100, 2) AS PctOfTotal\nFROM Sales.Orders;",
+    "pg": "SELECT order_id, sales,\n       ROUND(sales * 100.0 / SUM(sales) OVER (), 2) AS pct_of_total\nFROM orders;"
+   },
+   {
+    "n": "Частка всередині групи",
+    "use": "Агрегат поверх агрегату у вікні.",
+    "code": "SELECT p.Category, p.Product,\n       SUM(o.Sales) AS Revenue,\n       ROUND(CAST(SUM(o.Sales) AS FLOAT)\n             / SUM(SUM(o.Sales)) OVER (PARTITION BY p.Category) * 100, 1) AS PctInCategory\nFROM Sales.Orders o\nJOIN Sales.Products p ON p.ProductID = o.ProductID\nGROUP BY p.Category, p.Product;",
+    "pg": "SELECT p.category, p.product,\n       SUM(o.sales) AS revenue,\n       ROUND(SUM(o.sales) * 100.0\n             / SUM(SUM(o.sales)) OVER (PARTITION BY p.category), 1) AS pct_in_category\nFROM orders o\nJOIN products p ON p.product_id = o.product_id\nGROUP BY p.category, p.product;"
+   },
+   {
+    "n": "Порівняння з середнім",
+    "use": "Хто вище, а хто нижче середнього, без другого запиту.",
+    "code": "SELECT EmployeeID, FirstName, Salary,\n       CASE WHEN Salary > AVG(Salary) OVER () THEN 'Above Average'\n            WHEN Salary < AVG(Salary) OVER () THEN 'Below Average'\n            ELSE 'Average' END AS Status\nFROM Sales.Employees;"
+   },
+   {
+    "n": "Передагрегована таблиця для звітів",
+    "use": "Важкий підсумок рахуємо раз і зберігаємо.",
+    "code": "SELECT DATETRUNC(month, OrderDate) AS OrderMonth,\n       SUM(Sales) AS TotalSales\nINTO Sales.SalesSummary\nFROM Sales.Orders\nGROUP BY DATETRUNC(month, OrderDate);",
+    "pg": "CREATE TABLE sales_summary AS\nSELECT DATE_TRUNC('month', order_date) AS month, SUM(sales) AS total_sales\nFROM orders GROUP BY 1;"
+   }
+  ],
+  "topic": "sql-10"
+ },
+ {
+  "id": "join",
+  "name": "JOIN і пошук пар",
+  "desc": "Зібрати дані з кількох таблиць, знайти записи з парою і без.",
+  "items": [
+   {
+    "n": "JOIN кількох таблиць",
+    "use": "Головна таблиця: факт (Orders), довідники підтягуємо LEFT JOIN.",
+    "code": "SELECT o.OrderID, o.Sales,\n       c.FirstName AS Customer,\n       p.Product,\n       e.FirstName AS SalesPerson\nFROM Sales.Orders AS o\nLEFT JOIN Sales.Customers AS c ON o.CustomerID = c.CustomerID\nLEFT JOIN Sales.Products  AS p ON o.ProductID = p.ProductID\nLEFT JOIN Sales.Employees AS e ON o.SalesPersonID = e.EmployeeID;"
+   },
+   {
+    "n": "Усі клієнти + кількість замовлень (навіть 0)",
+    "use": "COUNT по колонці правої таблиці, не COUNT(*).",
+    "code": "SELECT c.CustomerID, c.FirstName,\n       COUNT(o.OrderID) AS Orders\nFROM Sales.Customers c\nLEFT JOIN Sales.Orders o ON o.CustomerID = c.CustomerID\nGROUP BY c.CustomerID, c.FirstName\nORDER BY Orders DESC;"
+   },
+   {
+    "n": "Записи без пари (NOT EXISTS)",
+    "use": "Клієнти без замовлень. Безпечніше за NOT IN, коли є NULL.",
+    "code": "SELECT c.*\nFROM Sales.Customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM Sales.Orders o\n  WHERE o.CustomerID = c.CustomerID\n);"
+   },
+   {
+    "n": "Записи без пари (LEFT ANTI JOIN)",
+    "use": "Той самий результат через JOIN.",
+    "code": "SELECT c.*\nFROM Sales.Customers c\nLEFT JOIN Sales.Orders o ON o.CustomerID = c.CustomerID\nWHERE o.CustomerID IS NULL;"
+   },
+   {
+    "n": "Без пари з обох боків (FULL ANTI JOIN)",
+    "use": "Клієнти без замовлень і замовлення без клієнтів.",
+    "code": "SELECT c.CustomerID, o.OrderID\nFROM Sales.Customers c\nFULL JOIN Sales.Orders o ON c.CustomerID = o.CustomerID\nWHERE c.CustomerID IS NULL OR o.CustomerID IS NULL;"
+   },
+   {
+    "n": "Є пара (EXISTS)",
+    "use": "Замовлення клієнтів з Німеччини.",
+    "code": "SELECT o.*\nFROM Sales.Orders o\nWHERE EXISTS (\n  SELECT 1 FROM Sales.Customers c\n  WHERE c.CustomerID = o.CustomerID\n    AND c.Country = 'Germany'\n);"
+   },
+   {
+    "n": "Фільтр правої таблиці в LEFT JOIN",
+    "use": "Умова в ON зберігає всі рядки зліва; у WHERE LEFT стане INNER.",
+    "code": "SELECT c.CustomerID, COUNT(o.OrderID) AS DeliveredOrders\nFROM Sales.Customers c\nLEFT JOIN Sales.Orders o\n  ON o.CustomerID = c.CustomerID\n AND o.OrderStatus = 'Delivered'\nGROUP BY c.CustomerID;"
+   },
+   {
+    "n": "Об'єднати таблиці з міткою джерела",
+    "use": "Поточні й архівні замовлення в одному звіті.",
+    "code": "SELECT 'Orders' AS SourceTable, OrderID, OrderDate, Sales\nFROM Sales.Orders\nUNION ALL\nSELECT 'OrdersArchive', OrderID, OrderDate, Sales\nFROM Sales.OrdersArchive\nORDER BY OrderID;"
+   },
+   {
+    "n": "Різниця / перетин двох наборів",
+    "use": "Хто з співробітників не є клієнтом і хто є.",
+    "code": "SELECT FirstName, LastName FROM Sales.Employees\nEXCEPT\nSELECT FirstName, LastName FROM Sales.Customers;\n\nSELECT FirstName, LastName FROM Sales.Employees\nINTERSECT\nSELECT FirstName, LastName FROM Sales.Customers;"
+   }
+  ],
+  "topic": "sql-06"
+ },
+ {
+  "id": "dups",
+  "name": "Дублікати",
+  "desc": "Знайти, показати, лишити один, видалити.",
+  "items": [
+   {
+    "n": "Знайти дубльовані ключі",
+    "use": "",
+    "code": "SELECT OrderID, COUNT(*) AS Cnt\nFROM Sales.OrdersArchive\nGROUP BY OrderID\nHAVING COUNT(*) > 1;"
+   },
+   {
+    "n": "Показати всі рядки-дублікати",
+    "use": "Віконний COUNT не згортає рядки: видно кожен дубль.",
+    "code": "SELECT *\nFROM (\n  SELECT *, COUNT(*) OVER (PARTITION BY OrderID) AS DupCnt\n  FROM Sales.OrdersArchive\n) t\nWHERE DupCnt > 1;"
+   },
+   {
+    "n": "Залишити найсвіжіший запис",
+    "use": "Чистий результат без дублікатів (SELECT, нічого не видаляє).",
+    "code": "SELECT *\nFROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY OrderID\n                               ORDER BY CreationTime DESC) AS rn\n  FROM Sales.OrdersArchive\n) t\nWHERE rn = 1;"
+   },
+   {
+    "n": "Видалити дублікати",
+    "use": "Лишає найновіший рядок кожного ключа. Спершу виконай у транзакції з ROLLBACK і перевір, що зникне.",
+    "code": "BEGIN TRANSACTION;\nWITH d AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY OrderID\n                               ORDER BY CreationTime DESC) AS rn\n  FROM Sales.OrdersArchive\n)\nDELETE FROM d WHERE rn > 1;\nROLLBACK;  -- заміни на COMMIT",
+    "pg": "DELETE FROM orders_archive\nWHERE ctid IN (\n  SELECT ctid FROM (\n    SELECT ctid, ROW_NUMBER() OVER (PARTITION BY order_id\n                                    ORDER BY creation_time DESC) AS rn\n    FROM orders_archive) x\n  WHERE rn > 1);"
+   }
+  ],
+  "topic": "sql-11"
+ },
+ {
+  "id": "rank",
+  "name": "Ранжування і Top-N",
+  "desc": "Найкращі в кожній групі, останній запис, рейтинги, сегменти.",
+  "items": [
+   {
+    "n": "Top-N у кожній групі",
+    "use": "Найбільший продаж кожного продукту; умова rn <= N лишає N найкращих.",
+    "code": "SELECT *\nFROM (\n  SELECT OrderID, ProductID, Sales,\n         ROW_NUMBER() OVER (PARTITION BY ProductID\n                            ORDER BY Sales DESC) AS rn\n  FROM Sales.Orders\n) t\nWHERE rn <= 2;"
+   },
+   {
+    "n": "Останній запис по ключу",
+    "use": "Останнє замовлення кожного клієнта.",
+    "code": "SELECT *\nFROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY CustomerID\n                               ORDER BY OrderDate DESC) AS rn\n  FROM Sales.Orders\n) t\nWHERE rn = 1;",
+    "pg": "SELECT DISTINCT ON (customer_id) *\nFROM orders\nORDER BY customer_id, order_date DESC;"
+   },
+   {
+    "n": "Рейтинг після GROUP BY",
+    "use": "Клієнти за сумою продажів. RANK після нічиєї пропускає номери, DENSE_RANK ні.",
+    "code": "SELECT CustomerID,\n       SUM(Sales) AS TotalSales,\n       RANK()       OVER (ORDER BY SUM(Sales) DESC) AS Rnk,\n       DENSE_RANK() OVER (ORDER BY SUM(Sales) DESC) AS DenseRnk\nFROM Sales.Orders\nGROUP BY CustomerID;"
+   },
+   {
+    "n": "Bottom-N",
+    "use": "Два клієнти з найменшими продажами.",
+    "code": "SELECT *\nFROM (\n  SELECT CustomerID, SUM(Sales) AS TotalSales,\n         ROW_NUMBER() OVER (ORDER BY SUM(Sales)) AS rn\n  FROM Sales.Orders\n  GROUP BY CustomerID\n) t\nWHERE rn <= 2;"
+   },
+   {
+    "n": "Топ X% за значенням",
+    "use": "Продукти у верхніх 40% за ціною.",
+    "code": "SELECT *\nFROM (\n  SELECT Product, Price,\n         CUME_DIST() OVER (ORDER BY Price DESC) AS DistRank\n  FROM Sales.Products\n) t\nWHERE DistRank <= 0.4;"
+   },
+   {
+    "n": "Сегменти на рівні групи",
+    "use": "Ділимо замовлення на High / Medium / Low третини.",
+    "code": "SELECT OrderID, Sales,\n       CASE NTILE(3) OVER (ORDER BY Sales DESC)\n            WHEN 1 THEN 'High'\n            WHEN 2 THEN 'Medium'\n            ELSE 'Low' END AS Segment\nFROM Sales.Orders;"
+   },
+   {
+    "n": "Порядковий ID для рядків",
+    "use": "Нумерація таблиці без ключа.",
+    "code": "SELECT ROW_NUMBER() OVER (ORDER BY OrderID, OrderDate) AS UniqueID, *\nFROM Sales.OrdersArchive;"
+   }
+  ],
+  "topic": "sql-11"
+ },
+ {
+  "id": "time",
+  "name": "Аналітика в часі",
+  "desc": "Наростаючі підсумки, ковзні середні, зміни між періодами, серії й когорти.",
+  "items": [
+   {
+    "n": "Running total",
+    "use": "Наростаюча сума від першого рядка до поточного.",
+    "code": "SELECT OrderDate, Sales,\n       SUM(Sales) OVER (ORDER BY OrderDate\n                        ROWS UNBOUNDED PRECEDING) AS RunningTotal\nFROM Sales.Orders;"
+   },
+   {
+    "n": "Ковзне середнє",
+    "use": "За 3 рядки: 2 попередні + поточний. Для 7 рядків пиши 6 PRECEDING.",
+    "code": "SELECT OrderDate, Sales,\n       AVG(Sales) OVER (ORDER BY OrderDate\n                        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS MovingAvg3\nFROM Sales.Orders;"
+   },
+   {
+    "n": "Month-over-Month у %",
+    "use": "NULLIF захищає від ділення на нуль.",
+    "code": "WITH m AS (\n  SELECT DATETRUNC(month, OrderDate) AS OrderMonth,\n         SUM(Sales) AS MonthSales\n  FROM Sales.Orders\n  GROUP BY DATETRUNC(month, OrderDate)\n)\nSELECT OrderMonth, MonthSales,\n       LAG(MonthSales) OVER (ORDER BY OrderMonth) AS PrevMonth,\n       ROUND(CAST(MonthSales - LAG(MonthSales) OVER (ORDER BY OrderMonth) AS FLOAT)\n             / NULLIF(LAG(MonthSales) OVER (ORDER BY OrderMonth), 0) * 100, 1) AS MoM_Perc\nFROM m\nORDER BY OrderMonth;",
+    "pg": "WITH monthly AS (\n  SELECT DATE_TRUNC('month', order_date)::date AS month, SUM(sales) AS month_sales\n  FROM orders\n  GROUP BY 1\n)\nSELECT month, month_sales,\n       ROUND((month_sales - LAG(month_sales) OVER (ORDER BY month)) * 100.0\n             / NULLIF(LAG(month_sales) OVER (ORDER BY month), 0), 1) AS mom_pct\nFROM monthly\nORDER BY month;"
+   },
+   {
+    "n": "Year-over-Year",
+    "use": "Для помісячних даних рік тому = 12 рядків назад.",
+    "code": "LAG(MonthSales, 12) OVER (ORDER BY OrderMonth) AS SameMonthLastYear",
+    "pg": "WITH monthly AS (\n  SELECT DATE_TRUNC('month', order_date)::date AS month, SUM(sales) AS month_sales\n  FROM orders\n  GROUP BY 1\n)\nSELECT month, month_sales,\n       LAG(month_sales, 12) OVER (ORDER BY month) AS same_month_last_year\nFROM monthly\nORDER BY month;"
+   },
+   {
+    "n": "Лояльність: дні між замовленнями",
+    "use": "Хто купує найчастіше; клієнти з одним замовленням ідуть у кінець.",
+    "code": "SELECT CustomerID,\n       AVG(DaysUntilNext) AS AvgDays,\n       RANK() OVER (ORDER BY COALESCE(AVG(DaysUntilNext), 999999)) AS RankAvg\nFROM (\n  SELECT CustomerID,\n         DATEDIFF(day, OrderDate,\n                  LEAD(OrderDate) OVER (PARTITION BY CustomerID ORDER BY OrderDate)) AS DaysUntilNext\n  FROM Sales.Orders\n) t\nGROUP BY CustomerID;",
+    "pg": "SELECT customer_id,\n       AVG(days_until_next) AS avg_days,\n       RANK() OVER (ORDER BY AVG(days_until_next) NULLS LAST) AS rank_avg\nFROM (\n  SELECT customer_id,\n         LEAD(order_date) OVER (PARTITION BY customer_id ORDER BY order_date)\n           - order_date AS days_until_next\n  FROM orders\n) t\nGROUP BY customer_id;"
+   },
+   {
+    "n": "Мін / макс у групі поруч з рядком",
+    "use": "Різниця між продажем і найменшим продажем продукту.",
+    "code": "SELECT OrderID, ProductID, Sales,\n       FIRST_VALUE(Sales) OVER (PARTITION BY ProductID ORDER BY Sales) AS Lowest,\n       LAST_VALUE(Sales)  OVER (PARTITION BY ProductID ORDER BY Sales\n                                ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS Highest,\n       Sales - FIRST_VALUE(Sales) OVER (PARTITION BY ProductID ORDER BY Sales) AS DiffFromLowest\nFROM Sales.Orders;"
+   },
+   {
+    "n": "Серії днів поспіль (gaps & islands)",
+    "use": "Дата мінус номер рядка стала, поки дні йдуть підряд: це ключ серії.",
+    "code": "WITH days AS (\n  SELECT DISTINCT CustomerID, CAST(OrderDate AS DATE) AS d\n  FROM Sales.Orders\n), grp AS (\n  SELECT CustomerID, d,\n         DATEADD(day, -ROW_NUMBER() OVER (PARTITION BY CustomerID ORDER BY d), d) AS island\n  FROM days\n)\nSELECT CustomerID, MIN(d) AS StreakStart, MAX(d) AS StreakEnd, COUNT(*) AS StreakDays\nFROM grp\nGROUP BY CustomerID, island;",
+    "pg": "WITH days AS (\n  SELECT DISTINCT customer_id, order_date AS d FROM orders\n), islands AS (\n  SELECT customer_id, d,\n         d - (ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY d))::int AS island\n  FROM days\n)\nSELECT customer_id, MIN(d) AS from_day, MAX(d) AS to_day, COUNT(*) AS days_in_row\nFROM islands\nGROUP BY customer_id, island\nORDER BY customer_id, from_day;"
+   },
+   {
+    "n": "Сесії: новий сеанс після 30 хв тиші",
+    "use": "Позначаємо початок сесії, наростаюча сума дає її номер.",
+    "code": "WITH marked AS (\n  SELECT UserID, EventTime,\n         CASE WHEN DATEDIFF(minute,\n                    LAG(EventTime) OVER (PARTITION BY UserID ORDER BY EventTime),\n                    EventTime) <= 30\n              THEN 0 ELSE 1 END AS IsNew\n  FROM Events\n)\nSELECT UserID, EventTime,\n       SUM(IsNew) OVER (PARTITION BY UserID ORDER BY EventTime\n                        ROWS UNBOUNDED PRECEDING) AS SessionID\nFROM marked;",
+    "pg": "WITH marked AS (\n  SELECT user_id, event_time,\n         CASE WHEN event_time - LAG(event_time) OVER (\n                     PARTITION BY user_id ORDER BY event_time) <= INTERVAL '30 minutes'\n              THEN 0 ELSE 1 END AS is_new\n  FROM events\n)\nSELECT user_id, event_time,\n       SUM(is_new) OVER (PARTITION BY user_id ORDER BY event_time) AS session_no\nFROM marked;"
+   },
+   {
+    "n": "Когорти: retention по місяцях",
+    "use": "Когорта це місяць першої покупки. Номер місяця показує, скільки минуло відтоді.",
+    "code": "WITH first_order AS (\n  SELECT CustomerID, DATETRUNC(month, MIN(OrderDate)) AS Cohort\n  FROM Sales.Orders GROUP BY CustomerID\n), activity AS (\n  SELECT DISTINCT CustomerID, DATETRUNC(month, OrderDate) AS ActiveMonth\n  FROM Sales.Orders\n), cohort AS (\n  SELECT f.Cohort,\n         DATEDIFF(month, f.Cohort, a.ActiveMonth) AS MonthN,\n         COUNT(DISTINCT a.CustomerID) AS Active\n  FROM first_order f\n  JOIN activity a ON a.CustomerID = f.CustomerID\n  GROUP BY f.Cohort, DATEDIFF(month, f.Cohort, a.ActiveMonth)\n)\nSELECT *, ROUND(CAST(Active AS FLOAT)\n       / FIRST_VALUE(Active) OVER (PARTITION BY Cohort ORDER BY MonthN) * 100, 1) AS RetentionPct\nFROM cohort\nORDER BY Cohort, MonthN;",
+    "pg": "WITH first_order AS (\n  SELECT customer_id, DATE_TRUNC('month', MIN(order_date))::date AS cohort\n  FROM orders GROUP BY customer_id\n), activity AS (\n  SELECT DISTINCT customer_id, DATE_TRUNC('month', order_date)::date AS active_month\n  FROM orders\n), cohort AS (\n  SELECT f.cohort,\n         (EXTRACT(YEAR FROM AGE(a.active_month, f.cohort)) * 12\n          + EXTRACT(MONTH FROM AGE(a.active_month, f.cohort)))::int AS month_n,\n         COUNT(*) AS active\n  FROM first_order f\n  JOIN activity a ON a.customer_id = f.customer_id\n  GROUP BY 1, 2\n)\nSELECT *, ROUND(active * 100.0\n       / FIRST_VALUE(active) OVER (PARTITION BY cohort ORDER BY month_n), 1) AS retention_pct\nFROM cohort\nORDER BY cohort, month_n;"
+   }
+  ],
+  "topic": "sql-11"
+ },
+ {
+  "id": "null",
+  "name": "NULL і очищення",
+  "desc": "Замінити, прибрати, безпечно порахувати.",
+  "items": [
+   {
+    "n": "Замінити NULL значенням",
+    "use": "COALESCE працює всюди, ISNULL з двома аргументами лише в SQL Server.",
+    "code": "SELECT CustomerID,\n       COALESCE(Score, 0) AS Score,\n       FirstName + ' ' + COALESCE(LastName, '') AS FullName\nFROM Sales.Customers;",
+    "pg": "SELECT customer_id,\n       COALESCE(score, 0) AS score,\n       first_name || ' ' || COALESCE(last_name, '') AS full_name\nFROM customers;"
+   },
+   {
+    "n": "Порожнє і пробіли → 'unknown'",
+    "use": "Одна політика для NULL, '' і '   '.",
+    "code": "SELECT COALESCE(NULLIF(TRIM(Category), ''), 'unknown') AS Category\nFROM Sales.Products;"
+   },
+   {
+    "n": "Безпечне ділення",
+    "use": "NULL замість помилки ділення на нуль.",
+    "code": "SELECT OrderID, Sales / NULLIF(Quantity, 0) AS Price\nFROM Sales.Orders;"
+   },
+   {
+    "n": "NULL в кінці сортування",
+    "use": "",
+    "code": "SELECT CustomerID, Score\nFROM Sales.Customers\nORDER BY CASE WHEN Score IS NULL THEN 1 ELSE 0 END, Score;",
+    "pg": "SELECT *\nFROM customers\nORDER BY score NULLS LAST;"
+   },
+   {
+    "n": "Знайти зайві пробіли",
+    "use": "Імена з пробілами на початку чи в кінці.",
+    "code": "SELECT FirstName\nFROM Sales.Customers\nWHERE LEN(FirstName) != LEN(TRIM(FirstName));",
+    "pg": "SELECT *\nFROM customers\nWHERE first_name <> TRIM(first_name);"
+   },
+   {
+    "n": "Середнє з NULL як 0",
+    "use": "AVG пропускає NULL: результат відрізняється.",
+    "code": "SELECT AVG(Score)              AS AvgWithoutNull,\n       AVG(COALESCE(Score, 0)) AS AvgNullAsZero\nFROM Sales.Customers;"
+   }
+  ],
+  "topic": "sql-08"
+ },
+ {
+  "id": "dml",
+  "name": "Зміни даних",
+  "desc": "Вставка, оновлення, видалення, UPSERT, інкремент.",
+  "items": [
+   {
+    "n": "Безпечна зміна в транзакції",
+    "use": "Спершу SELECT з тим самим WHERE, потім зміна, потім COMMIT або ROLLBACK.",
+    "code": "BEGIN TRANSACTION;\n\nSELECT * FROM Sales.Customers WHERE Score IS NULL;  -- що зачепиш\n\nUPDATE Sales.Customers\nSET Score = 0\nWHERE Score IS NULL;\n\nCOMMIT;  -- або ROLLBACK",
+    "pg": "BEGIN;\n\nSELECT * FROM customers WHERE score IS NULL;  -- що зачепиш\n\nUPDATE customers\nSET score = 0\nWHERE score IS NULL;\n\nCOMMIT;  -- або ROLLBACK"
+   },
+   {
+    "n": "Вставка кількох рядків",
+    "use": "",
+    "code": "INSERT INTO Sales.Customers (CustomerID, FirstName, LastName, Country, Score)\nVALUES (6, 'Anna', 'Adams', 'USA', NULL),\n       (7, 'Sam',  'Lee',   NULL,  100);"
+   },
+   {
+    "n": "Скопіювати в архів / snapshot",
+    "use": "Копія таблиці на цей момент, наприклад перед ризикованою зміною.",
+    "code": "INSERT INTO Sales.OrdersArchive\nSELECT * FROM Sales.Orders\nWHERE OrderStatus = 'Delivered';\n\nSELECT * INTO Sales.Orders_Snapshot_20251218\nFROM Sales.Orders;",
+    "pg": "CREATE TABLE orders_snapshot AS SELECT * FROM orders;"
+   },
+   {
+    "n": "UPSERT через MERGE",
+    "use": "Якщо ключ уже є, рядок оновлюється, якщо немає, вставляється.",
+    "code": "MERGE INTO Sales.Customers AS t\nUSING stg_customers AS s\n  ON t.CustomerID = s.CustomerID\nWHEN MATCHED THEN\n  UPDATE SET t.Country = s.Country, t.Score = s.Score\nWHEN NOT MATCHED THEN\n  INSERT (CustomerID, FirstName, Country, Score)\n  VALUES (s.CustomerID, s.FirstName, s.Country, s.Score);",
+    "pg": "INSERT INTO customers (customer_id, first_name, country, score)\nSELECT customer_id, first_name, country, score FROM stg_customers\nON CONFLICT (customer_id) DO UPDATE\nSET country = EXCLUDED.country, score = EXCLUDED.score;"
+   },
+   {
+    "n": "Інкремент по watermark",
+    "use": "Беремо лише нове, потім зсуваємо позначку.",
+    "code": "DECLARE @wm DATETIME2 = (SELECT LastLoadedAt FROM etl_watermarks\n                         WHERE TableName = 'Orders');\n\nINSERT INTO dwh.Orders\nSELECT * FROM stg.Orders\nWHERE CreationTime > @wm;\n\nUPDATE etl_watermarks\nSET LastLoadedAt = (SELECT MAX(CreationTime) FROM stg.Orders)\nWHERE TableName = 'Orders';",
+    "pg": "BEGIN;\n\nINSERT INTO dwh_orders\nSELECT * FROM stg_orders\nWHERE creation_time > (SELECT last_loaded_at FROM etl_watermarks\n                       WHERE table_name = 'orders');\n\nUPDATE etl_watermarks\nSET last_loaded_at = COALESCE((SELECT MAX(creation_time) FROM stg_orders), last_loaded_at)\nWHERE table_name = 'orders';\n\nCOMMIT;"
+   },
+   {
+    "n": "Staging через temp table",
+    "use": "Копія → чистка → завантаження.",
+    "code": "SELECT * INTO #Orders FROM Sales.Orders;\n\nDELETE FROM #Orders WHERE OrderStatus = 'Delivered';\n\nSELECT * INTO Sales.OrdersTest FROM #Orders;",
+    "pg": "CREATE TEMP TABLE tmp_orders AS SELECT * FROM orders;"
+   },
+   {
+    "n": "Повне перезавантаження",
+    "use": "Full load: очистити й залити заново.",
+    "code": "TRUNCATE TABLE dwh.Customers;\n\nINSERT INTO dwh.Customers (CustomerID, FirstName, Country, Score)\nSELECT CAST(CustomerID AS INT),\n       TRIM(FirstName),\n       COALESCE(NULLIF(TRIM(Country), ''), 'n/a'),\n       COALESCE(Score, 0)\nFROM stg.Customers;",
+    "pg": "BEGIN;\n\nTRUNCATE TABLE dwh_customers;\n\nINSERT INTO dwh_customers (customer_id, first_name, country, score)\nSELECT customer_id::int,\n       TRIM(first_name),\n       COALESCE(NULLIF(TRIM(country), ''), 'n/a'),\n       COALESCE(score, 0)\nFROM stg_customers;\n\nCOMMIT;"
+   }
+  ],
+  "topic": "sql-04"
+ },
+ {
+  "id": "tree",
+  "name": "Ієрархії і рекурсія",
+  "desc": "Дерева, рівні, послідовності.",
+  "items": [
+   {
+    "n": "Дерево: менеджер → підлеглі",
+    "use": "Перша частина бере корінь, рекурсивна приєднує дітей.",
+    "code": "WITH Hierarchy AS (\n  SELECT EmployeeID, FirstName, ManagerID, 1 AS Level\n  FROM Sales.Employees\n  WHERE ManagerID IS NULL\n  UNION ALL\n  SELECT e.EmployeeID, e.FirstName, e.ManagerID, h.Level + 1\n  FROM Sales.Employees e\n  INNER JOIN Hierarchy h ON e.ManagerID = h.EmployeeID\n)\nSELECT * FROM Hierarchy;",
+    "pg": "WITH RECURSIVE hierarchy AS (\n  SELECT employee_id, first_name, manager_id, 1 AS level\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.first_name, e.manager_id, h.level + 1\n  FROM employees e\n  JOIN hierarchy h ON e.manager_id = h.employee_id\n)\nSELECT * FROM hierarchy;"
+   },
+   {
+    "n": "Шлях у дереві",
+    "use": "Повний ланцюжок «директор > менеджер > співробітник».",
+    "code": "WITH Hierarchy AS (\n  SELECT EmployeeID, ManagerID,\n         CAST(FirstName AS VARCHAR(500)) AS Path\n  FROM Sales.Employees WHERE ManagerID IS NULL\n  UNION ALL\n  SELECT e.EmployeeID, e.ManagerID,\n         CAST(h.Path + ' > ' + e.FirstName AS VARCHAR(500))\n  FROM Sales.Employees e\n  JOIN Hierarchy h ON e.ManagerID = h.EmployeeID\n)\nSELECT * FROM Hierarchy ORDER BY Path;",
+    "pg": "WITH RECURSIVE hierarchy AS (\n  SELECT employee_id, manager_id, first_name AS path\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.manager_id, h.path || ' > ' || e.first_name\n  FROM employees e\n  JOIN hierarchy h ON e.manager_id = h.employee_id\n)\nSELECT * FROM hierarchy;"
+   },
+   {
+    "n": "Послідовність чисел",
+    "use": "Рядки з числами від 1 до N, наприклад для календаря.",
+    "code": "WITH Series AS (\n  SELECT 1 AS n\n  UNION ALL\n  SELECT n + 1 FROM Series WHERE n < 1000\n)\nSELECT * FROM Series\nOPTION (MAXRECURSION 5000);",
+    "pg": "SELECT generate_series(1, 1000) AS n;"
+   }
+  ],
+  "topic": "sql-12"
+ },
+ {
+  "id": "dq",
+  "name": "Якість даних",
+  "desc": "Перевірки після кожного завантаження: failed_rows має бути 0.",
+  "items": [
+   {
+    "n": "Пакет перевірок",
+    "use": "Кожен рядок результату показує одну перевірку. Усюди має бути 0.",
+    "code": "SELECT 'not_null: Customers.Country' AS CheckName, COUNT(*) AS FailedRows\nFROM Sales.Customers WHERE Country IS NULL\nUNION ALL\nSELECT 'unique: Orders.OrderID', COUNT(*)\nFROM (SELECT OrderID FROM Sales.Orders\n      GROUP BY OrderID HAVING COUNT(*) > 1) d\nUNION ALL\nSELECT 'accepted_values: OrderStatus', COUNT(*)\nFROM Sales.Orders WHERE OrderStatus NOT IN ('Delivered', 'Shipped')\nUNION ALL\nSELECT 'positive: Orders.Sales', COUNT(*)\nFROM Sales.Orders WHERE Sales <= 0;"
+   },
+   {
+    "n": "Orphans: посилання в нікуди",
+    "use": "Замовлення з неіснуючим продуктом.",
+    "code": "SELECT o.*\nFROM Sales.Orders o\nWHERE o.ProductID IS NOT NULL\n  AND NOT EXISTS (SELECT 1 FROM Sales.Products p\n                  WHERE p.ProductID = o.ProductID);"
+   },
+   {
+    "n": "Reconciliation: source vs target",
+    "use": "Кількість і сума мають збігатися.",
+    "code": "SELECT 'source' AS Side, COUNT(*) AS RowsCnt, SUM(Sales) AS Total\nFROM stg.Orders\nUNION ALL\nSELECT 'target', COUNT(*), SUM(Sales)\nFROM dwh.Orders;"
+   },
+   {
+    "n": "Що загубилося при завантаженні",
+    "use": "Рядки джерела, яких немає в цілі.",
+    "code": "SELECT OrderID FROM stg.Orders\nEXCEPT\nSELECT OrderID FROM dwh.Orders;"
+   }
+  ],
+  "topic": "sql-16"
+ },
+ {
+  "id": "objects",
+  "name": "Об'єкти БД",
+  "desc": "View, процедура, тригер, індекс — заготовки для створення.",
+  "items": [
+   {
+    "n": "View зі звітом",
+    "use": "Перестворити, якщо вже існує.",
+    "code": "IF OBJECT_ID('Sales.V_Monthly_Summary', 'V') IS NOT NULL\n  DROP VIEW Sales.V_Monthly_Summary;\nGO\nCREATE VIEW Sales.V_Monthly_Summary AS\nSELECT DATETRUNC(month, OrderDate) AS OrderMonth,\n       SUM(Sales) AS TotalSales,\n       COUNT(OrderID) AS TotalOrders\nFROM Sales.Orders\nGROUP BY DATETRUNC(month, OrderDate);",
+    "pg": "CREATE OR REPLACE VIEW v_monthly_summary AS\nSELECT DATE_TRUNC('month', order_date)::date AS month,\n       COUNT(*)   AS orders,\n       SUM(sales) AS revenue\nFROM orders\nGROUP BY 1;"
+   },
+   {
+    "n": "Процедура з параметром і обробкою помилок",
+    "use": "",
+    "code": "CREATE OR ALTER PROCEDURE GetCustomerSummary\n  @Country NVARCHAR(50) = 'USA'\nAS\nBEGIN\n  BEGIN TRY\n    SELECT COUNT(*) AS TotalCustomers, AVG(Score) AS AvgScore\n    FROM Sales.Customers\n    WHERE Country = @Country;\n  END TRY\n  BEGIN CATCH\n    PRINT('Error: ' + ERROR_MESSAGE());\n  END CATCH\nEND\nGO\nEXEC GetCustomerSummary @Country = 'Germany';",
+    "pg": "CREATE OR REPLACE PROCEDURE zero_scores(p_country text DEFAULT 'USA')\nLANGUAGE plpgsql AS $$\nBEGIN\n  UPDATE customers SET score = 0\n  WHERE country = p_country AND score IS NULL;\nEXCEPTION WHEN OTHERS THEN\n  RAISE NOTICE 'Error: %', SQLERRM;\n  RAISE;\nEND $$;\n\nCALL zero_scores('Germany');"
+   },
+   {
+    "n": "Тригер-лог на вставку",
+    "use": "",
+    "code": "CREATE TRIGGER trg_AfterInsertEmployee ON Sales.Employees\nAFTER INSERT\nAS\nBEGIN\n  INSERT INTO Sales.EmployeeLogs (EmployeeID, LogMessage, LogDate)\n  SELECT EmployeeID,\n         'New Employee Added = ' + CAST(EmployeeID AS VARCHAR),\n         GETDATE()\n  FROM INSERTED;\nEND;",
+    "pg": "CREATE OR REPLACE FUNCTION log_new_employee() RETURNS trigger\nLANGUAGE plpgsql AS $$\nBEGIN\n  INSERT INTO employee_logs (employee_id, log_message, log_date)\n  VALUES (NEW.employee_id, 'New employee added = ' || NEW.employee_id, now());\n  RETURN NEW;\nEND $$;\n\nCREATE TRIGGER trg_after_insert_employee\nAFTER INSERT ON employees\nFOR EACH ROW EXECUTE FUNCTION log_new_employee();"
+   },
+   {
+    "n": "Індекс під фільтр і JOIN",
+    "use": "В індексі з кількох колонок першою став ту, яку порівнюєш через =.",
+    "code": "CREATE NONCLUSTERED INDEX IX_Orders_CustomerID\nON Sales.Orders (CustomerID);\n\nCREATE INDEX IX_Customers_Country_Score\nON Sales.Customers (Country, Score);",
+    "pg": "CREATE INDEX ix_orders_customer_id ON orders (customer_id);"
+   }
+  ],
+  "topic": "sql-13"
+ }
 ]

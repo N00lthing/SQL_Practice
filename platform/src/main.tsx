@@ -7,6 +7,7 @@ import { broken, current, start, unsaved, update, useProgress } from './progress
 import { CheckScreen } from './screens/check'
 import { Home } from './screens/home'
 import { LessonScreen } from './screens/lesson'
+import { ReferenceScreen } from './screens/reference'
 import { ReviewHome, ReviewRun } from './screens/review'
 import { SqlSection } from './screens/section'
 import { DeleteScreen, SettingsScreen } from './screens/settings'
@@ -24,9 +25,10 @@ function App() {
   const screen = topic ? <TopicScreen topic={topic} />
     : a === '' ? <Home />
     : a === 'povtorennia' ? <ReviewHome />
+    : a === 'dovidnyk' ? <ReferenceScreen />
     : a === 'dani' ? (b ? <DeleteScreen /> : <SettingsScreen />)
     : a === 'shliakh' || (a === 'sql' && !b) ? <SqlSection />
-    : <Page title="Ще готується" sub="Цей екран з’явиться на наступних кроках." action={<Button full href="#/sql/11">Відкрити Window Functions</Button>} />
+    : <Page title="Ще готується" sub="Цей екран з’явиться на наступних кроках." action={<Button full href="#/sql">Відкрити теми SQL</Button>} />
   const lesson = a === 'zaniattia' && TOPICS.some((t) => t.lessons.some((l) => l.id === b)) && findLesson(b)
   const check = a === 'perevirka' && TOPICS.find((t) => t.id === b)
   const full = lesson ? <LessonScreen key={b} {...lesson} /> : check ? <CheckScreen key={b} topic={check} /> : a === 'povtorennia' && b ? <ReviewRun />
