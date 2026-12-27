@@ -42,7 +42,7 @@ export async function grade(task: Task, code: string, run: Engines): Promise<Gra
       ? { state: 'ok', title: 'Правильно', text: `Збіглося все: ${count(expected.rows.length)}.`, mine: out.table }
       : { state: 'differs', title: 'Запит працює, але результат не той', text: WHY[diff.why](out.table, expected, diff.mine.length), mine: out.table, expected, diff }
   }
-  const { stdout, error, passed, failed } = await run.python({ code, stdin: task.stdin, files: task.files, tests: task.tests })
+  const { stdout, error, passed, failed } = await run.python({ code, stdin: task.stdin, files: task.files, api: task.api, tests: task.tests })
   if (error) return { ...stopped(error), stdout, help: explain(error.message) }
   const total = task.tests?.length ?? 0
   if (failed) {

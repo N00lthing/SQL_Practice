@@ -1,7 +1,7 @@
 type Base = { id: string; title: string; text: string; right: string[]; wrong: string[]; start?: string }
 export type SqlTask = Base & { lang: 'sql'; setup: string; ordered?: boolean; probe?: string }
 export type PyTask = Base & {
-  lang: 'python'; stdin?: string[]; files?: Record<string, string>; stdout?: string
+  lang: 'python'; stdin?: string[]; files?: Record<string, string>; api?: { reply: string }; stdout?: string
   tests?: { name: string; code: string }[]
 }
 export type Task = SqlTask | PyTask

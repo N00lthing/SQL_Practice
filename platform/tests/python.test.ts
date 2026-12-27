@@ -31,6 +31,22 @@ test('перевірка: типи, дробові числа, помічник�
   expect((await grade(toTask(t('f(1)', '2')), 'def f(x): pass', run)).text).toContain('перевір return')
 })
 
+test('навчальний requests: сторінки, помилки, пауза, прибирання', async () => {
+  const api = { reply: "def reply(r):\n    if r.n == 1: return 503, 'busy', {'Retry-After': '2'}\n    if r.params.get('page') == '9': raise Timeout('read timed out')\n    return 200, {'page': r.params['page']}" }
+  const out = await runPython(py, { api, code: `import requests, time
+r = requests.get('https://a.b/x', params={'page': 1}, timeout=5)
+print(r.status_code, r.headers['Retry-After'], r.ok)
+try: r.raise_for_status()
+except requests.HTTPError as e: print(e, e.response.status_code)
+time.sleep(60)
+print(requests.get('https://a.b/x?page=2').json(), requests.sleeps, [c.timeout for c in requests.calls])
+try: requests.get('https://a.b/x', params={'page': 9})
+except requests.exceptions.RequestException as e: print(type(e).__name__)` })
+  expect(out.error).toBeUndefined()
+  expect(out.stdout.trim().split('\n')).toEqual(['503 2 False', '503 Error for url: https://a.b/x?page=1 503', "{'page': '2'} [60] [5, None]", 'Timeout'])
+  expect((await runPython(py, { code: 'import requests' })).error?.message).toContain('requests')
+})
+
 describe.each(PYTHON)('$name', (topic) => {
   const checks = topic.checks.flat()
   const ids = [...topic.lessons.flatMap((l) => l.tasks), ...checks]

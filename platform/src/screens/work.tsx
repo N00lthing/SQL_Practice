@@ -28,6 +28,7 @@ export const Sources = ({ data, goal }: { data: Data; goal?: Pick<PyCode, 'tests
     <DataTable columns={Object.keys(TABLES[n].columns)} rows={TABLES[n].rows.map((r) => r.map((v) => (v === null ? null : String(v))))} />
   </section>))}
   {Object.entries(data.files ?? {}).map(([name, text]) => <section key={name} class="source"><h2>Файл {name}</h2><Plain text={text} /></section>)}
+  {data.api && <section class="source"><h2>Навчальний API</h2><Plain text={data.api.about.join('\n')} /><p class="note">Сервер імітує платформа. Код такий самий, як для справжнього.</p></section>}
   {data.stdin && <section class="source"><h2>Введення</h2><Plain text={data.stdin.join('\n')} /></section>}
   {goal && <Goal {...goal} />}
 </>

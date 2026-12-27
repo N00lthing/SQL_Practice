@@ -3,7 +3,9 @@ import type { TableName } from './tables'
 export type Lang = 'sql' | 'python'
 type Base = { id: string; text: string; explain: string }
 /** Що підготувати перед запуском: таблиці для SQL, рядки введення й файли для Python. */
-export type Data = { tables?: TableName[]; stdin?: string[]; files?: Record<string, string> }
+export type Data = { tables?: TableName[]; stdin?: string[]; files?: Record<string, string>; api?: Api }
+/** Навчальний сервер для requests. about: що бачить учень, рядок «запит → відповідь». reply: код із функцією reply(r), див. engine/requests.ts. */
+export type Api = { about: string[]; reply: string }
 /** Швидке завдання. proof: код, яким тести доводять правильну відповідь (у Python це вираз). lang додає index.ts.
  *  «Що виведе…» у Python доводить себе саме: тести запускають code. */
 export type Quick = Base & { title?: string; code?: string; lang?: Lang; proof?: { code: string; tables?: TableName[] } } & (
