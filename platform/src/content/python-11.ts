@@ -1,0 +1,363 @@
+import type { Task, Topic } from './types'
+
+const SHIFT = 'machine,qty,defects\nM1,120,6\nM2,95,\nM3,130,0\n'
+const STOPS = 'machine,reason,minutes\nM1,Ремонт,12\nM2,Матеріал,40\nM1,Ремонт,5\nM4,Налаштування,8\nM2,Матеріал,10\nM3,Ремонт,7\n'
+const NORMS = "PER_HOUR = {'M1': 60, 'M2': 45}\n\ndef plan(machine, hours):\n    return PER_HOUR[machine] * hours\n"
+
+export const tasks: Task[] = [
+  // ---- заняття 1
+  {
+    id: 'python-11-01', kind: 'code', title: 'Рядки без сміття', files: { 'shift.txt': 'M1;120\nM2;95\n\nM3;130\n', 'notes.txt': '  M4;80 \n   \nM1;60', 'empty.txt': '' },
+    text: 'Напиши функцію read_lines(path). Вона читає текстовий файл в utf-8 і повертає список рядків без пробілів і переходів на новий рядок по краях. Порожні рядки й рядки із самих пробілів пропусти.',
+    tests: [
+      { name: 'порожній рядок усередині', call: "read_lines('shift.txt')", want: "['M1;120', 'M2;95', 'M3;130']" },
+      { name: 'порожній файл', call: "read_lines('empty.txt')", want: '[]' },
+      { name: 'зайві пробіли', call: "read_lines('notes.txt')", want: "['M4;80', 'M1;60']" },
+    ],
+    right: ["def read_lines(path):\n    lines = []\n    with open(path, encoding='utf-8') as f:\n        for line in f:\n            line = line.strip()\n            if line:\n                lines.append(line)\n    return lines", "def read_lines(path):\n    with open(path, encoding='utf-8') as f:\n        return [line.strip() for line in f if line.strip()]"],
+    wrong: ["def read_lines(path):\n    with open(path, encoding='utf-8') as f:\n        return f.readlines()", "def read_lines(path):\n    with open(path, encoding='utf-8') as f:\n        return f.read().split('\\n')", "def read_lines(path):\n    with open(path, encoding='utf-8') as f:\n        return [line.strip() for line in f if line]"],
+    hints: ['Відкрий файл через with і пройди по ньому циклом for: кожен крок це один рядок.', 'Спершу strip(), потім перевірка, чи лишилося щось у рядку, і лише тоді append().'],
+    explain: 'Цикл по файлу читає його по одному рядку. «Порожній» рядок насправді містить перехід на новий рядок, тому перевіряти його треба після strip().',
+    then: {
+      kind: 'line', quote: 'for line in f:', ask: 'Чим закінчується перший line, поки до нього не застосували strip()?',
+      options: ['Переходом на новий рядок \\n', 'Останньою цифрою, 0', 'Пробілом'], explain: 'Під час читання \\n лишається в рядку. Якщо його не прибрати, print() зробить подвійні відступи, а порівняння не збіжиться.',
+      proof: "next(_io.StringIO('M1;120\\nM2;95\\n')) == 'M1;120\\n'",
+    },
+  },
+  {
+    id: 'python-11-02', kind: 'code', title: 'Запиши звіт',
+    text: 'Напиши функцію save_report(path, lines). Вона записує у файл path в utf-8 кожен текст зі списку lines, після кожного ставить \\n. Старий вміст файлу зникає. Функція повертає кількість записаних рядків.',
+    tests: [
+      { name: 'кількість рядків', call: "save_report('r1.txt', ['Зміна A', 'M1;120'])", want: '2' },
+      { name: 'вміст файлу', call: "[save_report('r2.txt', ['Зміна A', 'M1;120']), _read('r2.txt')][1]", want: "'Зміна A\\nM1;120\\n'" },
+      { name: 'другий запис замість першого', call: "[save_report('r3.txt', ['M1', 'M2']), save_report('r3.txt', ['M3']), _read('r3.txt')][2]", want: "'M3\\n'" },
+      { name: 'порожній список', call: "[save_report('r4.txt', []), _read('r4.txt')]", want: "[0, '']" },
+    ],
+    right: ["def save_report(path, lines):\n    with open(path, 'w', encoding='utf-8') as f:\n        for line in lines:\n            f.write(line + '\\n')\n    return len(lines)", "def save_report(path, lines):\n    with open(path, 'w', encoding='utf-8') as f:\n        for line in lines:\n            print(line, file=f)\n    return len(lines)"],
+    wrong: ["def save_report(path, lines):\n    with open(path, 'w', encoding='utf-8') as f:\n        for line in lines:\n            f.write(line)\n    return len(lines)", "def save_report(path, lines):\n    with open(path, 'a', encoding='utf-8') as f:\n        for line in lines:\n            f.write(line + '\\n')\n    return len(lines)", "def save_report(path, lines):\n    with open(path, encoding='utf-8') as f:\n        for line in lines:\n            f.write(line + '\\n')\n    return len(lines)"],
+    hints: ['Для запису потрібен другий аргумент open(): режим.', "write() сам не додає переходу на новий рядок. Допиши '\\n' до кожного тексту."],
+    explain: "Режим 'w' очищає файл одразу під час відкриття. Тому повторний запуск дає той самий файл, а не подвоєний.",
+    then: {
+      kind: 'change', title: 'Дописуй у журнал', text: 'Тепер старий вміст має лишатися, а нові рядки додаються в кінець. Якщо файлу ще немає, він створюється. Повертай кількість доданих рядків.',
+      explain: "Режим 'a' ставить запис у кінець і створює файл, якщо його немає. Повторний запуск додасть ті самі рядки ще раз, про це треба пам’ятати.",
+      tests: [
+        { name: 'кількість доданих рядків', call: "save_report('j1.txt', ['старт'])", want: '1' },
+        { name: 'два записи поспіль', call: "[save_report('j2.txt', ['старт']), save_report('j2.txt', ['стоп', 'ремонт']), _read('j2.txt')][2]", want: "'старт\\nстоп\\nремонт\\n'" },
+        { name: 'порожній список нічого не псує', call: "[save_report('j3.txt', ['старт']), save_report('j3.txt', []), _read('j3.txt')][2]", want: "'старт\\n'" },
+      ],
+      right: ["def save_report(path, lines):\n    with open(path, 'a', encoding='utf-8') as f:\n        for line in lines:\n            f.write(line + '\\n')\n    return len(lines)"],
+      wrong: ["def save_report(path, lines):\n    with open(path, 'a', encoding='utf-8') as f:\n        for line in lines:\n            f.write(line)\n    return len(lines)", "def save_report(path, lines):\n    with open(path, 'r', encoding='utf-8') as f:\n        old = f.read()\n    with open(path, 'w', encoding='utf-8') as f:\n        f.write(old)\n        for line in lines:\n            f.write(line + '\\n')\n    return len(lines)"],
+    },
+  },
+  {
+    id: 'python-11-03', kind: 'code', title: 'У файлі лише останній верстат', start: "def save_machines(path, machines):\n    for machine in machines:\n        with open(path, 'w', encoding='utf-8') as f:\n            f.write(machine + '\\n')\n    return len(machines)",
+    text: 'Функція має записати всі верстати, по одному в рядку, а у файлі лишається тільки останній. Виправ. Після повторного запуску у файлі не має бути рядків із попереднього. Для порожнього списку файл порожній. Функція й далі повертає кількість верстатів.',
+    tests: [
+      { name: 'кількість верстатів', call: "save_machines('m1.txt', ['M1', 'M2'])", want: '2' },
+      { name: 'вміст файлу', call: "[save_machines('m2.txt', ['M1', 'M2']), _read('m2.txt')][1]", want: "'M1\\nM2\\n'" },
+      { name: 'повторний запуск', call: "[save_machines('m3.txt', ['M1', 'M2']), save_machines('m3.txt', ['M1', 'M2']), _read('m3.txt')][2]", want: "'M1\\nM2\\n'" },
+      { name: 'порожній список', call: "[save_machines('m4.txt', ['M1']), save_machines('m4.txt', []), _read('m4.txt')][2]", want: "''" },
+    ],
+    right: ["def save_machines(path, machines):\n    with open(path, 'w', encoding='utf-8') as f:\n        for machine in machines:\n            f.write(machine + '\\n')\n    return len(machines)"],
+    wrong: ["def save_machines(path, machines):\n    for machine in machines:\n        with open(path, 'a', encoding='utf-8') as f:\n            f.write(machine + '\\n')\n    return len(machines)", "def save_machines(path, machines):\n    with open(path, 'w', encoding='utf-8') as f:\n        for machine in machines:\n            f.write(machine)\n    return len(machines)"],
+    hints: ['Порахуй, скільки разів файл відкривається у списку з двох верстатів.', 'Відкрий файл один раз, а цикл постав усередині with.'],
+    explain: "Кожне відкриття в режимі 'w' стирає файл. Заміна на 'a' прибрала б цю помилку, але повторний запуск подвоїв би рядки.",
+    then: {
+      kind: 'line', quote: "with open(path, 'w'", ask: 'Що станеться зі старим вмістом файлу, якщо список machines порожній?',
+      options: ['Він зникне: файл очищується під час відкриття', 'Він лишиться, бо write() не викликали', 'Файл буде видалено'], explain: "Режим 'w' очищає файл ще до першого write(). Якщо старий звіт потрібен, перевіряй список до open().",
+      proof: "[open('t.txt', 'w').write('старе'), open('t.txt', 'w').close(), open('t.txt').read()] == [5, None, '']",
+    },
+  },
+  {
+    id: 'python-11-04', kind: 'code', title: 'Файли потрібного виду', files: { 'shift_b.csv': 'M2,95\n', 'shift_a.csv': 'M1,120\nM3,130\nM4,80\n', 'readme.txt': 'csv\n' },
+    text: 'Напиши функцію files_of(folder, suffix). Вона повертає список назв файлів у папці folder, які закінчуються на suffix, наприклад .csv. Лише назви, без шляху, за абеткою. Крапка означає поточну папку.',
+    tests: [
+      { name: 'файли .csv', call: "files_of('.', '.csv')", want: "['shift_a.csv', 'shift_b.csv']" },
+      { name: 'таких файлів немає', call: "files_of('.', '.json')", want: '[]' },
+      { name: 'файли .txt', call: "files_of('.', '.txt')", want: "['readme.txt']" },
+    ],
+    right: ["from pathlib import Path\n\ndef files_of(folder, suffix):\n    return sorted(path.name for path in Path(folder).glob('*' + suffix))", "from pathlib import Path\n\ndef files_of(folder, suffix):\n    names = []\n    for path in Path(folder).iterdir():\n        if path.name.endswith(suffix):\n            names.append(path.name)\n    return sorted(names)"],
+    wrong: ["from pathlib import Path\n\ndef files_of(folder, suffix):\n    return sorted(Path(folder).glob('*' + suffix))", "from pathlib import Path\n\ndef files_of(folder, suffix):\n    return sorted(path.name for path in Path(folder).glob(suffix))", "from pathlib import Path\n\ndef files_of(folder, suffix):\n    return sorted(path.name for path in Path(folder).glob('*'))"],
+    hints: ['Path(folder).glob(шаблон) знаходить файли. Зірочка в шаблоні означає будь-які символи.', 'glob() віддає об’єкти Path. Назву файлу дає .name, порядок дає sorted().'],
+    explain: 'Порядок файлів від glob() не гарантований, тому його задають через sorted(). Інакше на різних комп’ютерах скрипт обробляв би їх по-різному.',
+    then: {
+      kind: 'change', title: 'Скільки рядків у кожному', text: 'Тепер поверни словник: назва файлу → кількість рядків у ньому. Файли в utf-8.',
+      explain: 'read_text() читає весь файл, для невеликих це зручно. Великий файл краще рахувати циклом по рядках.',
+      tests: [
+        { name: 'файли .csv', call: "files_of('.', '.csv')", want: "{'shift_a.csv': 3, 'shift_b.csv': 1}" },
+        { name: 'таких файлів немає', call: "files_of('.', '.json')", want: '{}' },
+      ],
+      right: ["from pathlib import Path\n\ndef files_of(folder, suffix):\n    counts = {}\n    for path in Path(folder).glob('*' + suffix):\n        counts[path.name] = len(path.read_text(encoding='utf-8').splitlines())\n    return counts", "from pathlib import Path\n\ndef files_of(folder, suffix):\n    counts = {}\n    for path in Path(folder).glob('*' + suffix):\n        with open(path, encoding='utf-8') as f:\n            counts[path.name] = len(f.readlines())\n    return counts"],
+      wrong: ["from pathlib import Path\n\ndef files_of(folder, suffix):\n    counts = {}\n    for path in Path(folder).glob('*' + suffix):\n        counts[path.name] = len(path.read_text(encoding='utf-8'))\n    return counts", "from pathlib import Path\n\ndef files_of(folder, suffix):\n    counts = {}\n    for path in Path(folder).glob('*' + suffix):\n        counts[path] = len(path.read_text(encoding='utf-8').splitlines())\n    return counts"],
+    },
+  },
+  // ---- заняття 2
+  {
+    id: 'python-11-05', kind: 'code', title: 'Межа з налаштувань', files: { 'limits.json': '{\n  "M1": {"max_temp": 80},\n  "M2": {"max_temp": 75.5},\n  "M3": {"line": "L2"}\n}\n', 'new.json': '{}' },
+    text: 'Напиши функцію max_temp(path, machine). Вона читає JSON-файл, де для кожного верстата є словник, і повертає його max_temp. Якщо верстата або ключа max_temp немає, поверни None.',
+    tests: [
+      { name: 'верстат є', call: "max_temp('limits.json', 'M1')", want: '80' },
+      { name: 'верстата немає', call: "max_temp('limits.json', 'M9')", want: 'None' },
+      { name: 'є верстат, немає ключа', call: "max_temp('limits.json', 'M3')", want: 'None' },
+      { name: 'інші дані', call: "[max_temp('limits.json', 'M2'), max_temp('new.json', 'M1')]", want: '[75.5, None]' },
+    ],
+    right: ["import json\n\ndef max_temp(path, machine):\n    with open(path, encoding='utf-8') as f:\n        limits = json.load(f)\n    return limits.get(machine, {}).get('max_temp')", "import json\n\ndef max_temp(path, machine):\n    with open(path, encoding='utf-8') as f:\n        limits = json.loads(f.read())\n    if machine not in limits:\n        return None\n    return limits[machine].get('max_temp')"],
+    wrong: ["import json\n\ndef max_temp(path, machine):\n    with open(path, encoding='utf-8') as f:\n        limits = json.load(f)\n    return limits[machine]['max_temp']", "import json\n\ndef max_temp(path, machine):\n    with open(path, encoding='utf-8') as f:\n        limits = json.load(f)\n    return limits.get(machine).get('max_temp')", "import json\n\ndef max_temp(path, machine):\n    with open(path, encoding='utf-8') as f:\n        limits = json.loads(f)\n    return limits.get(machine, {}).get('max_temp')"],
+    hints: ['З файлу JSON читає json.load(f). Далі це звичайні вкладені словники.', 'get() із порожнім словником за замовчуванням дозволяє одразу викликати ще один get().'],
+    explain: 'Після json.load() JSON уже немає, є dict. Перший get() повертає {} для невідомого верстата, тому другий спокійно дає None.',
+    then: {
+      kind: 'line', quote: 'json.load(f)', ask: 'Що отримає Python, якщо у файлі написано "max_temp": null?',
+      options: ['None', "Текст 'null'", '0'], explain: 'null у JSON стає None, true і false стають True і False. Масив стає списком, об’єкт словником.',
+      proof: "__import__('json').loads('{\"max_temp\": null}') == {'max_temp': None}",
+    },
+  },
+  {
+    id: 'python-11-06', kind: 'code', title: 'Матеріали в JSON',
+    text: 'Напиши функцію save_json(path, rows). Вона записує список rows у файл path як JSON: кодування utf-8, кирилиця читається як є, відступ 2 пробіли. Функція повертає кількість елементів у rows.',
+    tests: [
+      { name: 'кількість елементів', call: "save_json('s1.json', [{'name': 'Фарба', 'stock': 40}])", want: '1' },
+      { name: 'вміст файлу', call: "[save_json('s2.json', [{'name': 'Фарба', 'stock': 40}]), _read('s2.json').strip()][1]", want: "'[\\n  {\\n    \"name\": \"Фарба\",\\n    \"stock\": 40\\n  }\\n]'" },
+      { name: 'порожній список', call: "[save_json('s3.json', []), _read('s3.json').strip()]", want: "[0, '[]']" },
+    ],
+    right: ["import json\n\ndef save_json(path, rows):\n    with open(path, 'w', encoding='utf-8') as f:\n        json.dump(rows, f, ensure_ascii=False, indent=2)\n    return len(rows)", "import json\nfrom pathlib import Path\n\ndef save_json(path, rows):\n    text = json.dumps(rows, ensure_ascii=False, indent=2)\n    Path(path).write_text(text, encoding='utf-8')\n    return len(rows)"],
+    wrong: ["import json\n\ndef save_json(path, rows):\n    with open(path, 'w', encoding='utf-8') as f:\n        json.dump(rows, f, indent=2)\n    return len(rows)", "import json\n\ndef save_json(path, rows):\n    with open(path, 'w', encoding='utf-8') as f:\n        json.dump(rows, f, ensure_ascii=False)\n    return len(rows)", "def save_json(path, rows):\n    with open(path, 'w', encoding='utf-8') as f:\n        f.write(str(rows))\n    return len(rows)"],
+    hints: ['У файл пише json.dump(дані, f). Вигляд задають іменовані аргументи.', 'Відступ це indent, а за кирилицю відповідає ensure_ascii.'],
+    explain: 'Без ensure_ascii=False кожна кирилична літера стала б кодом на зразок \\u0424. Дані ті самі, але людині їх не прочитати.',
+    then: {
+      kind: 'change', title: 'Додай кількість у файл', text: 'Тепер у файлі має бути об’єкт із двома ключами в такому порядку: count (кількість елементів) і rows (сам список). Вигляд і результат функції ті самі.',
+      explain: 'Кількість у файлі допомагає тому, хто його читає: можна перевірити, чи всі рядки дійшли.',
+      tests: [
+        { name: 'кількість елементів', call: "save_json('c1.json', [{'id': 1}, {'id': 2}])", want: '2' },
+        { name: 'вміст файлу', call: "[save_json('c2.json', ['Фарба']), _read('c2.json').strip()][1]", want: "'{\\n  \"count\": 1,\\n  \"rows\": [\\n    \"Фарба\"\\n  ]\\n}'" },
+        { name: 'порожній список', call: "[save_json('c3.json', []), _read('c3.json').strip()][1]", want: "'{\\n  \"count\": 0,\\n  \"rows\": []\\n}'" },
+      ],
+      right: ["import json\n\ndef save_json(path, rows):\n    data = {'count': len(rows), 'rows': rows}\n    with open(path, 'w', encoding='utf-8') as f:\n        json.dump(data, f, ensure_ascii=False, indent=2)\n    return len(rows)"],
+      wrong: ["import json\n\ndef save_json(path, rows):\n    with open(path, 'w', encoding='utf-8') as f:\n        json.dump(len(rows), f)\n        json.dump(rows, f, ensure_ascii=False, indent=2)\n    return len(rows)", "import json\n\ndef save_json(path, rows):\n    data = {'count': len(rows), 'rows': str(rows)}\n    with open(path, 'w', encoding='utf-8') as f:\n        json.dump(data, f, ensure_ascii=False, indent=2)\n    return len(rows)"],
+    },
+  },
+  {
+    id: 'python-11-07', kind: 'code', title: 'Випуск із CSV', files: { 'shift.csv': SHIFT, 'empty.csv': 'machine,qty,defects\n', 'night.csv': 'defects,machine,qty\n2,"M4, Packer",80\n' },
+    text: 'Напиши функцію read_shift(path). У CSV-файлі є стовпці machine, qty і defects. Поверни список словників із цими ключами: machine це текст, qty і defects цілі числа. Якщо defects порожній, постав 0.',
+    tests: [
+      { name: 'три верстати, один без даних про брак', call: "read_shift('shift.csv')", want: "[{'machine': 'M1', 'qty': 120, 'defects': 6}, {'machine': 'M2', 'qty': 95, 'defects': 0}, {'machine': 'M3', 'qty': 130, 'defects': 0}]" },
+      { name: 'лише заголовок', call: "read_shift('empty.csv')", want: '[]' },
+      { name: 'інший порядок стовпців і кома в назві', call: "read_shift('night.csv')", want: "[{'machine': 'M4, Packer', 'qty': 80, 'defects': 2}]" },
+    ],
+    right: ["import csv\n\ndef read_shift(path):\n    rows = []\n    with open(path, newline='', encoding='utf-8') as f:\n        for row in csv.DictReader(f):\n            rows.append({\n                'machine': row['machine'],\n                'qty': int(row['qty']),\n                'defects': int(row['defects'] or 0),\n            })\n    return rows"],
+    wrong: ["import csv\n\ndef read_shift(path):\n    with open(path, newline='', encoding='utf-8') as f:\n        return list(csv.DictReader(f))", "import csv\n\ndef read_shift(path):\n    with open(path, newline='', encoding='utf-8') as f:\n        return [{'machine': row['machine'], 'qty': int(row['qty']), 'defects': int(row['defects'])} for row in csv.DictReader(f)]", "def read_shift(path):\n    rows = []\n    with open(path, encoding='utf-8') as f:\n        f.readline()\n        for line in f:\n            machine, qty, defects = line.strip().split(',')\n            rows.append({'machine': machine, 'qty': int(qty), 'defects': int(defects or 0)})\n    return rows"],
+    hints: ['csv.DictReader(f) дає словник для кожного рядка. Ключі він бере із заголовка.', "Усі значення тут тексти. Порожній текст int() не прийме, тому спершу заміни його: row['defects'] or 0."],
+    explain: 'DictReader знає про лапки й коми всередині значень, а split() ні. Типи він не вгадує, їх треба задати самому.',
+    then: {
+      kind: 'line', quote: "int(row['qty'])", ask: "Що дав би вираз row['qty'] + row['defects'] без int() для верстата M1?",
+      options: ["Текст '1206'", 'Число 126', 'Помилку TypeError'], explain: 'Обидва значення тексти, тому плюс їх склеює. Помилки немає, і хибне число може дійти до звіту.',
+      proof: "(lambda row: row['qty'] + row['defects'])(next(__import__('csv').DictReader(['qty,defects', '120,6']))) == '1206'",
+    },
+  },
+  {
+    id: 'python-11-08', kind: 'code', title: 'Файл із браком',
+    text: 'Напиши функцію save_defects(path, rows). rows це список словників із ключами machine, qty, defects. Запиши в CSV (utf-8) заголовок machine,qty,defects і лише ті рядки, у яких defects більше за 0. Поверни кількість записаних рядків без заголовка.',
+    tests: [
+      { name: 'один рядок із двох', call: "save_defects('d1.csv', [{'machine': 'M1', 'qty': 120, 'defects': 6}, {'machine': 'M2', 'qty': 95, 'defects': 0}])", want: '1' },
+      { name: 'вміст файлу', call: "[save_defects('d2.csv', [{'machine': 'M1', 'qty': 120, 'defects': 6}, {'machine': 'M2', 'qty': 95, 'defects': 0}]), _read('d2.csv')][1]", want: "'machine,qty,defects\\nM1,120,6\\n'" },
+      { name: 'порожній список', call: "[save_defects('d3.csv', []), _read('d3.csv')]", want: "[0, 'machine,qty,defects\\n']" },
+      { name: 'кома в назві', call: "[save_defects('d4.csv', [{'machine': 'M4, Packer', 'qty': 80, 'defects': 2}]), _read('d4.csv')][1]", want: "'machine,qty,defects\\n\"M4, Packer\",80,2\\n'" },
+    ],
+    right: ["import csv\n\ndef save_defects(path, rows):\n    bad = [row for row in rows if row['defects'] > 0]\n    with open(path, 'w', newline='', encoding='utf-8') as f:\n        writer = csv.DictWriter(f, fieldnames=['machine', 'qty', 'defects'])\n        writer.writeheader()\n        writer.writerows(bad)\n    return len(bad)", "import csv\n\ndef save_defects(path, rows):\n    count = 0\n    with open(path, 'w', newline='', encoding='utf-8') as f:\n        writer = csv.writer(f)\n        writer.writerow(['machine', 'qty', 'defects'])\n        for row in rows:\n            if row['defects'] > 0:\n                writer.writerow([row['machine'], row['qty'], row['defects']])\n                count += 1\n    return count"],
+    wrong: ["import csv\n\ndef save_defects(path, rows):\n    bad = [row for row in rows if row['defects'] > 0]\n    with open(path, 'w', newline='', encoding='utf-8') as f:\n        writer = csv.DictWriter(f, fieldnames=['machine', 'qty', 'defects'])\n        writer.writerows(bad)\n    return len(bad)", "import csv\n\ndef save_defects(path, rows):\n    with open(path, 'w', newline='', encoding='utf-8') as f:\n        writer = csv.DictWriter(f, fieldnames=['machine', 'qty', 'defects'])\n        writer.writeheader()\n        writer.writerows(rows)\n    return len(rows)", "def save_defects(path, rows):\n    bad = [row for row in rows if row['defects'] > 0]\n    with open(path, 'w', encoding='utf-8') as f:\n        f.write('machine,qty,defects\\n')\n        for row in bad:\n            f.write(f\"{row['machine']},{row['qty']},{row['defects']}\\n\")\n    return len(bad)"],
+    hints: ['csv.DictWriter потребує fieldnames: список стовпців у потрібному порядку.', 'Спершу writeheader(), потім writerows() зі списком уже відібраних словників.'],
+    explain: 'DictWriter бере значення за назвами й сам ставить лапки там, де в тексті є кома. Заголовок пишеться окремою командою.',
+    then: {
+      kind: 'change', title: 'Додай частку браку', text: 'Додай у файл четвертий стовпець rate: defects / qty * 100, округлене через round() до 1 знака. Решта правил та сама. qty у рядках із браком завжди більше за 0.',
+      explain: 'Новий ключ має бути і в словнику, і у fieldnames. Якщо додати його лише у словник, DictWriter зупиниться з помилкою.',
+      tests: [
+        { name: 'один рядок із двох', call: "save_defects('e1.csv', [{'machine': 'M1', 'qty': 120, 'defects': 6}, {'machine': 'M2', 'qty': 0, 'defects': 0}])", want: '1' },
+        { name: 'вміст файлу', call: "[save_defects('e2.csv', [{'machine': 'M1', 'qty': 120, 'defects': 6}, {'machine': 'M3', 'qty': 30, 'defects': 10}]), _read('e2.csv')][1]", want: "'machine,qty,defects,rate\\nM1,120,6,5.0\\nM3,30,10,33.3\\n'" },
+        { name: 'порожній список', call: "[save_defects('e3.csv', []), _read('e3.csv')][1]", want: "'machine,qty,defects,rate\\n'" },
+      ],
+      right: ["import csv\n\ndef save_defects(path, rows):\n    bad = []\n    for row in rows:\n        if row['defects'] > 0:\n            new = row.copy()\n            new['rate'] = round(row['defects'] / row['qty'] * 100, 1)\n            bad.append(new)\n    with open(path, 'w', newline='', encoding='utf-8') as f:\n        writer = csv.DictWriter(f, fieldnames=['machine', 'qty', 'defects', 'rate'])\n        writer.writeheader()\n        writer.writerows(bad)\n    return len(bad)"],
+      wrong: ["import csv\n\ndef save_defects(path, rows):\n    bad = [row for row in rows if row['defects'] > 0]\n    with open(path, 'w', newline='', encoding='utf-8') as f:\n        writer = csv.DictWriter(f, fieldnames=['machine', 'qty', 'defects', 'rate'])\n        writer.writeheader()\n        writer.writerows(bad)\n    return len(bad)", "import csv\n\ndef save_defects(path, rows):\n    bad = [row for row in rows if row['defects'] > 0]\n    for row in bad:\n        row['rate'] = round(row['defects'] / row['qty'] * 100, 1)\n    with open(path, 'w', newline='', encoding='utf-8') as f:\n        writer = csv.DictWriter(f, fieldnames=['machine', 'qty', 'defects'])\n        writer.writeheader()\n        writer.writerows(bad)\n    return len(bad)"],
+    },
+  },
+  // ---- заняття 3
+  {
+    id: 'python-11-09', kind: 'code', title: 'Відхилення від плану', files: { 'norms.py': NORMS },
+    text: 'У файлі norms.py вже є функція plan(machine, hours). Візьми її звідти, не переписуй. Напиши функцію gap(machine, hours, made): на скільки випуск made більший за план. Якщо випуск менший, число від’ємне.',
+    tests: [
+      { name: 'план не виконано', call: "gap('M1', 8, 450)", want: '-30' },
+      { name: 'точно за планом', call: "gap('M2', 2, 90)", want: '0' },
+      { name: 'більше за план', call: "gap('M2', 8, 400)", want: '40' },
+    ],
+    right: ['from norms import plan\n\ndef gap(machine, hours, made):\n    return made - plan(machine, hours)', 'import norms\n\ndef gap(machine, hours, made):\n    return made - norms.plan(machine, hours)'],
+    wrong: ['def gap(machine, hours, made):\n    return made - plan(machine, hours)', 'import norms\n\ndef gap(machine, hours, made):\n    return made - plan(machine, hours)', 'from norms import plan\n\ndef gap(machine, hours, made):\n    return plan(machine, hours) - made'],
+    hints: ['Файл norms.py це модуль, його назва в import пишеться без .py.', 'Після from norms import plan функцію викликають просто за назвою.'],
+    explain: 'Норми лежать в одному місці. Коли вони зміняться, усі скрипти, які імпортують norms, візьмуть нові.',
+    then: {
+      kind: 'line', quote: 'from norms import plan', ask: 'Як викликати цю функцію, якщо написати просто import norms?',
+      options: ["norms.plan('M1', 8)", "plan('M1', 8)", "norms.py.plan('M1', 8)"], explain: 'import norms дає назву самого модуля, а його вміст беруть через крапку. Так одразу видно, звідки функція.',
+      proof: "[s := {}, exec('import math', s), hasattr(s['math'], 'sqrt') and 'sqrt' not in s][2]",
+    },
+  },
+  {
+    id: 'python-11-10', kind: 'code', title: 'Друкує під час імпорту', start: "def total(counts):\n    return sum(counts)\n\nprint('Разом:', total([120, 95]))",
+    text: 'Інший скрипт імпортує цей файл заради функції total(), і на екрані щоразу з’являється зайвий рядок. Зміни код: під час запуску вивід той самий, а під час імпорту нічого не друкується.', stdout: 'Разом: 215',
+    tests: [
+      { name: 'імпорт нічого не друкує', call: "_out(lambda: exec(_source, {'__name__': 'report'}))", want: "''" },
+      { name: 'функція доступна', call: 'total([1, 2, 3])', want: '6' },
+    ],
+    right: ["def total(counts):\n    return sum(counts)\n\nif __name__ == '__main__':\n    print('Разом:', total([120, 95]))", "def total(counts):\n    return sum(counts)\n\ndef main():\n    print('Разом:', total([120, 95]))\n\nif __name__ == '__main__':\n    main()"],
+    wrong: ["def total(counts):\n    return sum(counts)\n\nif __name__ == 'main':\n    print('Разом:', total([120, 95]))", "def total(counts):\n    return sum(counts)\n\ndef main():\n    print('Разом:', total([120, 95]))\n\nmain()", "def total(counts):\n    return sum(counts)\n\n# print('Разом:', total([120, 95]))"],
+    hints: ['Python сам задає змінну __name__. Під час запуску й під час імпорту вона різна.', "Постав print() у блок if, де __name__ порівнюється з '__main__'."],
+    explain: "Імпорт виконує весь файл. У запущеного файлу __name__ дорівнює '__main__', а в імпортованого це назва модуля, тому блок пропускається.",
+    then: {
+      kind: 'change', title: 'Ще один рядок звіту', text: 'Додай функцію average(counts): середнє, округлене до 1 знака, для порожнього списку 0. Під час запуску після «Разом» друкуй другий рядок, як у зразку. Під час імпорту файл мовчить, як і раніше.', stdout: 'Разом: 215\nСереднє: 107.5',
+      explain: 'Функції стоять поза блоком, тому доступні після імпорту. Усередині блоку лише те, що потрібно під час запуску.',
+      tests: [
+        { name: 'імпорт нічого не друкує', call: "_out(lambda: exec(_source, {'__name__': 'report'}))", want: "''" },
+        { name: 'середнє', call: 'average([10, 10, 5])', want: '8.3' },
+        { name: 'порожній список', call: 'average([])', want: '0' },
+      ],
+      right: ["def total(counts):\n    return sum(counts)\n\ndef average(counts):\n    if not counts:\n        return 0\n    return round(total(counts) / len(counts), 1)\n\nif __name__ == '__main__':\n    counts = [120, 95]\n    print('Разом:', total(counts))\n    print('Середнє:', average(counts))"],
+      wrong: ["def total(counts):\n    return sum(counts)\n\ndef average(counts):\n    if not counts:\n        return 0\n    return round(total(counts) / len(counts), 1)\n\nif __name__ == '__main__':\n    print('Разом:', total([120, 95]))\nprint('Середнє:', average([120, 95]))", "def total(counts):\n    return sum(counts)\n\ndef average(counts):\n    return round(total(counts) / len(counts), 1)\n\nif __name__ == '__main__':\n    print('Разом:', total([120, 95]))\n    print('Середнє:', average([120, 95]))"],
+    },
+  },
+  {
+    id: 'python-11-11', kind: 'code', title: 'Найчастіші причини', files: { 'stops.csv': STOPS, 'empty.csv': 'machine,reason,minutes\n' },
+    text: 'Напиши функцію top_reasons(path, n). У CSV-файлі є стовпці machine, reason, minutes. Поверни список із n найчастіших причин: кожен елемент це tuple (причина, скільки разів трапилася), від найчастішої. За однакової кількості першою йде та, що раніше трапилася у файлі.',
+    tests: [
+      { name: 'дві найчастіші', call: "top_reasons('stops.csv', 2)", want: "[('Ремонт', 3), ('Матеріал', 2)]" },
+      { name: 'лише заголовок', call: "top_reasons('empty.csv', 3)", want: '[]' },
+      { name: 'n більше за кількість причин', call: "top_reasons('stops.csv', 10)", want: "[('Ремонт', 3), ('Матеріал', 2), ('Налаштування', 1)]" },
+    ],
+    right: ["import csv\nfrom collections import Counter\n\ndef top_reasons(path, n):\n    with open(path, newline='', encoding='utf-8') as f:\n        counts = Counter(row['reason'] for row in csv.DictReader(f))\n    return counts.most_common(n)", "import csv\n\ndef top_reasons(path, n):\n    counts = {}\n    with open(path, newline='', encoding='utf-8') as f:\n        for row in csv.DictReader(f):\n            counts[row['reason']] = counts.get(row['reason'], 0) + 1\n    return sorted(counts.items(), key=lambda pair: pair[1], reverse=True)[:n]"],
+    wrong: ["import csv\nfrom collections import Counter\n\ndef top_reasons(path, n):\n    with open(path, newline='', encoding='utf-8') as f:\n        return Counter(row['reason'] for row in csv.DictReader(f))", "import csv\nfrom collections import Counter\n\ndef top_reasons(path, n):\n    with open(path, newline='', encoding='utf-8') as f:\n        counts = Counter(row['machine'] for row in csv.DictReader(f))\n    return counts.most_common(n)", "import csv\nfrom collections import Counter\n\ndef top_reasons(path, n):\n    with open(path, newline='', encoding='utf-8') as f:\n        rows = csv.DictReader(f)\n    counts = Counter(row['reason'] for row in rows)\n    return counts.most_common(n)"],
+    hints: ['Counter із модуля collections рахує однакові значення сам.', 'Передай у Counter значення стовпця reason з усіх рядків, поки файл відкритий. Потім подивись на метод most_common().'],
+    explain: 'Counter це словник, який рахує. most_common(n) одразу дає впорядкований список пар.',
+    then: {
+      kind: 'change', title: 'Не частота, а тривалість', text: 'Тепер важлива тривалість: друге значення в кожній парі це сума minutes для причини, від найбільшої. Решта правил та сама.',
+      explain: 'Матеріал трапився рідше, але зупиняв лінію довше. defaultdict(int) починає кожну нову причину з нуля, тому додавати можна одразу.',
+      tests: [
+        { name: 'дві найдовші', call: "top_reasons('stops.csv', 2)", want: "[('Матеріал', 50), ('Ремонт', 24)]" },
+        { name: 'лише заголовок', call: "top_reasons('empty.csv', 3)", want: '[]' },
+        { name: 'усі причини', call: "top_reasons('stops.csv', 10)", want: "[('Матеріал', 50), ('Ремонт', 24), ('Налаштування', 8)]" },
+      ],
+      right: ["import csv\nfrom collections import defaultdict\n\ndef top_reasons(path, n):\n    totals = defaultdict(int)\n    with open(path, newline='', encoding='utf-8') as f:\n        for row in csv.DictReader(f):\n            totals[row['reason']] += int(row['minutes'])\n    return sorted(totals.items(), key=lambda pair: pair[1], reverse=True)[:n]", "import csv\nfrom collections import Counter\n\ndef top_reasons(path, n):\n    totals = Counter()\n    with open(path, newline='', encoding='utf-8') as f:\n        for row in csv.DictReader(f):\n            totals[row['reason']] += int(row['minutes'])\n    return totals.most_common(n)"],
+      wrong: ["import csv\nfrom collections import defaultdict\n\ndef top_reasons(path, n):\n    totals = defaultdict(int)\n    with open(path, newline='', encoding='utf-8') as f:\n        for row in csv.DictReader(f):\n            totals[row['reason']] += int(row['minutes'])\n    return sorted(totals.items(), reverse=True)[:n]", "import csv\nfrom collections import defaultdict\n\ndef top_reasons(path, n):\n    totals = defaultdict(int)\n    with open(path, newline='', encoding='utf-8') as f:\n        for row in csv.DictReader(f):\n            totals[row['reason']] += row['minutes']\n    return sorted(totals.items(), key=lambda pair: pair[1], reverse=True)[:n]"],
+    },
+  },
+  {
+    id: 'python-11-12', kind: 'code', title: 'Щоденний скрипт', files: { 'day.csv': 'line,machine,qty\nL1,M1,120\nL1,M2,95\nЛ2,M3,130\nL1,M1,60\n', 'empty.csv': 'line,machine,qty\n' },
+    text: 'Напиши функцію convert(csv_path, json_path). Вона читає CSV зі стовпцями line, machine, qty і записує JSON-об’єкт: лінія → сума qty (ціле число). Обидва файли в utf-8, кирилиця в JSON читається як є. Поверни кількість прочитаних рядків без заголовка. Якщо файлу csv_path немає, поверни 0 і JSON не створюй.',
+    tests: [
+      { name: 'чотири рядки', call: "convert('day.csv', 'o1.json')", want: '4' },
+      { name: 'вміст JSON', call: "[convert('day.csv', 'o2.json'), 'Л2' in _read('o2.json') and __import__('json').loads(_read('o2.json'))][1]", want: "{'L1': 275, 'Л2': 130}" },
+      { name: 'лише заголовок', call: "[convert('empty.csv', 'o3.json'), _read('o3.json').strip()]", want: "[0, '{}']" },
+      { name: 'файлу немає', call: "[convert('no.csv', 'o4.json'), __import__('os').path.exists('o4.json')]", want: '[0, False]' },
+    ],
+    right: ["import csv\nimport json\nfrom collections import defaultdict\nfrom pathlib import Path\n\ndef convert(csv_path, json_path):\n    if not Path(csv_path).exists():\n        return 0\n    count = 0\n    totals = defaultdict(int)\n    with open(csv_path, newline='', encoding='utf-8') as f:\n        for row in csv.DictReader(f):\n            totals[row['line']] += int(row['qty'])\n            count += 1\n    with open(json_path, 'w', encoding='utf-8') as f:\n        json.dump(totals, f, ensure_ascii=False, indent=2)\n    return count", "import csv\nimport json\nfrom pathlib import Path\n\ndef read_rows(path):\n    with open(path, newline='', encoding='utf-8') as f:\n        return list(csv.DictReader(f))\n\ndef convert(csv_path, json_path):\n    if not Path(csv_path).exists():\n        return 0\n    rows = read_rows(csv_path)\n    totals = {}\n    for row in rows:\n        totals[row['line']] = totals.get(row['line'], 0) + int(row['qty'])\n    Path(json_path).write_text(json.dumps(totals, ensure_ascii=False), encoding='utf-8')\n    return len(rows)"],
+    wrong: ["import csv\nimport json\n\ndef convert(csv_path, json_path):\n    with open(csv_path, newline='', encoding='utf-8') as f:\n        rows = list(csv.DictReader(f))\n    totals = {}\n    for row in rows:\n        totals[row['line']] = totals.get(row['line'], 0) + int(row['qty'])\n    with open(json_path, 'w', encoding='utf-8') as f:\n        json.dump(totals, f, ensure_ascii=False)\n    return len(rows)", "import csv\nimport json\nfrom pathlib import Path\n\ndef convert(csv_path, json_path):\n    if not Path(csv_path).exists():\n        return 0\n    with open(csv_path, newline='', encoding='utf-8') as f:\n        rows = list(csv.DictReader(f))\n    totals = {row['line']: int(row['qty']) for row in rows}\n    with open(json_path, 'w', encoding='utf-8') as f:\n        json.dump(totals, f, ensure_ascii=False)\n    return len(rows)", "import csv\nimport json\nfrom pathlib import Path\n\ndef convert(csv_path, json_path):\n    if not Path(csv_path).exists():\n        return 0\n    with open(csv_path, newline='', encoding='utf-8') as f:\n        rows = list(csv.DictReader(f))\n    totals = {}\n    for row in rows:\n        totals[row['line']] = totals.get(row['line'], 0) + int(row['qty'])\n    with open(json_path, 'w', encoding='utf-8') as f:\n        json.dump(totals, f)\n    return len(rows)"],
+    hints: ['Три кроки: перевірити файл через Path(…).exists(), прочитати й порахувати суми, записати JSON.', 'Суми збирай у словник за row[\'line\'], qty перетворюй на число. Лічильник рядків веди окремо.'],
+    explain: 'Це вже маленький pipeline: прочитати, порахувати, записати. Повернута кількість рядків потрібна для звірки з джерелом.',
+    then: {
+      kind: 'line', quote: '.exists()', ask: 'Що сталося б без цієї перевірки, якщо CSV ще не надійшов?',
+      options: ['open() зупинив би скрипт: FileNotFoundError', 'open() створив би порожній CSV', 'DictReader повернув би порожній список'], explain: "Для читання файл має існувати. Порожній файл створюють лише режими запису 'w' і 'a'.",
+      proof: "_raises(lambda: open('no-such-file.csv', newline=''), FileNotFoundError)",
+    },
+  },
+  // ---- перевірка А
+  { id: 'python-11-a1', kind: 'code', title: 'Сума з файлу', files: { 'qty.txt': '120\n95\n\n130\n', 'empty.txt': '', 'minus.txt': ' 10 \n-4' }, text: 'Напиши функцію sum_file(path). У текстовому файлі (utf-8) у кожному рядку одне ціле число, трапляються порожні рядки. Поверни суму чисел. Для порожнього файлу результат 0.',
+    tests: [{ name: 'три числа й порожній рядок', call: "sum_file('qty.txt')", want: '345' }, { name: 'порожній файл', call: "sum_file('empty.txt')", want: '0' }, { name: 'пробіли й від’ємне число', call: "sum_file('minus.txt')", want: '6' }],
+    right: ["def sum_file(path):\n    total = 0\n    with open(path, encoding='utf-8') as f:\n        for line in f:\n            if line.strip():\n                total += int(line)\n    return total", "def sum_file(path):\n    with open(path, encoding='utf-8') as f:\n        return sum(int(x) for x in f.read().split())"], wrong: ["def sum_file(path):\n    total = 0\n    with open(path, encoding='utf-8') as f:\n        for line in f:\n            total += int(line)\n    return total", "def sum_file(path):\n    total = 0\n    with open(path, encoding='utf-8') as f:\n        for line in f:\n            if line.strip():\n                total += int(line)\n            return total"],
+    explain: 'int() сам відкидає пробіли й \\n по краях, але порожній текст не прийме. Тому порожні рядки пропускають до перетворення.' },
+  { id: 'python-11-a2', kind: 'choice', text: 'Що виведе цей код?', code: "from collections import Counter\n\ncounts = Counter(['M1', 'M2', 'M1'])\nprint(counts['M1'], counts['M9'])", options: ['2 0', '2 None', '1 0', '2 1'], explain: 'Counter рахує однакові значення. Для ключа, якого не було, він дає 0, а не помилку.' },
+  { id: 'python-11-a3', kind: 'code', title: 'Увімкнені датчики', text: 'Напиши функцію active_sensors(text). text це рядок у форматі JSON: масив об’єктів із ключами id та active. Поверни список id датчиків, у яких active дорівнює true, у тому самому порядку. Якщо ключа active немає, датчик вважай вимкненим.',
+    tests: [{ name: 'увімкнено один із двох', call: 'active_sensors(\'[{"id": "S1", "active": true}, {"id": "S2", "active": false}]\')', want: "['S1']" }, { name: 'порожній масив', call: "active_sensors('[]')", want: '[]' }, { name: 'ключа active немає', call: 'active_sensors(\'[{"id": "S3"}, {"id": "S5", "active": true}, {"id": "S4", "active": true}]\')', want: "['S5', 'S4']" }],
+    right: ["import json\n\ndef active_sensors(text):\n    return [row['id'] for row in json.loads(text) if row.get('active')]", "import json\n\ndef active_sensors(text):\n    ids = []\n    for row in json.loads(text):\n        if row.get('active', False):\n            ids.append(row['id'])\n    return ids"], wrong: ["import json\n\ndef active_sensors(text):\n    return [row['id'] for row in json.load(text) if row.get('active')]", "import json\n\ndef active_sensors(text):\n    return [row['id'] for row in json.loads(text) if row['active']]", "import json\n\ndef active_sensors(text):\n    return [row['id'] for row in json.loads(text) if row.get('active') == 'true']"],
+    explain: 'Рядок розбирає loads(), файл читає load(). true з JSON уже стало True, тому порівнювати його з текстом не треба.' },
+  { id: 'python-11-a4', kind: 'code', title: 'Найбільше браку', files: { 'shift.csv': 'machine,defects\nM1,9\nM2,12\nM3,3\n', 'empty.csv': 'machine,defects\n', 'same.csv': 'machine,defects\nM4,0\nM2,100\nM1,100\n' }, text: 'Напиши функцію worst_machine(path). У CSV-файлі є стовпці machine і defects (завжди заповнені). Поверни назву верстата з найбільшим числом defects. Якщо таких кілька, поверни перший у файлі. Якщо рядків із даними немає, поверни None.',
+    tests: [{ name: '9, 12 і 3', call: "worst_machine('shift.csv')", want: "'M2'" }, { name: 'лише заголовок', call: "worst_machine('empty.csv')", want: 'None' }, { name: 'однаковий брак', call: "worst_machine('same.csv')", want: "'M2'" }],
+    right: ["import csv\n\ndef worst_machine(path):\n    with open(path, newline='', encoding='utf-8') as f:\n        rows = list(csv.DictReader(f))\n    if not rows:\n        return None\n    return max(rows, key=lambda row: int(row['defects']))['machine']", "import csv\n\ndef worst_machine(path):\n    worst, most = None, -1\n    with open(path, newline='', encoding='utf-8') as f:\n        for row in csv.DictReader(f):\n            if int(row['defects']) > most:\n                worst, most = row['machine'], int(row['defects'])\n    return worst"], wrong: ["import csv\n\ndef worst_machine(path):\n    with open(path, newline='', encoding='utf-8') as f:\n        rows = list(csv.DictReader(f))\n    if not rows:\n        return None\n    return max(rows, key=lambda row: row['defects'])['machine']", "import csv\n\ndef worst_machine(path):\n    with open(path, newline='', encoding='utf-8') as f:\n        rows = list(csv.DictReader(f))\n    return max(rows, key=lambda row: int(row['defects']))['machine']"],
+    explain: "DictReader віддає тексти, а як текст '9' більше за '12'. Без int() відповідь була б хибною без жодної помилки." },
+  { id: 'python-11-a5', kind: 'bug', title: 'Знайди рядок із помилкою', text: 'На якому рядку код зупиниться?', code: "import json\n\nrow = {'machine': 'M1', 'qty': 120}\ntext = json.dumps(row)\nprint(len(text) > 0)\nprint(text['qty'])", lines: [6], proof: { code: '' }, explain: 'dumps() повертає текст, а не словник. Брати значення за ключем треба з row або після json.loads(text).' },
+  { id: 'python-11-a6', kind: 'code', title: 'Журнал губить записи', start: "def log_event(path, text):\n    with open(path, 'w', encoding='utf-8') as f:\n        f.write(text)\n    return len(text)", text: 'Кожен виклик має додавати в кінець журналу один рядок із текстом text і \\n після нього. Зараз у файлі лишається тільки останній запис. Виправ. Функція й далі повертає довжину text.',
+    tests: [{ name: 'довжина тексту', call: "log_event('g1.txt', 'старт')", want: '5' }, { name: 'два записи', call: "[log_event('g2.txt', 'старт'), log_event('g2.txt', 'стоп'), _read('g2.txt')][2]", want: "'старт\\nстоп\\n'" }, { name: 'порожній текст', call: "[log_event('g3.txt', ''), _read('g3.txt')]", want: "[0, '\\n']" }],
+    right: ["def log_event(path, text):\n    with open(path, 'a', encoding='utf-8') as f:\n        f.write(text + '\\n')\n    return len(text)"], wrong: ["def log_event(path, text):\n    with open(path, 'a', encoding='utf-8') as f:\n        f.write(text)\n    return len(text)", "def log_event(path, text):\n    with open(path, 'w', encoding='utf-8') as f:\n        f.write(text + '\\n')\n    return len(text)"],
+    explain: "Тут дві помилки: режим 'w' стирав старі записи, а без \\n вони злилися б в один рядок." },
+  // ---- перевірка Б
+  { id: 'python-11-b1', kind: 'code', title: 'Копія без коментарів', files: { 'raw.txt': '# зміна A\nM1;120\n\nM2;95\n', 'notes.txt': '# лише\n# нотатки\n', 'last.txt': 'M3;130\n  \nM4;80 #ремонт' }, text: 'Напиши функцію copy_data(source, target). Вона переписує з файлу source у файл target рядки, крім порожніх (зокрема із самих пробілів) і тих, що починаються з #. Після кожного записаного рядка стоїть \\n. Обидва файли в utf-8, старий вміст target зникає. Поверни кількість записаних рядків.',
+    tests: [{ name: 'два рядки з даними', call: "copy_data('raw.txt', 'c1.txt')", want: '2' }, { name: 'вміст нового файлу', call: "[copy_data('raw.txt', 'c2.txt'), _read('c2.txt')][1]", want: "'M1;120\\nM2;95\\n'" }, { name: 'самі коментарі', call: "[copy_data('notes.txt', 'c3.txt'), _read('c3.txt')]", want: "[0, '']" }, { name: '# у кінці рядка, запис поверх старого', call: "[copy_data('raw.txt', 'c4.txt'), copy_data('last.txt', 'c4.txt'), _read('c4.txt')][2]", want: "'M3;130\\nM4;80 #ремонт\\n'" }],
+    right: ["def copy_data(source, target):\n    with open(source, encoding='utf-8') as f:\n        lines = [line.strip() for line in f]\n    good = [line for line in lines if line and not line.startswith('#')]\n    with open(target, 'w', encoding='utf-8') as f:\n        for line in good:\n            f.write(line + '\\n')\n    return len(good)", "def copy_data(source, target):\n    count = 0\n    with open(source, encoding='utf-8') as src, open(target, 'w', encoding='utf-8') as dst:\n        for line in src:\n            line = line.strip()\n            if line and not line.startswith('#'):\n                dst.write(line + '\\n')\n                count += 1\n    return count"], wrong: ["def copy_data(source, target):\n    with open(source, encoding='utf-8') as f:\n        lines = [line.strip() for line in f]\n    good = [line for line in lines if line and '#' not in line]\n    with open(target, 'w', encoding='utf-8') as f:\n        for line in good:\n            f.write(line + '\\n')\n    return len(good)", "def copy_data(source, target):\n    count = 0\n    with open(source, encoding='utf-8') as f:\n        lines = f.readlines()\n    with open(target, 'w', encoding='utf-8') as f:\n        for line in lines:\n            if line and not line.startswith('#'):\n                f.write(line)\n                count += 1\n    return count"],
+    explain: 'strip() прибирає \\n, тому після перевірки його треба додати знову. Знак # усередині рядка коментарем тут не вважається.' },
+  { id: 'python-11-b2', kind: 'choice', text: 'Що виведе цей код?', code: "for machine in ['M1', 'M2', 'M3']:\n    with open('last.txt', 'w', encoding='utf-8') as f:\n        f.write(machine)\n\nwith open('last.txt', encoding='utf-8') as f:\n    print(f.read())", options: ['M3', 'M1M2M3', 'M1 M2 M3', 'M1'], explain: "Файл відкривається в режимі 'w' на кожному кроці й щоразу очищується. Лишається тільки останній запис." },
+  { id: 'python-11-b3', kind: 'code', title: 'Зміни одну межу', files: { 'a.json': '{"M1": 80, "M2": 75}', 'b.json': '{"M1": 80, "M2": 75}', 'c.json': '{}' }, text: 'Напиши функцію set_limit(path, machine, value). У JSON-файлі (utf-8) лежить об’єкт: верстат → межа. Запиши для machine нове значення value, інші верстати не чіпай, і збережи в той самий файл. Поверни, скільки верстатів тепер у файлі.',
+    tests: [{ name: 'новий верстат', call: "set_limit('a.json', 'M3', 70)", want: '3' }, { name: 'заміна наявної межі', call: "[set_limit('b.json', 'M1', 90), __import__('json').loads(_read('b.json'))]", want: "[2, {'M1': 90, 'M2': 75}]" }, { name: 'порожній об’єкт', call: "[set_limit('c.json', 'M4', 65), __import__('json').loads(_read('c.json'))]", want: "[1, {'M4': 65}]" }],
+    right: ["import json\n\ndef set_limit(path, machine, value):\n    with open(path, encoding='utf-8') as f:\n        limits = json.load(f)\n    limits[machine] = value\n    with open(path, 'w', encoding='utf-8') as f:\n        json.dump(limits, f, ensure_ascii=False, indent=2)\n    return len(limits)"], wrong: ["import json\n\ndef set_limit(path, machine, value):\n    with open(path, encoding='utf-8') as f:\n        limits = json.load(f)\n    limits[machine] = value\n    return len(limits)", "import json\n\ndef set_limit(path, machine, value):\n    with open(path, encoding='utf-8') as f:\n        limits = json.load(f)\n    limits[machine] = value\n    with open(path, 'a', encoding='utf-8') as f:\n        json.dump(limits, f)\n    return len(limits)", "import json\n\ndef set_limit(path, machine, value):\n    with open(path, 'w', encoding='utf-8') as f:\n        json.dump({machine: value}, f)\n    return 1"],
+    explain: 'JSON-файл не змінюють частинами: його читають, правлять словник і записують увесь. Дописування в кінець дало б два об’єкти поспіль, а це вже не JSON.' },
+  { id: 'python-11-b4', kind: 'code', title: 'Полагодь підрахунок браку', files: { 'shift.csv': SHIFT, 'empty.csv': 'machine,qty,defects\n', 'night.csv': 'machine,qty,defects\nM1,50,2\nM4,70,11\n' }, start: "import csv\n\ndef total_defects(path):\n    total = 0\n    with open(path, newline='', encoding='utf-8') as f:\n        rows = csv.DictReader(f)\n    for row in rows:\n        total += row['defects']\n    return total", text: 'Функція має повертати суму стовпця defects. Порожнє значення рахуй як 0. Якщо у файлі лише заголовок, результат 0. Зараз вона зупиняється з помилкою, і причина не одна. Виправ.',
+    tests: [{ name: 'є порожнє значення', call: "total_defects('shift.csv')", want: '6' }, { name: 'лише заголовок', call: "total_defects('empty.csv')", want: '0' }, { name: 'усі значення заповнено', call: "total_defects('night.csv')", want: '13' }],
+    right: ["import csv\n\ndef total_defects(path):\n    total = 0\n    with open(path, newline='', encoding='utf-8') as f:\n        for row in csv.DictReader(f):\n            total += int(row['defects'] or 0)\n    return total", "import csv\n\ndef total_defects(path):\n    total = 0\n    with open(path, newline='', encoding='utf-8') as f:\n        rows = list(csv.DictReader(f))\n    for row in rows:\n        if row['defects']:\n            total += int(row['defects'])\n    return total"], wrong: ["import csv\n\ndef total_defects(path):\n    total = 0\n    with open(path, newline='', encoding='utf-8') as f:\n        for row in csv.DictReader(f):\n            total += int(row['defects'])\n    return total", "import csv\n\ndef total_defects(path):\n    total = 0\n    with open(path, newline='', encoding='utf-8') as f:\n        rows = csv.DictReader(f)\n    for row in rows:\n        total += int(row['defects'] or 0)\n    return total"],
+    explain: 'DictReader читає файл поступово, тому рядки треба забрати всередині with. Далі текст перетворюють на число, а порожній замінюють нулем.' },
+  { id: 'python-11-b5', kind: 'choice', title: 'Запуск чи імпорт?', text: "У файлі report.py є функції та блок if __name__ == '__main__':. Інший скрипт виконує import report. Що станеться?", options: ['Функції стануть доступні, а блок не виконається', 'Виконається лише блок, функції будуть недоступні', 'Виконається все, разом із блоком', 'Не виконається нічого, поки не викликати report()'], explain: "Під час імпорту файл виконується, але __name__ у ньому дорівнює 'report'. Умова хибна, тому блок пропускається." },
+  { id: 'python-11-b6', kind: 'code', title: 'Причини за кодами', files: { 'reasons.py': "NAMES = {'R1': 'Ремонт', 'R2': 'Матеріал', 'R3': 'Налаштування'}\n", 'codes.txt': 'R1\nR2\nR1\nR9\n', 'empty.txt': '', 'other.txt': 'R3\nR8\nR9\n' }, text: 'У модулі reasons.py є словник NAMES: код причини → назва. Імпортуй його. Напиши функцію reason_counts(path): у текстовому файлі (utf-8) у кожному рядку один код. Поверни словник: назва причини → скільки разів вона трапилася. Коди, яких немає в NAMES, рахуй разом під назвою «Інше».',
+    tests: [{ name: 'є невідомий код', call: "reason_counts('codes.txt')", want: "{'Ремонт': 2, 'Матеріал': 1, 'Інше': 1}" }, { name: 'порожній файл', call: "reason_counts('empty.txt')", want: '{}' }, { name: 'два невідомі коди', call: "reason_counts('other.txt')", want: "{'Налаштування': 1, 'Інше': 2}" }],
+    right: ["from collections import Counter\nfrom reasons import NAMES\n\ndef reason_counts(path):\n    with open(path, encoding='utf-8') as f:\n        return Counter(NAMES.get(line.strip(), 'Інше') for line in f)", "import reasons\n\ndef reason_counts(path):\n    counts = {}\n    with open(path, encoding='utf-8') as f:\n        for line in f:\n            name = reasons.NAMES.get(line.strip(), 'Інше')\n            counts[name] = counts.get(name, 0) + 1\n    return counts"], wrong: ["from collections import Counter\nfrom reasons import NAMES\n\ndef reason_counts(path):\n    with open(path, encoding='utf-8') as f:\n        return Counter(NAMES.get(line, 'Інше') for line in f)", "from collections import Counter\nfrom reasons import NAMES\n\ndef reason_counts(path):\n    with open(path, encoding='utf-8') as f:\n        return Counter(NAMES[line.strip()] for line in f)", "from collections import Counter\n\ndef reason_counts(path):\n    with open(path, encoding='utf-8') as f:\n        return Counter(line.strip() for line in f)"],
+    explain: 'Без strip() код мав би \\n у кінці й не знайшовся б у словнику. get() із другим аргументом збирає всі невідомі коди під одну назву.' },
+]
+
+export const gaps = {
+  p070: [['from', 'import', 'import'], ['import', 'import', 'from'], ['include', 'from', 'import']],
+  p074: [['with', 'decoding', 'as'], ['for', 'encoding', 'in'], ['with', 'encoding', 'in']],
+  p083: [['newline', 'reader'], ['mode', 'DictReader'], ['newline', 'DictWriter']],
+  p085: [['+', 'glob'], ['/', 'find'], ['&', 'list']],
+}
+export const outs: Record<string, string[]> = {
+  p080: ["{'ok': True, 'v': None}", '{"ok": True, "v": None}', '{"ok": "true", "v": "null"}'],
+}
+
+export const topic: Topic = {
+  id: 'python-11', name: 'Файли, JSON, CSV, модулі', sub: 'Читати й записувати файли та збирати код із кількох модулів.',
+  can: ['прочитати й записати текстовий файл, не загубивши даних', 'перетворити JSON і CSV на списки та словники й назад', 'винести код у модуль і використати його в іншому скрипті', 'порахувати повтори через Counter'],
+  atWork: 'Щодня надходять CSV із ліній і JSON із налаштувань чи API. Скрипт читає їх, приводить типи, рахує й віддає файл далі.',
+  lessons: [
+    {
+      id: 'python-11-1', title: 'Текстові файли й шляхи', file: '11_files.py',
+      tasks: ['python-11-01', 'p074', 'p075', 'python-11-02', 'p077', 'python-11-03', 'p085', 'python-11-04'],
+      theory: [
+        { title: 'with сам закриває файл', text: 'open() відкриває файл, а with закриває його після блоку, навіть якщо сталася помилка. Кодування encoding=\'utf-8\' вказуй завжди. Цикл по файлу читає його рядок за рядком.', files: { 'shift.txt': 'M1;120\nM2;95\n' },
+          code: "with open('shift.txt', encoding='utf-8') as f:\n    for line in f:\n        print(line.strip())\n\nprint('Файл закрито:', f.closed)", tryIt: 'Прибери .strip() і подивись на порожні рядки у виводі.', mistake: 'Читати з f після блоку with. Файл уже закритий, буде ValueError.' },
+        { title: 'Режим вирішує долю старого вмісту', text: "Без режиму файл лише читають ('r'). Режим 'w' очищає файл і пише з початку, 'a' дописує в кінець. Обидва створюють файл, якщо його немає.",
+          code: "with open('log.txt', 'w', encoding='utf-8') as f:\n    f.write('старт\\n')\n\nwith open('log.txt', 'a', encoding='utf-8') as f:\n    f.write('стоп\\n')\n\nwith open('log.txt', encoding='utf-8') as f:\n    print(f.read())", tryIt: "Заміни 'a' на 'w' і порівняй вивід.", mistake: 'Забути \\n: write() не переходить на новий рядок сам, і записи зливаються.' },
+        { title: 'Path працює зі шляхами на будь-якій системі', text: 'Path із модуля pathlib склеює шлях знаком /, перевіряє, чи є файл, і шукає файли за шаблоном через glob(). Зірочка в шаблоні означає будь-які символи.', files: { 'a.csv': 'M1,120\n', 'b.csv': 'M2,95\n' },
+          code: "from pathlib import Path\n\npath = Path('data') / 'orders.csv'\nprint(path.name, path.suffix, path.exists())\n\nfor p in sorted(Path('.').glob('*.csv')):\n    print(p.name, p.read_text(encoding='utf-8').strip())", tryIt: "Зміни шаблон на 'a*'.", mistake: 'Покладатися на порядок від glob(). Він може бути будь-яким, тому додавай sorted().' },
+      ],
+    },
+    {
+      id: 'python-11-2', title: 'JSON і CSV', file: '11_json_csv.py',
+      tasks: ['p078', 'python-11-05', 'p080', 'python-11-06', 'p082', 'p083', 'python-11-07', 'python-11-08'],
+      theory: [
+        { title: 'JSON стає словниками й списками', text: 'loads() і dumps() працюють із рядком: s у кінці означає string. load() і dump() працюють із файлом. ensure_ascii=False лишає кирилицю читабельною, indent додає відступи.',
+          code: "import json\n\ntext = '{\"machine\": \"M1\", \"ok\": true, \"defects\": null}'\nrow = json.loads(text)\nprint(row['machine'], row['ok'], row['defects'])\n\nprint(json.dumps({'лінія': 'L1', 'qty': 120}, ensure_ascii=False, indent=2))", tryIt: 'Прибери ensure_ascii=False і подивись на слово «лінія».', mistake: 'Одинарні лапки або True всередині JSON. Там лише подвійні лапки, true, false і null.' },
+        { title: 'DictReader читає CSV за назвами стовпців', text: 'Кожен рядок стає словником, ключі взято із заголовка. Усі значення приходять текстом. newline=\'\' віддає переходи на новий рядок модулю csv.', files: { 'shift.csv': 'machine,qty\nM1,120\nM2,95\n' },
+          code: "import csv\n\ntotal = 0\nwith open('shift.csv', newline='', encoding='utf-8') as f:\n    for row in csv.DictReader(f):\n        print(row)\n        total += int(row['qty'])\nprint(total)", tryIt: "Прибери int() і прочитай помилку.", mistake: 'Порожня клітинка це порожній текст. int() на ньому зупиниться, тож спершу виріши, що означає пропуск.' },
+        { title: 'DictWriter пише словники в CSV', text: 'fieldnames задає стовпці та їхній порядок. writeheader() пише заголовок, writerows() пише список словників.',
+          code: "import csv\n\nrows = [{'machine': 'M1', 'qty': 120}, {'machine': 'M4, Packer', 'qty': 85}]\nwith open('out.csv', 'w', newline='', encoding='utf-8') as f:\n    writer = csv.DictWriter(f, fieldnames=['machine', 'qty'])\n    writer.writeheader()\n    writer.writerows(rows)\n\nwith open('out.csv', encoding='utf-8') as f:\n    print(f.read())", tryIt: 'Поміняй місцями назви у fieldnames.', mistake: "Забути newline='' у Windows: між рядками файлу з’являться порожні." },
+      ],
+    },
+    {
+      id: 'python-11-3', title: 'Модулі та щоденний скрипт', file: '11_modules.py',
+      tasks: ['p070', 'python-11-09', 'p073', 'python-11-10', 'p084', 'python-11-11', 'p086', 'python-11-12'],
+      theory: [
+        { title: 'Модуль це файл із кодом', text: 'import виконує інший файл .py і дає доступ до його вмісту. Так само підключають готові модулі Python: json, csv, pathlib. Папку з кількома модулями називають пакетом (package).', files: { 'norms.py': NORMS },
+          code: "import norms\nfrom norms import plan\n\nprint(norms.PER_HOUR)\nprint(norms.plan('M1', 8))\nprint(plan('M2', 8))", tryIt: "Додай from norms import PER_HOUR і виведи PER_HOUR['M2'].", mistake: 'Назвати свій файл csv.py або json.py. Python може взяти його замість стандартного модуля.' },
+        { title: '__name__ відрізняє запуск від імпорту', text: "У файлу, який запустили, __name__ дорівнює '__main__'. В імпортованого це назва модуля. Те, що потрібно лише під час запуску, став у такий if.", files: { 'report.py': "def total(counts):\n    return sum(counts)\n\nif __name__ == '__main__':\n    print('Це видно лише під час запуску report.py')\n" },
+          code: "import report\n\nprint('Імпортований файл:', report.__name__)\nprint('Цей файл:', __name__)\n\nif __name__ == '__main__':\n    print(report.total([120, 95]))", tryIt: "Заміни '__main__' на 'report' і запусти.", mistake: 'Лишити у файлі з функціями звичайний print() поза if. Він спрацює під час кожного імпорту.' },
+        { title: 'Counter рахує, defaultdict починає з нуля', text: 'Обидва лежать у модулі collections. Counter рахує однакові значення. defaultdict(int) дає новому ключу 0, а defaultdict(list) порожній список, тому перевіряти ключ не треба.',
+          code: "from collections import Counter, defaultdict\n\ncounts = Counter(['Ремонт', 'Матеріал', 'Ремонт'])\nprint(counts.most_common(1))\n\nminutes = defaultdict(int)\nfor reason, value in [('Ремонт', 12), ('Матеріал', 40), ('Ремонт', 5)]:\n    minutes[reason] += value\nprint(dict(minutes))", tryIt: 'Зміни most_common(1) на most_common().', mistake: 'Читати невідомий ключ із defaultdict заради перевірки. Таке читання вже створює ключ. Для перевірки є in.' },
+      ],
+    },
+  ],
+  checks: [
+    ['python-11-a1', 'python-11-a2', 'python-11-a3', 'python-11-a4', 'python-11-a5', 'python-11-a6'],
+    ['python-11-b1', 'python-11-b2', 'python-11-b3', 'python-11-b4', 'python-11-b5', 'python-11-b6'],
+  ],
+  weak: { 'python-11-a1': 1, 'python-11-a2': 3, 'python-11-a3': 2, 'python-11-a4': 2, 'python-11-a5': 2, 'python-11-a6': 1, 'python-11-b1': 1, 'python-11-b2': 1, 'python-11-b3': 2, 'python-11-b4': 2, 'python-11-b5': 3, 'python-11-b6': 3 },
+}
