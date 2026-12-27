@@ -340,6 +340,8 @@ export const tasks: Task[] = [
 
 /** Хибні варіанти для старих завдань із пропусками. */
 export const gaps: Record<string, string[][]> = {
+  s009: [['GROUP BY', 'ORDER BY'], ['ORDER BY', 'PARTITION BY']],
+  s019: [['MAX', 'FIRST_VALUE'], ['MIN', 'LAG']],
   s141: [['OVER', 'GROUP BY'], ['WITHIN', 'PARTITION BY']],
   s023: [['GROUP BY', '>'], ['PARTITION BY', '=']],
   s135: [['PARTITION BY', 'FOLLOWING'], ['GROUP BY', 'PRECEDING']],
@@ -420,7 +422,7 @@ export const topic: Topic = {
     },
     {
       id: 'sql-11-4', title: 'LAG, LEAD, FIRST_VALUE', file: '11_lag_lead.sql', video: '11:56:05',
-      tasks: ['s132', 's133', 's134', 's007', 's008', 'sql-11-13', 'sql-11-14', 'sql-11-15'],
+      tasks: ['s132', 's133', 's134', 's138', 's007', 's008', 's009', 's017', 's019', 'sql-11-13', 'sql-11-14', 'sql-11-15'],
       theory: [
         {
           title: 'LAG дивиться назад, LEAD вперед', text: 'Обидві функції беруть значення із сусіднього рядка. Якщо його немає, повертають NULL.', tables: ['daily'],

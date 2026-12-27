@@ -277,6 +277,8 @@ export const tasks: Task[] = [
 ]
 
 export const gaps: Record<string, string[][]> = {
+  s166: [['SET'], ['CREATE']],
+  s167: [['BEFORE INSERT', 'DELETED'], ['AFTER INSERT', 'NEW_ROWS']],
   s058: [['AS'], ['FROM']],
   s162: [['CREATE TABLE', 'AS'], ['CREATE VIEW', 'FROM']],
   s163: [['INTO', '@Orders'], ['FROM', '#Orders']],
@@ -292,7 +294,7 @@ export const topic: Topic = {
   lessons: [
     {
       id: 'sql-13-1', title: 'VIEW і MATERIALIZED VIEW', file: '13_views.sql', video: '15:35:02',
-      tasks: ['s162', 'sql-13-01', 'sql-13-02', 'sql-13-03', 'sql-13-04', 's160', 'sql-13-05', 'sql-13-06'],
+      tasks: ['s162', 'sql-13-01', 'sql-13-02', 'sql-13-03', 'sql-13-04', 's160', 's161', 'sql-13-05', 'sql-13-06'],
       theory: [
         {
           title: 'View це запит із назвою', text: 'База зберігає текст запиту, а не рядки. Щоразу, коли читаєш view, запит виконується заново.', tables: ['machines'],
@@ -328,7 +330,7 @@ export const topic: Topic = {
     },
     {
       id: 'sql-13-3', title: 'Процедури, тригери, права', file: '13_procedures_triggers.sql', video: '17:27:04',
-      tasks: ['sql-13-13', 's165', 'sql-13-14', 's173', 's168', 'sql-13-15', 's169', 's170', 'sql-13-16', 's171'],
+      tasks: ['sql-13-13', 's165', 's166', 'sql-13-14', 's173', 's168', 's167', 'sql-13-15', 's169', 's170', 'sql-13-16', 's171'],
       theory: [
         {
           title: 'Функція повертає значення', text: 'Її пишуть один раз і викликають у SELECT, як ROUND. Між знаками $$ стоїть код функції.', tables: ['production'],

@@ -1,4 +1,6 @@
 import { expect, test } from 'vitest'
+import oldPython from '../src/content/old/python.json'
+import oldSql from '../src/content/old/sql.json'
 import { known, WORK } from '../src/content'
 import { answer, empty, merge, parse, queue, topicState, type Progress } from '../src/progress/model'
 import { change, finish, left, linkOk, noWork, toggled } from '../src/progress/work'
@@ -46,3 +48,7 @@ test('копія: завершене не затирає новіша незак
   expect(() => parse(JSON.stringify({ ...p, work: { [T]: { ...p.work[T], steps: [null] } } }))).toThrow()
 })
 test('питання після срібла є на платформі', () => { for (const t of WORK) for (const q of t.review) expect(known(q.id)).toBe(true) })
+
+test('кожне завдання зі старих тренажерів є на платформі', () => {
+  expect([...oldSql, ...oldPython].map((t) => t.id).filter((id) => !known(id))).toEqual([])
+})

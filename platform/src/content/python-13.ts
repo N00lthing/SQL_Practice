@@ -1073,6 +1073,7 @@ class Pipeline:
 ]
 
 export const gaps = {
+  p106: [['@property', '='], ['@dataclass', ':']],
   p101: [['def', '__init__', 'self'], ['class', 'init', 'self'], ['class', '__init__', 'name']],
   p117: [['return'], ['print'], ['append']],
 }
@@ -1091,7 +1092,7 @@ export const topic: Topic = {
   lessons: [
     {
       id: 'python-13-1', title: 'Клас, об’єкт, self', file: '13_class.py',
-      tasks: ['p101', 'python-13-01', 'p103', 'python-13-02', 'p102', 'p104', 'python-13-03', 'python-13-04'],
+      tasks: ['p101', 'p105', 'python-13-01', 'p103', 'python-13-02', 'p102', 'p104', 'python-13-03', 'python-13-04'],
       theory: [
         { title: 'Клас це шаблон, об’єкт це екземпляр', text: '__init__ запускається під час створення об’єкта. self означає саме цей об’єкт, а все, що записано через self, лишається в ньому.',
           code: `class Machine:
@@ -1130,7 +1131,7 @@ print([Reading('S2', 68)])`, tryIt: 'Закоментуй два рядки ме
     },
     {
       id: 'python-13-2', title: 'dataclass і композиція', file: '13_dataclass.py',
-      tasks: ['p107', 'python-13-05', 'p109', 'python-13-06', 'p110', 'python-13-07', 'p111', 'python-13-08'],
+      tasks: ['p107', 'p108', 'p106', 'python-13-05', 'p109', 'python-13-06', 'p110', 'python-13-07', 'p111', 'python-13-08'],
       theory: [
         { title: 'dataclass для даних', text: '@dataclass над класом сам створює __init__, __repr__ і порівняння. Поле це назва й тип, а значення за замовчуванням ставлять після =.',
           code: `from dataclasses import dataclass

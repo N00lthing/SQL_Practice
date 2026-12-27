@@ -279,6 +279,8 @@ export const tasks: Task[] = [
 ]
 
 export const gaps: Record<string, string[][]> = {
+  s213: [['COALESCE', 'CAST', 'TRIM'], ['TRIM', 'COALESCE', 'CAST']],
+  s204: [['JOIN', 'IS NULL'], ['LEFT JOIN', 'IS NOT NULL']],
   s214: [['DELETE'], ['DROP']],
   s024: [['ASC', '>'], ['DESC', '=']],
   s184: [['valid_from', 'FALSE'], ['is_current', 'FALSE']],
@@ -293,7 +295,7 @@ export const topic: Topic = {
   lessons: [
     {
       id: 'sql-16-1', title: 'Bronze, silver, gold', file: '16_bronze_silver.sql', video: '24:32:54',
-      tasks: ['s207', 'sql-16-01', 's214', 'sql-16-02', 's208', 'sql-16-03', 's024', 'sql-16-04', 'sql-16-05'],
+      tasks: ['s207', 's216', 'sql-16-01', 's214', 's213', 'sql-16-02', 's208', 'sql-16-03', 's024', 'sql-16-04', 'sql-16-05'],
       theory: [
         {
           title: 'Три шари, у кожного одна робота', text: 'Bronze (або raw) зберігає дані як прийшли. Silver (staging) їх чистить, gold (mart) готує таблиці для звітів.', tables: ['raw_lines'],
@@ -314,7 +316,7 @@ export const topic: Topic = {
     },
     {
       id: 'sql-16-2', title: 'Star schema і SCD Type 2', file: '16_star_scd2.sql', video: '26:47:46',
-      tasks: ['s182', 's181', 'sql-16-06', 's174', 's186', 's183', 'sql-16-07', 'sql-16-08', 's184', 'sql-16-09'],
+      tasks: ['s182', 's181', 'sql-16-06', 's174', 's186', 's183', 's185', 'sql-16-07', 'sql-16-08', 's184', 'sql-16-09'],
       theory: [
         {
           title: 'Факти посередині, виміри навколо', text: 'Fact містить числа й ключі, dimension описує, що це за верстат чи день. Ключ machine_key штучний (surrogate), а machine це natural key із джерела.', tables: ['fact_production', 'dim_machine'],
@@ -335,7 +337,7 @@ export const topic: Topic = {
     },
     {
       id: 'sql-16-3', title: 'Інкрементальне завантаження і звірка', file: '16_incremental_load.sql', video: '23:21:04',
-      tasks: ['s202', 'sql-16-10', 's029', 's203', 's011', 's012', 'sql-16-11', 's220', 's206', 'sql-16-12'],
+      tasks: ['s202', 's215', 'sql-16-10', 's029', 's203', 's011', 's012', 's059', 'sql-16-11', 's220', 's204', 's206', 'sql-16-12'],
       theory: [
         {
           title: 'Watermark: де ми зупинилися', text: 'Повне завантаження щоразу бере всю таблицю, інкрементальне лише рядки після позначки. Позначку зсувають тільки після успішного кінця.', tables: ['raw_production'],

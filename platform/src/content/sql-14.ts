@@ -267,6 +267,7 @@ export const tasks: Task[] = [
 ]
 
 export const gaps: Record<string, string[][]> = {
+  s211: [['SCHEME', 'LEFT', 'FUNCTION'], ['FUNCTION', 'RIGHT', 'SCHEME']],
   s189: [['TABLE', 'ON', 'UNIQUE'], ['INDEX', 'FROM', 'DISTINCT']],
   s194: [['>', '<='], ['<=', '>']],
   s196: [['HAVING'], ['ON']],
@@ -281,7 +282,7 @@ export const topic: Topic = {
   lessons: [
     {
       id: 'sql-14-1', title: 'Індекси: які бувають і скільки коштують', file: '14_indexes.sql', video: '18:23:42',
-      tasks: ['s189', 'sql-14-01', 's190', 's188', 's200', 'sql-14-02', 's196', 'sql-14-03', 's197', 's195'],
+      tasks: ['s189', 's187', 'sql-14-01', 's190', 's188', 's200', 'sql-14-02', 's196', 'sql-14-03', 's197', 's195'],
       theory: [
         {
           title: 'Індекс шукає без читання всієї таблиці', text: 'Це окрема впорядкована структура з посиланнями на рядки. Тут 10 000 рядків створює generate_series, а EXPLAIN показує, як база шукатиме.', tables: [],
@@ -299,7 +300,7 @@ export const topic: Topic = {
     },
     {
       id: 'sql-14-2', title: 'EXPLAIN і умови під індекс', file: '14_explain_sargable.sql', video: '20:20:31',
-      tasks: ['s191', 'sql-14-04', 's192', 'sql-14-05', 'sql-14-06', 's194', 'sql-14-07', 'sql-14-08', 'sql-14-09'],
+      tasks: ['s191', 'sql-14-04', 's192', 's193', 'sql-14-05', 'sql-14-06', 's194', 's198', 'sql-14-07', 'sql-14-08', 'sql-14-09'],
       theory: [
         {
           title: 'EXPLAIN показує план', text: 'Seq Scan читає всю таблицю, Index Scan шукає через індекс. Bitmap Heap Scan теж використовує індекс, коли рядків більше.', tables: [],
@@ -317,7 +318,7 @@ export const topic: Topic = {
     },
     {
       id: 'sql-14-3', title: 'Партиції та ізоляція транзакцій', file: '14_partitions.sql', video: '21:11:03',
-      tasks: ['sql-14-10', 's209', 'sql-14-11', 'sql-14-12', 'sql-14-13', 'sql-14-14', 's158', 's159', 'sql-14-15', 'sql-14-16'],
+      tasks: ['sql-14-10', 's209', 's212', 's210', 's211', 'sql-14-11', 'sql-14-12', 'sql-14-13', 'sql-14-14', 's158', 's159', 'sql-14-15', 'sql-14-16'],
       theory: [
         {
           title: 'Одна таблиця, кілька частин', text: 'PARTITION BY RANGE ділить таблицю за діапазонами. Ти працюєш із головною таблицею, а база сама вибирає партицію.', tables: [],

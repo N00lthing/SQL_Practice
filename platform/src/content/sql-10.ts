@@ -268,7 +268,7 @@ export const topic: Topic = {
   lessons: [
     {
       id: 'sql-10-1', title: 'COUNT, SUM, AVG і порожні значення', file: '10_aggregates.sql', video: '8:43:36',
-      tasks: ['s096', 'sql-10-01', 'sql-10-02', 's103', 'sql-10-03', 's100', 'sql-10-04', 'sql-10-05'],
+      tasks: ['s096', 'sql-10-01', 'sql-10-02', 's103', 'sql-10-03', 's100', 's101', 'sql-10-04', 'sql-10-05'],
       theory: [
         {
           title: 'Три форми COUNT', text: 'COUNT(*) рахує рядки, COUNT(стовпець) лише заповнені значення. COUNT(DISTINCT стовпець) рахує різні значення без NULL.', tables: ['work_orders'],

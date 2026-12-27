@@ -311,6 +311,7 @@ export const tasks: Task[] = [
 ]
 
 export const gaps: Record<string, string[][]> = {
+  s092: [['MD5', '256'], ['SHA2', '128']],
   s078: [['REPLACE', 'CONCAT', 'TRIM', 'UPPER'], ['CONCAT', 'LEFT', 'SUBSTRING', 'UPPER']],
   s047: [['CONVERT', 'AS'], ['CAST', 'TO']],
   s083: [['DATE_TRUNC', 'EXTRACT', 'INTERVAL'], ['EXTRACT', 'DATE_TRUNC', 'DAYS']],
@@ -346,7 +347,7 @@ export const topic: Topic = {
     },
     {
       id: 'sql-08-2', title: 'Числа й типи', file: '08_numbers.sql', video: '5:18:44',
-      tasks: ['s081', 'sql-08-11', 'sql-08-08', 's047', 'sql-08-12', 's088', 'sql-08-09', 'sql-08-13', 'sql-08-10'],
+      tasks: ['s081', 's082', 'sql-08-11', 'sql-08-08', 's047', 'sql-08-12', 's088', 's089', 'sql-08-09', 'sql-08-13', 'sql-08-10'],
       theory: [
         {
           title: 'Округлення й модуль', text: 'ROUND округлює до потрібного знака, CEIL завжди вгору, FLOOR завжди вниз. ABS прибирає мінус, MOD дає залишок від ділення.', tables: ['materials'],
@@ -364,7 +365,7 @@ export const topic: Topic = {
     },
     {
       id: 'sql-08-3', title: 'Дати й час', file: '08_dates.sql', video: '5:22:48',
-      tasks: ['s083', 's021', 'sql-08-14', 's090', 'sql-08-18', 'sql-08-17', 'sql-08-15', 's002', 's084', 'sql-08-16'],
+      tasks: ['s083', 's085', 's021', 'sql-08-14', 's090', 'sql-08-18', 'sql-08-17', 'sql-08-15', 's002', 's084', 'sql-08-16'],
       theory: [
         {
           title: 'Число, дата або текст', text: 'EXTRACT дістає частину дати як число. DATE_TRUNC повертає початок періоду, TO_CHAR робить текст за шаблоном.', tables: ['events'],
@@ -395,6 +396,20 @@ export const topic: Topic = {
         {
           title: 'Порожній текст це не NULL', text: "Файли позначають порожнє по-різному: '', пробіли, n/a. NULLIF(TRIM(…), '') зводить порожній текст до NULL.", tables: ['raw_contacts'],
           code: "SELECT id,\n       email IS NULL AS raw_is_null,\n       NULLIF(TRIM(email), '') IS NULL AS clean_is_null\nFROM raw_contacts\nORDER BY id;", tryIt: "Перевір так само phone і значення 'n/a'.", mistake: 'Умова IS NULL не знаходить порожній текст, тому кількість пропусків виходить замалою.',
+        },
+      ],
+    },
+    {
+      id: 'sql-08-5', title: 'Хеш: порівняти рядки, захистити паролі', file: '08_hash.sql',
+      tasks: ['s094', 's092', 's095', 's093'],
+      theory: [
+        {
+          title: 'Хеш як відбиток рядка', text: 'Хеш-функція робить із тексту будь-якої довжини короткий код. Однаковий текст завжди дає той самий код, а назад його не розгорнути. Так порівнюють, чи змінився рядок у джерелі.', tables: ['machines'],
+          code: "SELECT machine,\n       MD5(CONCAT_WS('|', name, line, status)) AS row_hash\nFROM machines\nORDER BY machine;", tryIt: 'Прибери status і порівняй коди.', mistake: 'Без роздільника «ab» і «c» дають той самий хеш, що «a» і «bc».',
+        },
+        {
+          title: 'SHA-256 і паролі', text: 'MD5 має 128 біт і підходить лише для порівняння рядків. SHA-256 надійніший. У MySQL це SHA2(текст, 256), у PostgreSQL sha256(). Для паролів беруть повільні функції, наприклад Argon2 або bcrypt.', tables: [],
+          code: "SELECT ENCODE(SHA256('hello'::bytea), 'hex') AS sha_256,\n       MD5('hello') AS md_5;", tryIt: 'Заміни hello на Hello: зміниться весь код.', mistake: 'Хеш не шифрування: його не розшифровують, а рахують знову й порівнюють.',
         },
       ],
     },

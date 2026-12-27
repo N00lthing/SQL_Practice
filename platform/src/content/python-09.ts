@@ -320,6 +320,8 @@ export const gaps = {
 }
 
 export const outs: Record<string, string[]> = {
+  p053: ['{1, 2, 3, 4}', '{1}', '{1, 4}'],
+  p055: ['5', '2', '4'],
   p050: ["['b']", "['a']", '[1, 2]'],
   p116: ["{'a': 'a', 'bb': 'bb'}", "{1: 'a', 2: 'bb'}", "{'a', 'bb'}"],
 }
@@ -331,7 +333,7 @@ export const topic: Topic = {
   lessons: [
     {
       id: 'python-09-1', title: 'Tuple і set', file: '09_sets.py', video: '10:12:01',
-      tasks: ['p046', 'python-09-01', 'python-09-02', 'p052', 'p054', 'python-09-03', 'p057', 'python-09-04'],
+      tasks: ['p046', 'p047', 'python-09-01', 'python-09-02', 'p052', 'p051', 'p054', 'p053', 'p055', 'python-09-03', 'p057', 'p056', 'p058', 'python-09-04'],
       theory: [
         { title: 'Tuple тримає готовий набір значень', text: 'Кортеж (tuple) схожий на список, але змінити його не можна. Так зручно зберігати рядок із бази. Розпакування дає кожному значенню свою назву.',
           code: "row = ('M1', 'Press', 340)\nmachine, kind, qty = row\nprint(machine, qty)\nprint(row[1], len(row))\n\nfor name, minutes in [('M1', 12), ('M2', 5)]:\n    print(name, minutes)", tryIt: 'Прибери одну назву ліворуч від = і прочитай помилку.', mistake: 'Tuple з одного значення без коми. (5) це число 5, а tuple пишуть (5,).' },

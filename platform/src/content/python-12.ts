@@ -1038,6 +1038,7 @@ export const gaps = {
 }
 
 export const outs: Record<string, string[]> = {
+  p089: ['bad', 'done', 'done bad'],
   p090: ['bad', 'ok', 'bad ok 5'],
 }
 
@@ -1048,7 +1049,7 @@ export const topic: Topic = {
   lessons: [
     {
       id: 'python-12-1', title: 'try і except', file: '12_errors.py',
-      tasks: ['python-12-01', 'p088', 'python-12-02', 'p090', 'p087', 'python-12-03', 'p091', 'python-12-04'],
+      tasks: ['python-12-01', 'p088', 'python-12-02', 'p090', 'p089', 'p087', 'python-12-03', 'p091', 'python-12-04'],
       theory: [
         { title: 'Очікувану помилку можна обробити', text: 'Рядок, який може впасти, ставлять у try. Якщо виникла названа помилка (exception), Python переходить до except, і код працює далі.',
           code: `raw = '12o'
@@ -1081,7 +1082,7 @@ print(read_qty({'qty': '40'}))`, tryIt: "Додай виклик read_qty({'coun
     },
     {
       id: 'python-12-2', title: 'raise, погані рядки, logging', file: '12_logging.py',
-      tasks: ['p092', 'python-12-05', 'python-12-06', 'p094', 'python-12-07', 'p093', 'python-12-08', 'p095'],
+      tasks: ['p092', 'python-12-05', 'python-12-06', 'p094', 'python-12-07', 'p093', 'p096', 'python-12-08', 'p095'],
       theory: [
         { title: 'raise зупиняє погані дані', text: 'Функція сама піднімає помилку, коли значення неприйнятне. Власний вид помилки створюють двома рядками, а в дужках указують основу.',
           code: `class BadRow(ValueError):

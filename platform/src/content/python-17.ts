@@ -465,6 +465,11 @@ export const tasks: Task[] = [
   },
 ]
 
+export const gaps = {
+  p121: [['timezone', 'datetime'], ['UTC', 'timedelta']],
+  p122: [['isoformat', 'fromisoformat'], ['strftime', 'isoformat']],
+}
+
 export const topic: Topic = {
   id: 'python-17', name: 'Якість даних', sub: 'Перевіряти дані до звіту, відкладати погані рядки й вирішувати, що далі.',
   can: ['перевірити поля, типи, межі, ключі й зв’язки', 'звірити джерело й ціль за кількістю, сумою та id', 'відкласти погані рядки з причиною і вирішити, зупиняти завантаження чи попередити'],
@@ -484,7 +489,7 @@ export const topic: Topic = {
     },
     {
       id: 'python-17-2', title: 'Перевірка всього набору', file: '17_batch.py',
-      tasks: ['python-17-09', 'python-17-10', 'python-17-11', 'python-17-12', 'python-17-13', 'python-17-14', 'python-17-15', 'python-17-16'],
+      tasks: ['python-17-09', 'p126', 'python-17-10', 'p121', 'p122', 'python-17-11', 'python-17-12', 'python-17-13', 'python-17-14', 'python-17-15', 'python-17-16'],
       theory: [
         { title: 'Частину помилок видно лише разом', text: 'Рядок може бути правильним сам по собі, але повторюватися або вказувати на верстат, якого немає. Для цього потрібен увесь набір і довідник.',
           code: "from collections import Counter\nrows = [{'id': 1, 'machine': 'M1'}, {'id': 2, 'machine': 'M9'}, {'id': 2, 'machine': 'M1'}]\ncounts = Counter(row['id'] for row in rows)\nprint('повтори:', [i for i, n in counts.items() if n > 1])\nused = {row['machine'] for row in rows}\nprint('невідомі:', used - {'M1', 'M2'})", tryIt: 'Порахуй навпаки: які верстати з довідника не мають рядків.', mistake: 'Порівнювати ключі як є. «b-7 » і «B-7» для Python різні.' },

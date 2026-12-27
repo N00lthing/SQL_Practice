@@ -175,6 +175,9 @@ export const tasks: Task[] = [
 ]
 
 export const gaps: Record<string, string[][]> = {
+  s152: [['PRIMARY KEY', 'TEXT', 'NOT NULL'], ['CHECK', 'VARCHAR', 'REFERENCES']],
+  s175: [['FOREIGN KEY'], ['UNIQUE KEY']],
+  s177: [['PRIMARY KEY', 'FOREIGN KEY'], ['JOIN', 'UNIQUE KEY']],
   s046: [['REAL', 'CHAR', 'TEXT', 'BIGINT'], ['TEXT', 'INTERVAL', 'DATE', 'NUMERIC']],
   s142: [['UNIQUE', 'CHECK', 'DEFAULT', 'NOT NULL', 'CHECK'], ['FOREIGN KEY', 'DEFAULT', 'PRIMARY KEY', 'UNIQUE', 'NOT NULL']],
   s147: [['SET COLUMN', 'DELETE', 'COLUMN'], ['INSERT', 'TRUNCATE', 'KEY']],
@@ -189,7 +192,7 @@ export const topic: Topic = {
   lessons: [
     {
       id: 'sql-03-1', title: 'CREATE TABLE, типи, ключі', file: '03_create_table.sql', video: '1:32:31',
-      tasks: ['s153', 'sql-03-01', 's041', 's046', 'sql-03-02', 's048', 'sql-03-03', 's143', 'sql-03-04'],
+      tasks: ['s153', 'sql-03-01', 's041', 's046', 's044', 's042', 's043', 's045', 'sql-03-02', 's048', 'sql-03-03', 's143', 'sql-03-04'],
       theory: [
         {
           title: 'CREATE TABLE описує стовпці', text: 'У дужках стоять назви й типи через кому. Таблиця з’являється порожньою.', tables: [],
@@ -220,6 +223,24 @@ export const topic: Topic = {
         {
           title: 'Зовнішній ключ зв’язує таблиці', text: 'REFERENCES дозволяє лише значення, які є в іншій таблиці. Так не з’являються записи без господаря.', tables: ['work_orders'],
           code: 'CREATE TABLE order_stops (\n  id       INT,\n  order_id INT REFERENCES work_orders(id)\n);\n\nINSERT INTO order_stops VALUES (1, 101);\nSELECT * FROM order_stops;', tryIt: 'Заміни 101 на 999 і прочитай повідомлення.', mistake: 'Посилатися можна лише на стовпець із PRIMARY KEY або UNIQUE.',
+        },
+      ],
+    },
+    {
+      id: 'sql-03-3', title: 'Зв’язки між таблицями й нормальні форми', file: '03_relations.sql',
+      tasks: ['s142', 's152', 's175', 's146', 's176', 's177', 's178', 's179', 's180'],
+      theory: [
+        {
+          title: 'Що стане з рядками після видалення', text: 'ON DELETE вирішує долю залежних рядків. CASCADE видаляє їх, SET NULL лишає без посилання, RESTRICT забороняє видалення.', tables: [],
+          code: "CREATE TABLE lines (id INT PRIMARY KEY);\nCREATE TABLE devices (\n  name    TEXT,\n  line_id INT REFERENCES lines(id) ON DELETE SET NULL\n);\nINSERT INTO lines VALUES (1), (2);\nINSERT INTO devices VALUES ('Press', 1), ('Mill', 2);\n\nDELETE FROM lines WHERE id = 1;\nSELECT * FROM devices;", tryIt: 'Заміни SET NULL на CASCADE і порівняй кількість рядків.', mistake: 'CASCADE видаляє залежні рядки без окремого попередження.',
+        },
+        {
+          title: 'Багато до багатьох: проміжна таблиця', text: 'В одному замовленні багато деталей, і одна деталь буває в багатьох замовленнях. Такі пари зберігає окрема таблиця з двома зовнішніми ключами. Складений ключ не пускає ту саму пару двічі.', tables: [],
+          code: "CREATE TABLE jobs (id INT PRIMARY KEY);\nCREATE TABLE parts (id INT PRIMARY KEY);\nCREATE TABLE job_parts (\n  job_id  INT REFERENCES jobs(id),\n  part_id INT REFERENCES parts(id),\n  qty     INT,\n  PRIMARY KEY (job_id, part_id)\n);\nINSERT INTO jobs VALUES (1), (2);\nINSERT INTO parts VALUES (10), (20);\nINSERT INTO job_parts VALUES (1, 10, 4), (1, 20, 2), (2, 10, 6);\nSELECT * FROM job_parts;", tryIt: 'Додай ще раз пару (1, 10, 5) і прочитай помилку.', mistake: 'Список номерів в одній клітинці, наприклад «10, 20», не дає перевірити посилання.',
+        },
+        {
+          title: 'Три нормальні форми', text: '1NF: в одній клітинці одне значення. 2NF: стовпці залежать від усього складеного ключа. 3NF: неключовий стовпець не залежить від іншого неключового. Так кожен факт записано один раз.', tables: [],
+          code: "CREATE TABLE clients (id INT PRIMARY KEY, city TEXT);\nCREATE TABLE sales (\n  id        INT PRIMARY KEY,\n  client_id INT REFERENCES clients(id)\n);\nINSERT INTO clients VALUES (1, 'Köln');\nINSERT INTO sales VALUES (501, 1), (502, 1);\n\nUPDATE clients SET city = 'Bonn' WHERE id = 1;\nSELECT s.id, c.city\nFROM sales s\nJOIN clients c ON c.id = s.client_id;", tryIt: 'Додай третій продаж клієнта 1: місто знову не треба вписувати.', mistake: 'Якщо тримати місто в кожному продажу, після переїзду частина рядків лишиться зі старим.',
         },
       ],
     },

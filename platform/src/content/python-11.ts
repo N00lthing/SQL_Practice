@@ -304,6 +304,8 @@ export const tasks: Task[] = [
 ]
 
 export const gaps = {
+  p071: [['pip', 'install', 'list'], ['venv', 'freeze', 'install']],
+  p079: [['dumps', 'indent'], ['load', 'indent']],
   p070: [['from', 'import', 'import'], ['import', 'import', 'from'], ['include', 'from', 'import']],
   p074: [['with', 'decoding', 'as'], ['for', 'encoding', 'in'], ['with', 'encoding', 'in']],
   p083: [['newline', 'reader'], ['mode', 'DictReader'], ['newline', 'DictWriter']],
@@ -320,7 +322,7 @@ export const topic: Topic = {
   lessons: [
     {
       id: 'python-11-1', title: 'Текстові файли й шляхи', file: '11_files.py',
-      tasks: ['python-11-01', 'p074', 'p075', 'python-11-02', 'p077', 'python-11-03', 'p085', 'python-11-04'],
+      tasks: ['python-11-01', 'p074', 'p075', 'p076', 'python-11-02', 'p077', 'python-11-03', 'p085', 'python-11-04'],
       theory: [
         { title: 'with сам закриває файл', text: 'open() відкриває файл, а with закриває його після блоку, навіть якщо сталася помилка. Кодування encoding=\'utf-8\' вказуй завжди. Цикл по файлу читає його рядок за рядком.', files: { 'shift.txt': 'M1;120\nM2;95\n' },
           code: "with open('shift.txt', encoding='utf-8') as f:\n    for line in f:\n        print(line.strip())\n\nprint('Файл закрито:', f.closed)", tryIt: 'Прибери .strip() і подивись на порожні рядки у виводі.', mistake: 'Читати з f після блоку with. Файл уже закритий, буде ValueError.' },
@@ -332,7 +334,7 @@ export const topic: Topic = {
     },
     {
       id: 'python-11-2', title: 'JSON і CSV', file: '11_json_csv.py',
-      tasks: ['p078', 'python-11-05', 'p080', 'python-11-06', 'p082', 'p083', 'python-11-07', 'python-11-08'],
+      tasks: ['p078', 'python-11-05', 'p080', 'p081', 'p059', 'p079', 'python-11-06', 'p082', 'p083', 'python-11-07', 'python-11-08'],
       theory: [
         { title: 'JSON стає словниками й списками', text: 'loads() і dumps() працюють із рядком: s у кінці означає string. load() і dump() працюють із файлом. ensure_ascii=False лишає кирилицю читабельною, indent додає відступи.',
           code: "import json\n\ntext = '{\"machine\": \"M1\", \"ok\": true, \"defects\": null}'\nrow = json.loads(text)\nprint(row['machine'], row['ok'], row['defects'])\n\nprint(json.dumps({'лінія': 'L1', 'qty': 120}, ensure_ascii=False, indent=2))", tryIt: 'Прибери ensure_ascii=False і подивись на слово «лінія».', mistake: 'Одинарні лапки або True всередині JSON. Там лише подвійні лапки, true, false і null.' },
@@ -344,7 +346,7 @@ export const topic: Topic = {
     },
     {
       id: 'python-11-3', title: 'Модулі та щоденний скрипт', file: '11_modules.py',
-      tasks: ['p070', 'python-11-09', 'p073', 'python-11-10', 'p084', 'python-11-11', 'p086', 'python-11-12'],
+      tasks: ['p070', 'python-11-09', 'p073', 'p071', 'p072', 'python-11-10', 'p084', 'python-11-11', 'p086', 'python-11-12'],
       theory: [
         { title: 'Модуль це файл із кодом', text: 'import виконує інший файл .py і дає доступ до його вмісту. Так само підключають готові модулі Python: json, csv, pathlib. Папку з кількома модулями називають пакетом (package).', files: { 'norms.py': NORMS },
           code: "import norms\nfrom norms import plan\n\nprint(norms.PER_HOUR)\nprint(norms.plan('M1', 8))\nprint(plan('M2', 8))", tryIt: "Додай from norms import PER_HOUR і виведи PER_HOUR['M2'].", mistake: 'Назвати свій файл csv.py або json.py. Python може взяти його замість стандартного модуля.' },
