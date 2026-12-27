@@ -1,7 +1,8 @@
 import { PGlite } from '@electric-sql/pglite'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { grade, type Engines } from '../src/check/grade'
-import { getTask, TOPICS } from '../src/content'
+import { getTask, SQL } from '../src/content'
+import type { SqlCode } from '../src/content/types'
 import { setup } from '../src/content/tables'
 import { runSql } from '../src/engine/sql'
 import { lineOf } from '../src/screens/code-task'
@@ -15,7 +16,7 @@ beforeAll(async () => {
   run = { sql: (j) => runSql(db, j), python: () => { throw new Error('тут лише SQL') } }
 })
 
-describe.each(TOPICS)('$name', (topic) => {
+describe.each(SQL)('$name', (topic) => {
   const ids = [...topic.lessons.flatMap((l) => l.tasks), ...topic.checks.flat()]
   const list = ids.map((id) => getTask(id)!.task)
 
@@ -28,12 +29,12 @@ describe.each(TOPICS)('$name', (topic) => {
   })
   test('приклади теорії виконуються', async () => {
     for (const t of topic.lessons.flatMap((l) => l.theory)) {
-      const { error, table } = await runSql(db, { setup: setup(t.tables), code: t.code })
+      const { error, table } = await runSql(db, { setup: setup(t.tables!), code: t.code })
       expect(error, t.title).toBeUndefined()
       expect(table!.rows.length, t.title).toBeGreaterThan(0)
     }
   })
-  const code = list.filter((t) => t.kind === 'code')
+  const code = list.filter((t) => t.kind === 'code') as SqlCode[]
   describe.each(code)('$id $title', (t) => {
     const g = (c: string) => grade({ ...t, lang: 'sql', setup: setup(t.tables) }, c, run)
     test.each(t.right)('зараховує %s', async (c) => expect(await g(c)).toMatchObject({ state: 'ok' }))

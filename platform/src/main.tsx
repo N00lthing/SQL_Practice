@@ -11,7 +11,7 @@ import { LessonScreen } from './screens/lesson'
 import { PathScreen } from './screens/path'
 import { ReferenceScreen } from './screens/reference'
 import { ReviewHome, ReviewRun } from './screens/review'
-import { SqlSection } from './screens/section'
+import { Section } from './screens/section'
 import { DeleteScreen, SettingsScreen } from './screens/settings'
 import { StartScreen } from './screens/start'
 import { TopicScreen } from './screens/topic'
@@ -23,7 +23,7 @@ const TABS: Record<string, NavSection> = { '': 'home', povtorennia: 'review', do
 function App() {
   const [a = '', b] = useRoute()
   const due = queue(useProgress(), new Date(), known).length
-  const topic = a === 'sql' && TOPICS.find((t) => t.id === `sql-${b}`)
+  const topic = TOPICS.find((t) => t.id === `${a}-${b}`)
   const work = a === 'git' && GIT.find((t) => t.id === `git-${b}`)
   const screen = work ? <GitTopicScreen key={b} topic={work} />
     : topic ? <TopicScreen topic={topic} />
@@ -32,7 +32,7 @@ function App() {
     : a === 'dovidnyk' ? <ReferenceScreen />
     : a === 'dani' ? (b ? <DeleteScreen /> : <SettingsScreen />)
     : a === 'shliakh' ? <PathScreen />
-    : a === 'sql' && !b ? <SqlSection />
+    : (a === 'sql' || a === 'python') && !b ? <Section key={a} lang={a} />
     : a === 'git' && !b ? <GitSection />
     : <Page title="Ще готується" sub="Цей екран з’явиться на наступних кроках." action={<Button full href="#/sql">Відкрити теми SQL</Button>} />
   const lesson = a === 'zaniattia' && TOPICS.some((t) => t.lessons.some((l) => l.id === b)) && findLesson(b)

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks'
 import { go } from '../app/router'
-import { known, TOPICS } from '../content'
+import { known, num as numOf, SECTIONS, langOf, TOPICS } from '../content'
 import { fromOld, readOld, type Progress } from '../progress/model'
 import { current, join, update } from '../progress/saved'
 import { Answer, Button, Card, Chips, Link, Plate, Tag } from '../ui/ui'
@@ -103,7 +103,7 @@ export function StartScreen({ again }: { again: boolean }) {
     go(again ? 'dani' : '')
   }
   const next = nextStep(current())
-  const topic = next?.topic ?? TOPICS[0], num = topic.id.slice(4)
+  const topic = next?.topic ?? TOPICS[0], num = numOf(topic.id)
   return (
     <Frame name={again ? 'Перенесення прогресу' : 'Перший вхід'} href="#/" onClose={close} steps={again ? undefined : { total: 3, current: at + 1 }} label={again ? '' : `Крок ${at + 1} з 3`}>
       <div class="lesson-body"><div class="split">
@@ -116,9 +116,9 @@ export function StartScreen({ again }: { again: boolean }) {
           {at === 0 && <Move again={again} onNext={() => (again ? go('dani') : setAt(1))} />}
           {at === 1 && <Hours button="Зберегти план" onSave={() => setAt(2)} />}
           {at === 2 && <>
-            {next && <Card hot class="wide-row"><div><p class="note">Радимо</p><h3>Тема {num}, {topic.name}</h3><p class="note">{next.about}</p></div><Button href={next.href}>{next.label}</Button></Card>}
+            {next && <Card hot class="wide-row"><div><p class="note">Радимо</p><h3>{SECTIONS[langOf(topic.id)].name}, тема {num}. {topic.name}</h3><p class="note">{next.about}</p></div><Button href={next.href}>{next.label}</Button></Card>}
             <Card class="wide-row"><div><h3>Матеріал уже знайомий</h3><p class="note">6 завдань без підказок. 5 правильних дадуть теми срібло.</p></div><Button kind="line" href={`#/perevirka/${topic.id}`}>Перевірити тему {num}</Button></Card>
-            <Card class="wide-row"><div><h3>Інша тема SQL</h3><p class="note">Готові теми можна починати одразу.</p></div><Button kind="line" href="#/shliakh">Подивитися теми</Button></Card>
+            <Card class="wide-row"><div><h3>Інша тема або Python</h3><p class="note">Готові теми можна починати одразу.</p></div><Button kind="line" href="#/shliakh">Подивитися теми</Button></Card>
           </>}
         </main>
       </div></div>

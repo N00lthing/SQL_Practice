@@ -1,5 +1,5 @@
 import { Page } from '../app/nav'
-import { GIT, SQL_TOPICS, TOPICS } from '../content'
+import { GIT, langOf, PYTHON, PYTHON_TOPICS, SECTIONS, SQL, SQL_TOPICS } from '../content'
 import type { Progress } from '../progress/model'
 import { useProgress } from '../progress/saved'
 import { Button, Ingot, type IngotState } from '../ui/ui'
@@ -11,12 +11,12 @@ const word = (done: number, ingots: IngotState[]) => (done ? `${done} перев
 
 function rows(p: Progress): [stage: string, about: string, rows: Row[]][] {
   const done = doneIn(p)
-  const sql = SQL_TOPICS.map((_, i) => ingotOf(p, TOPICS[i])), git = GIT.map((t) => gitState(p, t.id))
+  const sql = SQL_TOPICS.map((_, i) => ingotOf(p, SQL[i])), py = PYTHON_TOPICS.map((_, i) => ingotOf(p, PYTHON[i])), git = GIT.map((t) => gitState(p, t.id))
   return [
     ['Старт', 'Етап 0', [soon('Чотири напрями роботи', 'Якість даних, виробництво, BI, автоматизація', 1)]],
     ['Основа', 'Етап 1, близько 125 годин', [
       { name: 'SQL', about: `${plural(sql.length, 'тема', 'теми', 'тем')}, 16 із них за відео`, ingots: sql, state: word(done.sql, sql), href: '#/sql' },
-      soon('Python', `${SOON.python} тем, разом із pandas, API та базою`, SOON.python),
+      { name: 'Python', about: `${plural(py.length, 'тема', 'теми', 'тем')}, разом із pandas, API та базою`, ingots: py, state: word(done.python, py), href: '#/python' },
       { name: 'Git і GitHub', about: '3 теми, доказ у твоєму GitHub', ingots: git, state: word(done.git, git), href: '#/git' }]],
     ['BI та виробництво', 'Етап 2, близько 50 годин', [
       soon('Power BI та модель даних', 'Power Query, DAX, звіт, Excel', SOON.bi),
@@ -31,11 +31,13 @@ function rows(p: Progress): [stage: string, about: string, rows: Row[]][] {
 
 export function PathScreen() {
   const p = useProgress()
-  const now = nextStep(p) ? 'SQL' : doneIn(p).git < GIT.length ? 'Git і GitHub' : undefined
-  const begun = now === 'SQL' ? TOPICS.some((t) => stateOf(p, t).metal !== 'none') : GIT.some((t) => gitState(p, t.id) !== 'none')
+  // що далі, вирішує той самий порядок, що й на «Головній»
+  const now = nextStep(p) ? SECTIONS[langOf(nextStep(p)!.topic.id)].name : doneIn(p).git < GIT.length ? 'Git і GitHub' : undefined
+  const topics = now === 'SQL' ? SQL : PYTHON
+  const begun = now === 'Git і GitHub' ? GIT.some((t) => gitState(p, t.id) !== 'none') : topics.some((t) => stateOf(p, t).metal !== 'none')
   return (
     <Page title="Шлях" sub="Порядок рекомендований. Відкрити можна будь-який готовий розділ."
-      action={now && <Button full href={now === 'SQL' ? '#/sql' : '#/git'}>{begun ? 'Продовжити' : 'Почати'} {now === 'SQL' ? 'SQL' : 'Git'}</Button>}>
+      action={now && <Button full href={now === 'Git і GitHub' ? '#/git' : `#/${now.toLowerCase()}`}>{begun ? 'Продовжити' : 'Почати'} {now === 'Git і GitHub' ? 'Git' : now}</Button>}>
       {rows(p).map(([stage, about, list]) => (
         <section key={stage} class="path-stage">
           <h2>{stage} <span>{about}</span></h2>

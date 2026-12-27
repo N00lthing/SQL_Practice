@@ -1,21 +1,21 @@
-import { GIT, SQL_TOPICS, TOPICS } from '.'
+import { GIT, langOf, num, PYTHON, SECTIONS, SQL, TOPICS } from '.'
 import templates from './old/templates.json'
 import theory from './old/theory.json'
-import type { TableName } from './tables'
+import type { Lang } from './types'
 
 type Row = string[]
 export type Entry = { id: string; title: string; where: string; topic?: string } & (
   | { kind: 'template'; use: string; tsql: string; pg?: string } // без pg: приклад однаковий в обох базах
-  | { kind: 'theory'; text: string; code: string; mistake?: string; shell?: true }
+  | { kind: 'theory'; text: string; code: string; mistake?: string; shell?: true; lang?: Lang }
   | { kind: 'notes'; intro: string; tables: { h: string; rows: Row[] }[] })
 
-const topicName = (id: string) => `SQL ${id.slice(4)}. ${SQL_TOPICS[Number(id.slice(4)) - 1][0]}`
+const topicName = (id: string) => `${SECTIONS[langOf(id)].name} ${num(id)}. ${SECTIONS[langOf(id)].list[Number(num(id)) - 1][0]}`
 
 export const ENTRIES: Entry[] = [
   ...templates.flatMap((g) => g.items.map((i, n): Entry => (
     { id: `${g.id}-${n}`, kind: 'template', title: i.n, where: `Шаблон, ${g.name}`, topic: g.topic, use: i.use, tsql: i.code, pg: 'pg' in i ? i.pg : undefined }))),
   ...TOPICS.flatMap((t) => t.lessons.flatMap((l) => l.theory.map((c, n): Entry => (
-    { id: `${l.id}-${n}`, kind: 'theory', title: c.title, where: `Теорія, ${topicName(t.id)}`, topic: t.id, text: c.text, code: c.code, mistake: c.mistake })))),
+    { id: `${l.id}-${n}`, kind: 'theory', title: c.title, where: `Теорія, ${topicName(t.id)}`, topic: t.id, text: c.text, code: c.code, mistake: c.mistake, lang: langOf(t.id) })))),
   ...GIT.flatMap((t) => t.steps.map((s, n): Entry => (
     { id: `${t.id}-${n}`, kind: 'theory', title: s.title, where: `Теорія, Git ${t.id.slice(4)}. ${t.name}`, topic: t.id, text: s.why, code: s.code, shell: true }))),
   ...theory.map((s): Entry => ({ id: `notes-${s.id}`, kind: 'notes', title: s.title, where: 'Конспект відео, SQL Server', intro: s.intro ?? '', tables: s.tables as { h: string; rows: Row[] }[] })),
@@ -45,5 +45,6 @@ export function near(q: string) {
     .filter((x) => x.n).sort((a, b) => b.n - a.n).slice(0, 3).map((x) => x.e)
 }
 export const GIT_GROUPS = GIT.map((t) => t.name)
-export const TOPIC_GROUPS = TOPICS.map((t) => t.name)
+export const TOPIC_GROUPS = SQL.map((t) => t.name)
+export const PYTHON_GROUPS = PYTHON.map((t) => t.name)
 export const TEMPLATE_GROUPS = templates.map((g) => g.name)

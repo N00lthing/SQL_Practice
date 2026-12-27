@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import { go } from '../app/router'
-import { findLesson, getTask, known } from '../content'
+import { findLesson, getTask, known, topicHref } from '../content'
 import type { Lesson, Topic } from '../content/types'
 import { askAgain, close, codeDone, codeFailed, codeShown, open, over, place, quick, readTheory, result, theoryAt, tick } from '../progress/lesson'
 import { current, update, useProgress } from '../progress/saved'
@@ -25,10 +25,10 @@ export function LessonScreen({ topic, lesson, n }: { topic: Topic; lesson: Lesso
   useEffect(() => { document.querySelectorAll('.side, .desk').forEach((e) => e.scrollTo(0, 0)); scrollTo(0, 0) }, [view, peek])
 
   const s = p.session.now
-  const leave = () => { keep(); if (s && over(s)) update((x) => close(x, new Date())); go(`/sql/${topic.id.slice(4)}`) }
+  const leave = () => { keep(); if (s && over(s)) update((x) => close(x, new Date())); go(topicHref(topic.id)) }
   // в іншій вкладці відкрили інше заняття або стерли прогрес
   if (!s || s.lesson !== lesson.id) return (
-    <main class="page"><h1 class="page-title">Заняття відкрито в іншій вкладці</h1><p class="page-sub">Відповіді збережено. Продовжуй там або <a class="link" href={`#/sql/${topic.id.slice(4)}`}>повернися до теми</a>.</p></main>
+    <main class="page"><h1 class="page-title">Заняття відкрито в іншій вкладці</h1><p class="page-sub">Відповіді збережено. Продовжуй там або <a class="link" href={topicHref(topic.id)}>повернися до теми</a>.</p></main>
   )
   const step = () => { keep(); setSkipped(0); setView((v) => v + 1) }
   const id = s.tasks[view]
@@ -67,7 +67,7 @@ export function LessonScreen({ topic, lesson, n }: { topic: Topic; lesson: Lesso
     )
   }
   return (
-    <Frame name={`Заняття ${n}: ${lesson.title}`} href={`#/sql/${topic.id.slice(4)}`} onClose={leave} label={label}
+    <Frame name={`Заняття ${n}: ${lesson.title}`} href={topicHref(topic.id)} onClose={leave} label={label}
       steps={{ total: at ? at.total : all.length, current: at ? Math.max(at.done, at.n - 1) + 1 : all.length + 1, metal }}>
       <div class="lesson-body" style={{ display: peek === undefined ? undefined : 'none' }}>{screen()}</div>
       {peek !== undefined && <div class="lesson-body"><TheoryScreen key={peek} lesson={lesson} n={peek} onBack={peek ? () => setPeek(peek - 1) : undefined}

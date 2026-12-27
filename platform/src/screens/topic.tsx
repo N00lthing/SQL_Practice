@@ -1,4 +1,5 @@
 import { Page } from '../app/nav'
+import { langOf, SECTIONS } from '../content'
 import type { Topic } from '../content/types'
 import { over } from '../progress/lesson'
 import { examOver } from '../progress/exam'
@@ -7,7 +8,7 @@ import { Block, Button, Card, Link, List } from '../ui/ui'
 import { Out, plural, Sections, stateOf, video } from './common'
 
 export function TopicScreen({ topic }: { topic: Topic }) {
-  const p = useProgress()
+  const p = useProgress(), lang = langOf(topic.id)
   const now = topic.lessons.findIndex((l) => !p.lessons[l.id])
   const done = topic.lessons.filter((l) => p.lessons[l.id]).length
   const { metal, refresh } = stateOf(p, topic)
@@ -17,8 +18,8 @@ export function TopicScreen({ topic }: { topic: Topic }) {
   const state = metal === 'gold' ? 'Тему закріплено.' : metal === 'silver' ? 'Тему перевірено.' : `Пройдено ${plural(done, 'заняття', 'заняття', 'занять')} з ${topic.lessons.length}.`
   return (
     <>
-      <Sections p={p} active="sql" />
-      <Page title={topic.name} crumb={{ href: '#/sql', text: 'Усі теми SQL' }}
+      <Sections p={p} active={lang} />
+      <Page title={topic.name} crumb={{ href: `#/${lang}`, text: `Усі теми ${SECTIONS[lang].name}` }}
         sub={`${topic.sub} ${state}${refresh ? ' Варто освіжити.' : ''}`}
         action={going >= 0 ? <Button full href={`#/zaniattia/${topic.lessons[going].id}`}>Продовжити заняття {going + 1}</Button>
           : checking ? <Button full href={`#/perevirka/${topic.id}`}>Продовжити перевірку</Button>
@@ -35,7 +36,7 @@ export function TopicScreen({ topic }: { topic: Topic }) {
             if (i === now) return (
               <Card key={l.id} hot class="now">
                 <p>Зараз, близько 25 хвилин</p><h2>Заняття {i + 1}</h2><p class="now-title">{l.title}</p>
-                {l.video && <div class="down"><Out href={video(l.video)}>Відео з {l.video}</Out></div>}
+                {l.video && <div class="down"><Out href={video(l.video, lang)}>Відео з {l.video}</Out></div>}
               </Card>
             )
             return <Card key={l.id}><h2>Заняття {i + 1}</h2><p>{l.title}</p><p class="down">{about}</p></Card>

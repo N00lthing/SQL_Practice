@@ -74,14 +74,14 @@ export function QuickScreen({ task, metal, again, onAnswer, onNext, onTheory, no
     <div class="split">
       <aside class="side">
         <Plate metal={metal} title={<Rich text={title} />}>{body && <p><Rich text={body} /></p>}</Plate>
-        <Sources names={task.proof?.tables ?? []} />
+        <Sources data={{ tables: task.proof?.tables }} />
         {exam && <ExamNote />}
       </aside>
       <main class="desk">
         <h2 class="desk-label">{LABEL[task.kind]}</h2>
-        {task.kind !== 'order' && task.code && <Code code={task.code} gaps={chosen?.gaps} tone={!result || !chosen ? 'wait' : chosen.ok ? 'ok' : 'fix'} />}
+        {task.kind !== 'order' && task.code && <Code lang={task.lang} code={task.code} gaps={chosen?.gaps} tone={!result || !chosen ? 'wait' : chosen.ok ? 'ok' : 'fix'} />}
         <form class="desk-form" onSubmit={check}>
-          {task.kind === 'order' ? <Order items={task.items} placed={placed} onChange={setPlaced} locked={!!result} /> : (
+          {task.kind === 'order' ? <Order title={task.lang === 'python' ? 'Твій код' : 'Твій запит'} items={task.items} placed={placed} onChange={setPlaced} locked={!!result} /> : (
             <Options label={LABEL[task.kind]} options={options} picked={picked} onPick={setPicked} done={!!result} mono={mono} />
           )}
           {!result && <div class="row"><Button type="submit" disabled={!ready}>{exam ? 'Відповісти й далі' : 'Перевірити'}</Button><Link onClick={() => answer('helped')}>{exam ? 'Пропустити' : 'Не знаю'}</Link>
@@ -90,7 +90,7 @@ export function QuickScreen({ task, metal, again, onAnswer, onNext, onTheory, no
         {result && <>
           <Answer tone={result === 'right' ? 'ok' : result === 'wrong' ? 'fix' : 'plain'} title={result === 'right' ? 'Правильно' : result === 'wrong' ? 'Поки що ні' : 'Пояснення'}>
             <p><Rich text={task.explain} /></p>
-            {task.kind === 'order' && result !== 'right' && <Code code={task.items.join('\n')} />}
+            {task.kind === 'order' && result !== 'right' && <Code lang={task.lang} code={task.items.join('\n')} />}
             <p class="note">{result === 'wrong' && !again ? 'Завдання повернеться наприкінці заняття і ще раз завтра.' : note}</p>
           </Answer>
           <div class="row" ref={next}><Button onClick={onNext}>Далі</Button>{result !== 'right' && onTheory && <Link onClick={onTheory}>Відкрити теорію</Link>}{skipped && <p class="note">{skipped}</p>}</div>
@@ -100,7 +100,7 @@ export function QuickScreen({ task, metal, again, onAnswer, onNext, onTheory, no
   )
 }
 
-function Order({ items, placed, onChange, locked }: { items: string[]; placed: number[]; onChange: (p: number[]) => void; locked: boolean }) {
+function Order({ title, items, placed, onChange, locked }: { title: string; items: string[]; placed: number[]; onChange: (p: number[]) => void; locked: boolean }) {
   const all = useMemo(() => shuffle(items.map((_, i) => i)), [])
   const left = all.filter((i) => !placed.includes(i))
   const box = useRef<HTMLDivElement>(null)
@@ -125,7 +125,7 @@ function Order({ items, placed, onChange, locked }: { items: string[]; placed: n
   const move = (i: number, d: number) => { focus.current = `[data-row="${placed[i]}-${d}"]`; put(placed[i], i + d) }
   return (
     <div class="order" ref={box}>
-      <h3>Твій запит</h3>
+      <h3>{title}</h3>
       <ol>
         {placed.map((k, i) => (
           <li key={k} class={`line ${locked ? (items[k] === items[i] ? 'option-ok' : 'option-fix') : ''}`} {...grab(k)} onDragOver={allow} onDrop={drop(i)}>

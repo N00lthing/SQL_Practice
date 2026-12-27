@@ -1,6 +1,7 @@
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
+import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
+import { python, pythonLanguage } from '@codemirror/lang-python'
 import { PostgreSQL, sql } from '@codemirror/lang-sql'
-import { bracketMatching, HighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language'
+import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language'
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
 import { Compartment, EditorState } from '@codemirror/state'
 import { Decoration, drawSelection, EditorView, keymap, lineNumbers } from '@codemirror/view'
@@ -15,7 +16,7 @@ const paint = tagHighlighter([
 type GapTone = 'wait' | 'fix' | 'ok'
 
 /** Код лише для читання. gaps: чим заповнити пропуски [[…]]. mark: рядок із підсвіткою. shell: команди термінала. */
-export function Code({ code, gaps, tone = 'wait', mark, shell }: { code: string; gaps?: string[]; tone?: GapTone; mark?: number; shell?: boolean }) {
+export function Code({ code, gaps, tone = 'wait', mark, shell, lang = 'sql' }: { code: string; gaps?: string[]; tone?: GapTone; mark?: number; shell?: boolean; lang?: 'sql' | 'python' }) {
   let text = '', from = 0, n = 0
   const inGap: number[] = []
   for (const m of code.matchAll(/\[\[(.+?)\]\]/g)) {
@@ -30,7 +31,8 @@ export function Code({ code, gaps, tone = 'wait', mark, shell }: { code: string;
 
   const lines: { text: string; cls: string; gap: number }[][] = shell ? text.split('\n').map((s) => [{ text: s, cls: s.startsWith('#') ? 'c-mut' : '', gap: 0 }]) : [[]]
   let pos = 0
-  if (!shell) highlightCode(text, PostgreSQL.language.parser.parse(text), paint, (part, cls) => {
+  const parser = lang === 'python' ? pythonLanguage.parser : PostgreSQL.language.parser
+  if (!shell) highlightCode(text, parser.parse(text), paint, (part, cls) => {
     for (const ch of part) {
       const row = lines.at(-1)!, last = row.at(-1), gap = inGap[pos] ?? 0
       if (last && last.cls === cls && last.gap === gap) last.text += ch
@@ -76,10 +78,10 @@ const theme = [
 
 export type EditorProps = {
   value: string; onChange: (code: string) => void; onRun: () => void
-  tall?: boolean; bad?: number; mark?: number; autoFocus?: boolean
+  tall?: boolean; bad?: number; mark?: number; autoFocus?: boolean; lang?: 'sql' | 'python'
 }
 /** Поле коду. Нове value ззовні (Скинути) замінює текст, його можна повернути через Ctrl + Z. */
-export function Editor({ value, onChange, onRun, tall, bad, mark, autoFocus }: EditorProps) {
+export function Editor({ value, onChange, onRun, tall, bad, mark, autoFocus, lang = 'sql' }: EditorProps) {
   const box = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView | undefined>(undefined)
   const marks = useRef(new Compartment())
@@ -87,13 +89,14 @@ export function Editor({ value, onChange, onRun, tall, bad, mark, autoFocus }: E
   calls.current = { onChange, onRun }
 
   useEffect(() => {
+    const py = lang === 'python'
     const v = view.current = new EditorView({
       parent: box.current!, doc: value,
       extensions: [
         lineNumbers(), history(), drawSelection(), indentOnInput(), bracketMatching(), closeBrackets(),
-        EditorState.tabSize.of(2), EditorView.lineWrapping,
-        keymap.of([{ key: 'Mod-Enter', run: () => (calls.current.onRun(), true) }, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap]),
-        sql({ dialect: PostgreSQL }), theme, marks.current.of([]),
+        EditorState.tabSize.of(py ? 4 : 2), ...(py ? [indentUnit.of('    ')] : []), EditorView.lineWrapping,
+        keymap.of([{ key: 'Mod-Enter', run: () => (calls.current.onRun(), true) }, ...closeBracketsKeymap, ...(py ? [indentWithTab] : []), ...defaultKeymap, ...historyKeymap]),
+        py ? python() : sql({ dialect: PostgreSQL }), theme, marks.current.of([]),
         EditorView.contentAttributes.of({ 'aria-label': 'Поле коду' }),
         EditorView.updateListener.of((u) => { if (u.docChanged) calls.current.onChange(u.state.doc.toString()) }),
       ],

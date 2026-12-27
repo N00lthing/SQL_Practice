@@ -1,23 +1,38 @@
 import { Page } from '../app/nav'
-import { SQL_TOPICS, TOPICS } from '../content'
+import { num as numOf, SECTIONS, topicHref } from '../content'
+import type { Lang } from '../content/types'
 import { useProgress } from '../progress/saved'
 import { Block, Button, Ingot, List, Steps } from '../ui/ui'
 import { nextStep, Out, plural, Sections, stateOf, video } from './common'
 
 const WORD = { none: 'не почато', learning: 'вчу', silver: 'перевірено', gold: 'закріплено' }
 
-export function SqlSection() {
+const ABOUT = {
+  sql: {
+    sub: 'Теми 01–16 ідуть за відео, 17 і 18 після них.', done: ['усі 18 тем перевірено', '20 шаблонів написано без підглядання'],
+    course: 'Data with Baraa, SQL Full Course, 30 годин. Теми 17 і 18 додано для роботи з SQL Server і перевірки даних.',
+    engine: ['PostgreSQL і T-SQL', 'Код виконує PostgreSQL. Де T-SQL пишеться інакше, поруч є варіант для SQL Server.'],
+  },
+  python: {
+    sub: 'Теми 01–10 ідуть за відео, решта після них.', done: ['усі 18 тем перевірено', 'скрипт читає, чистить і зберігає файл', 'розв’язки лежать у твоєму GitHub'],
+    course: 'Data with Baraa, Python Full Course, 13 годин. Теми 11–18 додано для роботи з файлами, API та базою.',
+    engine: ['Де виконується код', 'Python працює просто в браузері, встановлювати нічого не треба. Перший запуск завантажує близько 10 МБ.'],
+  },
+} satisfies Record<Lang, unknown>
+
+export function Section({ lang }: { lang: Lang }) {
   const p = useProgress()
-  const next = nextStep(p)?.topic ?? TOPICS[0]
+  const { name: section, list, ready } = SECTIONS[lang], about = ABOUT[lang]
+  const next = nextStep(p, ready)?.topic ?? ready[0]
   return (
     <>
-      <Sections p={p} active="sql" />
-      <Page title="SQL" sub="Теми 01–16 ідуть за відео, 17 і 18 після них."
-        action={<Button full href={`#/sql/${next.id.slice(4)}`}>Відкрити тему {next.id.slice(4)}</Button>}>
+      <Sections p={p} active={lang} />
+      <Page title={section} sub={about.sub}
+        action={<Button full href={topicHref(next.id)}>Відкрити тему {numOf(next.id)}</Button>}>
         <div class="tiles">
-          {SQL_TOPICS.map(([name, time], i) => {
+          {list.map(([name, time], i) => {
             const num = String(i + 1).padStart(2, '0')
-            const topic = TOPICS.find((t) => t.id === `sql-${num}`)
+            const topic = ready.find((t) => numOf(t.id) === num)
             const s = topic && stateOf(p, topic)
             const now = topic?.lessons.findIndex((l) => !p.lessons[l.id]) ?? -1
             const learning = s?.metal === 'learning'
@@ -28,7 +43,7 @@ export function SqlSection() {
               <span class="tile-foot"><span>{time ? `Відео з ${time}` : 'Без відео'}</span>
                 <span class="tile-state">{!topic ? 'Готується' : s!.refresh ? 'Освіжити' : !learning ? '' : now < 0 ? 'Перевірка' : `Заняття ${now + 1} з ${topic.lessons.length}`}</span></span>
             </>
-            return topic ? <a key={num} class={`tile ${metal}`} href={`#/sql/${num}`} aria-label={`Тема ${num}, ${name}, ${WORD[s!.metal]}${s!.refresh ? ', варто освіжити' : ''}`}>{body}</a> : <div key={num} class="tile card">{body}</div>
+            return topic ? <a key={num} class={`tile ${metal}`} href={topicHref(topic.id)} aria-label={`Тема ${num}, ${name}, ${WORD[s!.metal]}${s!.refresh ? ', варто освіжити' : ''}`}>{body}</a> : <div key={num} class="tile card">{body}</div>
           })}
         </div>
         <div class="columns">
@@ -41,10 +56,10 @@ export function SqlSection() {
             </div>
           </Block>
           <Block title="Розділ завершено, коли">
-            <List items={['усі 18 тем перевірено', '20 шаблонів написано без підглядання']} />
+            <List items={about.done} />
           </Block>
-          <Block title="Порядок як у відео"><p>Data with Baraa, SQL Full Course, 30 годин. Теми 17 і 18 додано для роботи з SQL Server і перевірки даних.</p><div><Out href={video('0:00')}>Відкрити відео</Out></div></Block>
-          <Block title="PostgreSQL і T-SQL"><p>Код виконує PostgreSQL. Де T-SQL пишеться інакше, поруч є варіант для SQL Server.</p></Block>
+          <Block title="Порядок як у відео"><p>{about.course}</p><div><Out href={video('0:00', lang)}>Відкрити відео</Out></div></Block>
+          <Block title={about.engine[0]}><p>{about.engine[1]}</p></Block>
         </div>
       </Page>
     </>

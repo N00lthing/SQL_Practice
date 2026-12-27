@@ -1,5 +1,5 @@
-import { getTask } from '../content'
-import type { Lesson, Topic } from '../content/types'
+import { getTask, langOf } from '../content'
+import type { Lang, Lesson, Topic } from '../content/types'
 import { result, solved } from '../progress/lesson'
 import type { Progress, Session } from '../progress/model'
 import { current, update } from '../progress/saved'
@@ -7,22 +7,23 @@ import { Rich } from '../ui/code'
 import { Block, Button, Link, Tag } from '../ui/ui'
 import { tryText } from './code-task'
 import { plural } from './common'
+import { TALK } from './work'
 
 export function save(name: string, body: string | Blob, type?: string) {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([body], { type })), download: name })
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
-const comment = (s: string) => s.replaceAll('`', '').split('\n').map((l) => `-- ${l}`).join('\n')
 
 /** Файл заняття: умова й твій код для кожного зарахованого завдання. */
-export const sqlFile = (p: Progress, topic: Topic, lesson: Lesson, n: number) => sqlOf(p, `${topic.name}. Заняття ${n}: ${lesson.title}`, lesson.tasks)
-export function sqlOf(p: Progress, name: string, ids: string[]) {
+export const codeFile = (p: Progress, topic: Topic, lesson: Lesson, n: number) => codeOf(p, `${topic.name}. Заняття ${n}: ${lesson.title}`, lesson.tasks, langOf(topic.id))
+export function codeOf(p: Progress, name: string, ids: string[], lang: Lang) {
+  const comment = (s: string) => s.replaceAll('`', '').split('\n').map((l) => `${TALK[lang].mark} ${l}`).join('\n')
   const parts = ids.flatMap((id) => {
     const t = getTask(id)!.task, mine = p.drafts[solved(id)]
     return t.kind === 'code' && mine ? [`${comment(t.title)}\n${comment(t.text)}\n${mine.code.trim()}`] : []
   })
-  return parts.length ? `${comment(`${name}\nPostgreSQL`)}\n\n${parts.join('\n\n')}\n` : ''
+  return parts.length ? `${comment(`${name}\n${TALK[lang].engine}`)}\n\n${parts.join('\n\n')}\n` : ''
 }
 export function copyAge(at: string | null) {
   if (!at) return 'Копії прогресу ще немає.'
@@ -55,7 +56,7 @@ export function Summary({ p, s, topic, lesson, n, onClose }: { p: Progress; s: S
   const back = ids.filter((id) => !own.includes(id))
   const minutes = Math.max(1, Math.round(p.log[s.start]?.minutes ?? 0))
   const next = topic.lessons.findIndex((l) => !p.lessons[l.id])
-  const file = sqlFile(p, topic, lesson, n)
+  const file = codeFile(p, topic, lesson, n)
   return (
     <main class="page">
       <div class="page-hero">
@@ -80,7 +81,7 @@ export function Summary({ p, s, topic, lesson, n, onClose }: { p: Progress; s: S
       <div class="columns">
         {own.length > 0 && <Block title="Вийшло самостійно"><Names ids={own} kind="ok" extra={(id) => tryText(tries(id) + 1)} /></Block>}
         {back.length > 0 && <Block title="Повернеться завтра"><Names ids={back} kind="back" extra={(id) => (helped(id) ? 'з допомогою' : '')} /></Block>}
-        {file && <Block title="Забери свій код"><p>{lesson.file} для репозиторію на GitHub</p><div><Button kind="line" onClick={() => save(lesson.file, file, 'text/plain;charset=utf-8')}>Завантажити .sql</Button></div></Block>}
+        {file && <Block title="Забери свій код"><p>{lesson.file} для репозиторію на GitHub</p><div><Button kind="line" onClick={() => save(lesson.file, file, 'text/plain;charset=utf-8')}>Завантажити {TALK[langOf(topic.id)].ext}</Button></div></Block>}
       </div>
       <p class="page-foot">{copyAge(p.settings.copied)} <Link onClick={saveCopy}>Зберегти копію</Link></p>
     </main>

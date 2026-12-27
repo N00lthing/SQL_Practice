@@ -59,7 +59,7 @@ export function SettingsScreen() {
           </Block>
           <Block title="Робота без інтернету"><ul class="rows-list">
             <li><div><h3>SQL</h3><p>{!can ? 'Цей браузер не вміє працювати без інтернету' : ready ? 'Платформу й PostgreSQL збережено' : 'Зберігається у фоні, близько 6 МБ'}</p></div>{ready && <Tag kind="ok">Готово</Tag>}</li>
-            <li><div><h3>Python</h3><p>З’явиться разом із розділом Python</p></div></li>
+            <li><div><h3>Python</h3><p>Збережеться після першого запуску коду, до 20 МБ</p></div></li>
           </ul></Block>
         </div>
         <div class="review-side">

@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks'
 import { Page } from '../app/nav'
 import { useRoute } from '../app/router'
 import { topicHref } from '../content'
-import { ENTRIES, find, GIT_GROUPS, near, TEMPLATE_GROUPS, TOPIC_GROUPS, type Entry } from '../content/reference'
+import { ENTRIES, find, GIT_GROUPS, near, PYTHON_GROUPS, TEMPLATE_GROUPS, TOPIC_GROUPS, type Entry } from '../content/reference'
 import { Code } from '../ui/code'
 import { Block, Button, Card, Chips, Link } from '../ui/ui'
 import { plural } from './common'
@@ -26,7 +26,7 @@ function Open({ e, pg }: { e: Entry; pg: boolean }) {
       {e.kind === 'theory' && <p>{e.text}</p>}
       {e.kind === 'notes' && <>{e.intro && <p>{e.intro}</p>}{e.tables.map((t) => (
         <section key={t.h}><h3>{t.h}</h3><dl>{t.rows.map((r, i) => <div key={i}><dt>{r[0]}</dt><dd>{r[1] && <code class="mono">{r[1]}</code>}{r[2] && <p>{r[2]}</p>}</dd></div>)}</dl></section>))}</>}
-      {code && <Code key={code} code={code} shell={e.kind === 'theory' && e.shell} />}
+      {code && <Code key={code} code={code} lang={e.kind === 'theory' ? e.lang : 'sql'} shell={e.kind === 'theory' && e.shell} />}
       {e.kind === 'template' && e.use && <p>{e.use}</p>}
       {e.kind === 'theory' && e.mistake && <p><strong>Типова помилка.</strong> {e.mistake}</p>}
       {code && <div class="row"><Copy key={code} code={code} />{e.topic && <Link href={topicHref(e.topic)}>Потренувати</Link>}</div>}
@@ -66,7 +66,7 @@ export function ReferenceScreen() {
       </div>
       <div class="review">
         <div class="review-side ref-list">
-          {!asked && !kind ? <><Block title="Теми SQL">{groups(TOPIC_GROUPS, 1)}</Block><Block title="Git і GitHub">{groups(GIT_GROUPS, 1)}</Block><Block title="Шаблони SQL">{groups(TEMPLATE_GROUPS, 2)}</Block></>
+          {!asked && !kind ? <><Block title="Теми SQL">{groups(TOPIC_GROUPS, 1)}</Block>{PYTHON_GROUPS.length > 0 && <Block title="Теми Python">{groups(PYTHON_GROUPS, 1)}</Block>}<Block title="Git і GitHub">{groups(GIT_GROUPS, 1)}</Block><Block title="Шаблони SQL">{groups(TEMPLATE_GROUPS, 2)}</Block></>
             : list.length ? <>
               <p class="note" role="status">{plural(list.length, 'результат', 'результати', 'результатів')}</p>
               {current && <Open key={current.id} e={current} pg={pg} />}

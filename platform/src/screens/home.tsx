@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks'
 import '../home.css'
-import { getTask, known, SQL_TOPICS, TOPICS } from '../content'
+import { getTask, known, langOf, num, SECTIONS, TOPICS } from '../content'
 import type { Topic } from '../content/types'
 import { examOver } from '../progress/exam'
 import { over } from '../progress/lesson'
@@ -10,12 +10,13 @@ import { ahead, doneToday, planFor, wasAway, type Step } from '../progress/today
 import { Code } from '../ui/code'
 import { Block, Button, Chips, Ingot, Link } from '../ui/ui'
 import { ingotOf, plural, stateOf } from './common'
-import { reviewMinutes } from './review'
+import { reviewMinutes, sectionName } from './review'
 import { copyAge, saveCopy } from './summary'
 
 const weekday = new Intl.DateTimeFormat('uk', { weekday: 'long' })
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
-const topicNum = (t: Topic) => t.id.slice(4)
+/** Номер теми. SQL головний розділ, тож назву додаємо лише в решти. */
+const topicNum = (t: Topic) => (langOf(t.id) === 'sql' ? '' : `${SECTIONS[langOf(t.id)].name} `) + num(t.id)
 const lessonOf = (s: Step) => (s.topic && s.n ? s.topic.lessons[s.n - 1] : undefined)
 /** Тем кілька, і в кожній є своє «Заняття 1». */
 const lessonName = (s: Step) => `Тема ${topicNum(s.topic!)}. ${lessonOf(s)!.title}`
@@ -92,10 +93,11 @@ export function Home() {
   const weekH = weekMin / 60
   const afterH = (weekMin + planMin) / 60
 
-  const ready = new Map(TOPICS.map((t) => [Number(t.id.slice(4)) - 1, t]))
-  const silverN = TOPICS.filter((t) => stateOf(p, t).metal === 'silver').length
-  const goldN = TOPICS.filter((t) => stateOf(p, t).metal === 'gold').length
-  const aheadN = SQL_TOPICS.length - silverN - goldN
+  // злитки показуємо для розділу, у якому наступний крок
+  const { name: section, list, ready } = SECTIONS[langOf((steps[0]?.topic ?? TOPICS[0]).id)]
+  const silverN = ready.filter((t) => stateOf(p, t).metal === 'silver').length
+  const goldN = ready.filter((t) => stateOf(p, t).metal === 'gold').length
+  const aheadN = list.length - silverN - goldN
 
   const needCopy = p.settings.copied
     ? Math.floor((now.getTime() - Date.parse(p.settings.copied)) / 864e5) > 7
@@ -225,7 +227,7 @@ export function Home() {
             const codeCount = lesson ? lesson.tasks.filter((id) => getTask(id)?.task.kind === 'code').length : 0
             const showCode = !!soloLesson && s === first && !!soloLesson.theory[0]?.code
             const title = stepName(s)
-            const name = s.kind === 'lesson' ? lessonName(s) : s.kind === 'check' ? s.topic!.name : 'SQL'
+            const name = s.kind === 'lesson' ? lessonName(s) : s.kind === 'check' ? s.topic!.name : [...new Set(ids.map((id) => sectionName(id)))].join(' і ')
             const desc = s.kind === 'lesson'
               ? lesson!.theory[0]?.title
               : s.kind === 'check'
@@ -247,7 +249,7 @@ export function Home() {
                 {desc && <p class="home-plate-desc">{desc}</p>}
                 <p class="home-plate-foot">{foot}</p>
               </div>
-              {showCode && <div class="home-plate-code"><Code code={soloLesson!.theory[0].code} /></div>}
+              {showCode && <div class="home-plate-code"><Code lang={langOf(soloLesson ? first.topic!.id : 'sql-01')} code={soloLesson!.theory[0].code} /></div>}
             </a>
           })}
         </div>}
@@ -280,9 +282,9 @@ export function Home() {
     <main class="page">
       {state === 'done' ? renderDone() : state === 'away' ? renderAway() : renderPlan()}
 
-      <Block title={`${SQL_TOPICS.length} тем SQL`}>
-        <div class="track" role="img" aria-label={`SQL: ${plural(silverN, 'срібний', 'срібні', 'срібних')}, ${plural(goldN, 'золотий', 'золоті', 'золотих')}, ${aheadN} попереду`}>
-          {SQL_TOPICS.map(([name], i) => <Ingot key={name} state={ingotOf(p, ready.get(i))} />)}
+      <Block title={`${list.length} тем ${section}`}>
+        <div class="track" role="img" aria-label={`${section}: ${plural(silverN, 'срібний', 'срібні', 'срібних')}, ${plural(goldN, 'золотий', 'золоті', 'золотих')}, ${aheadN} попереду`}>
+          {list.map(([name], i) => <Ingot key={name} state={ingotOf(p, ready[i])} />)}
         </div>
         <div class="home-legend">
           <div class="home-legend-items">
