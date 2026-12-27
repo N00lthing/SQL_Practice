@@ -2,7 +2,7 @@ import { loadPyodide, type PyodideAPI } from 'pyodide'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { grade, toTask, type Engines } from '../src/check/grade'
-import { sample } from '../src/check/pytest'
+import { HELPERS, sample } from '../src/check/pytest'
 import { getTask, PYTHON } from '../src/content'
 import { startCode, type PyCode } from '../src/content/types'
 import { runPython } from '../src/engine/python'
@@ -16,7 +16,7 @@ beforeAll(async () => {
   run = { python: (j) => runPython(py, j), sql: () => { throw new Error('тут лише Python') } }
 })
 const state = async (t: PyCode, code: string) => (await grade(toTask(t), code, run)).state
-const val = async (expr: string) => (await runPython(py, { code: `print(${expr})` })).stdout.trimEnd()
+const val = async (expr: string) => (await runPython(py, { code: `${HELPERS}\nprint(${expr})` })).stdout.trimEnd()
 
 test('перевірка: типи, дробові числа, помічники, рядок помилки', async () => {
   const t = (call: string, want: string, stdin?: string[]): PyCode => ({ id: 't', kind: 'code', lang: 'python', title: '', text: '', explain: '', stdin, tests: [{ name: 'a', call, want }], right: [], wrong: [] })

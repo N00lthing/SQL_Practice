@@ -3,7 +3,7 @@ import type { PyTask } from '../content/probe'
 
 /** Помічники для тестів. _main запускає весь код ще раз з іншим введенням, _out ловить вивід функції,
  *  _vars підставляє інші початкові значення змінних і повертає вираз: так видно, що відповідь не вписано руками. */
-const HELPERS = `
+export const HELPERS = `
 import contextlib as _ctx, io as _io, sys as _sys
 def _raises(f, error=Exception):
     try: f()
