@@ -38,7 +38,7 @@ function App() {
   const lesson = a === 'zaniattia' && TOPICS.some((t) => t.lessons.some((l) => l.id === b)) && findLesson(b)
   const check = a === 'perevirka' && TOPICS.find((t) => t.id === b)
   const full = lesson ? <LessonScreen key={b} {...lesson} /> : check ? <CheckScreen key={b} topic={check} /> : a === 'povtorennia' && b ? <ReviewRun />
-    : a === 'start' ? <StartScreen key={b} again={!!b} /> : undefined
+    : a === 'start' ? <StartScreen /> : undefined
   return (
     <>
       {!full && <TopNav active={TABS[a] ?? 'path'} due={due} />}

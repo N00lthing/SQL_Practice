@@ -219,33 +219,3 @@ export function parse(text: string): Progress {
   if (!good) throw new Error('Це не файл копії або він пошкоджений.')
   return x as Progress
 }
-
-// ---- старі тренажери
-/** Запис sqlTrainer.v2 або pyTrainer.v1. Старий номер завдання входить у новий ID: 17 → s017. */
-export function fromOld(raw: string, kind: 's' | 'p', now: Date, known: (id: string) => boolean): Progress {
-  let p: any
-  try { p = JSON.parse(raw)?.p } catch { p = null }
-  if (!isObj(p)) throw new Error('Старий прогрес не вдалося прочитати.')
-  const total = kind === 's' ? 221 : 128
-  const list = Object.entries(p).filter(([n, t]) => /^\d+$/.test(n) && Number(n) < total && isObj(t) && isInt(t.c) && isInt(t.w))
-    .sort(([, a], [, b]) => (a.l ? 1 : 0) - (b.l ? 1 : 0))
-  const out = empty()
-  let n = 0
-  for (const [i, t] of list) {
-    const id = kind + i.padStart(3, '0')
-    out.tasks[id] = { right: t.c, wrong: t.w, last: t.l ? 1 : 0, helped: false, at: null, step: 0,
-      due: known(id) ? plus(now, 1 + Math.floor(n++ / 10)) : null }
-  }
-  return out
-}
-
-/** Файл або текст із кнопки «Експорт» старого тренажера. */
-export function readOld(text: string, now: Date, known: (id: string) => boolean) {
-  let x: any
-  try { x = JSON.parse(text) } catch { x = null }
-  const kind = x?.trainer === 'sql' ? 's' as const : x?.trainer === 'python' ? 'p' as const : undefined
-  if (!kind) throw new Error('Це не файл зі старого тренажера. Натисни в ньому «Експорт» і вибери збережений файл.')
-  return { kind, old: fromOld(JSON.stringify(x.data), kind, now, known) }
-}
-/** Чи вже перенесено старий тренажер: такі записи не мають дати, доки на них не відповісти тут. */
-export const moved = (p: Progress, kind: 's' | 'p') => Object.entries(p.tasks).some(([id, t]) => id.startsWith(kind) && /^\d+$/.test(id.slice(1)) && !t.at)

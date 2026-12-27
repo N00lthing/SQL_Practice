@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { Page } from '../app/nav'
 import { go } from '../app/router'
 import { dropFiles } from '../progress/files'
-import { moved, parse } from '../progress/model'
+import { parse } from '../progress/model'
 import { join, useProgress, wipe } from '../progress/saved'
 import { Answer, Block, Button, Card, Link, Tag } from '../ui/ui'
 import { plural } from './common'
@@ -63,9 +63,6 @@ export function SettingsScreen() {
           </ul></Block>
         </div>
         <div class="review-side">
-          <Block title="Старі тренажери"><ul class="rows-list">
-            {(['s', 'p'] as const).map((k) => <li key={k}><div><h3>{k === 's' ? 'SQL' : 'Python'}</h3><p>{moved(p, k) ? 'Перенесено' : 'Ще не перенесено'}</p></div></li>)}
-          </ul><div><Link href="#/start/shche">{moved(p, 's') || moved(p, 'p') ? 'Перенести ще раз' : 'Перенести прогрес'}</Link></div></Block>
           <Block title="Видалення"><p>Перед видаленням запропонуємо зберегти копію.</p><div><Link className="link-fix" href="#/dani/vydalyty">Видалити весь прогрес</Link></div></Block>
         </div>
       </div>
