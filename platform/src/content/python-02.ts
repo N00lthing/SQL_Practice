@@ -1,0 +1,270 @@
+import type { Task, Topic } from './types'
+
+export const tasks: Task[] = [
+  // ---- заняття 1
+  {
+    id: 'python-02-01', kind: 'code', title: 'Перші дві змінні',
+    text: 'Створи змінну machine з текстом M1 і змінну qty з числом 120.',
+    tests: [{ name: 'назва верстата', call: 'machine', want: "'M1'" }, { name: 'кількість', call: 'qty', want: '120' }, { name: 'з кількістю можна рахувати', call: 'qty + 1', want: '121' }],
+    right: ["machine = 'M1'\nqty = 120"], wrong: ['machine = M1\nqty = 120', "machine = 'M1'\nqty = '120'", "Machine = 'M1'\nQty = 120"],
+    hints: ['Зліва від знака = стоїть назва, справа значення.', 'Текст бери в лапки, число пиши без них.'],
+    explain: 'Знак = записує значення під назвою. Далі в коді досить назви.',
+    then: {
+      kind: 'change', title: 'Точніша назва', text: 'З назви qty не видно, за який час ця кількість. Перейменуй змінну на qty_shift, значення залиш.',
+      tests: [{ name: 'кількість за зміну', call: 'qty_shift', want: '120' }, { name: 'назва верстата', call: 'machine', want: "'M1'" }],
+      explain: 'Слова в назві розділяє підкреслення. Python не знає, що qty і qty_shift мали б бути тим самим: для нього це різні назви.',
+      right: ["machine = 'M1'\nqty_shift = 120"], wrong: ["machine = 'M1'\nqtyShift = 120", "machine = 'M1'\nqty shift = 120"],
+    },
+  },
+  {
+    id: 'python-02-02', kind: 'code', title: 'Вартість партії', start: 'qty = 40\nprice = 12.5\n',
+    text: 'Поклади в змінну total вартість партії: кількість qty помножена на ціну price.',
+    tests: [{ name: 'вартість', call: 'total', want: '500' }, { name: 'інша ціна', call: "_vars({'price': 2}, 'total')", want: '80' }, { name: 'порожня партія', call: "_vars({'qty': 0}, 'total')", want: '0' }],
+    right: ['qty = 40\nprice = 12.5\ntotal = qty * price'], wrong: ['qty = 40\nprice = 12.5\ntotal = 500', 'qty = 40\nprice = 12.5\ntotal = qty + price', "qty = 40\nprice = 12.5\ntotal = 'qty * price'"],
+    hints: ['Справа від = може стояти вираз із назвами інших змінних.', 'Множення це знак *. Назви змінних у лапки не бери.'],
+    explain: 'Python підставляє значення замість назв і рахує вираз. Якщо зміниться ціна, цей рядок правити не доведеться.',
+    then: {
+      kind: 'change', title: 'Додай доставку', text: 'Створи змінну delivery зі значенням 30 і врахуй її в total: вартість партії плюс доставка.',
+      tests: [{ name: 'разом із доставкою', call: 'total', want: '530' }, { name: 'доставка безкоштовна', call: "_vars({'delivery': 0}, 'total')", want: '500' }, { name: 'порожня партія', call: "_vars({'qty': 0}, 'total')", want: '30' }],
+      explain: 'Число з назвою зрозуміліше, ніж просто 30 у формулі, і міняти його треба в одному місці.',
+      right: ['qty = 40\nprice = 12.5\ndelivery = 30\ntotal = qty * price + delivery'], wrong: ['qty = 40\nprice = 12.5\ndelivery = 30\ntotal = qty * price', 'qty = 40\nprice = 12.5\ndelivery = 30\ntotal = qty * price + 30'],
+    },
+  },
+  {
+    id: 'python-02-03', kind: 'choice', text: 'Що виведе цей код?', code: 'plan = 100\nnorm = plan\nplan = 150\nprint(norm)', options: ['100', '150', '250', 'plan'],
+    explain: 'Другий рядок бере значення, яке plan має в цю мить. Пізніша зміна plan на norm не впливає.',
+  },
+  {
+    id: 'python-02-04', kind: 'code', title: 'Виправ назви', start: "2line = 'L2'\nmax temp = 90\nprint(2line, max temp)",
+    text: 'Код не запускається через назви змінних. Перейменуй їх на line_2 і max_temp усюди, де вони є. Значення не змінюй.', stdout: 'L2 90',
+    tests: [{ name: 'лінія', call: 'line_2', want: "'L2'" }, { name: 'межа температури', call: 'max_temp', want: '90' }],
+    right: ["line_2 = 'L2'\nmax_temp = 90\nprint(line_2, max_temp)"], wrong: ["line-2 = 'L2'\nmax_temp = 90\nprint(line-2, max_temp)", "line_2 = 'L2'\nmaxTemp = 90\nprint(line_2, maxTemp)", "line_2 = 'L2'\nmax_temp = 90\nprint(2line, max temp)"],
+    hints: ['Назва не може починатися з цифри й не може мати пробілу.', 'Кожна назва трапляється двічі: там, де її створено, і в print().'],
+    explain: 'У назві можуть бути літери, цифри й підкреслення, але перша не цифра. Дефіс Python читає як мінус.',
+    then: {
+      kind: 'line', quote: 'max_temp = 90', ask: 'Чому цю змінну не можна назвати class?', options: ['Це службове слово Python', 'Назва закоротка', 'У назві мусить бути підкреслення'],
+      explain: 'Слова if, class, for, True та інші мають у мові свою роль. Редактор виділяє їх кольором.', proof: "_raises(lambda: compile('class = 90', 'x', 'exec'), SyntaxError)",
+    },
+  },
+  {
+    id: 'python-02-05', kind: 'code', title: 'Онови підсумок', start: 'total = 120\nsecond = 95\n',
+    text: 'У total лежить випуск першої зміни, у second випуск другої. Додай second до total так, щоб нова сума лишилася в total. Потім виведи total.', stdout: '215',
+    tests: [{ name: 'сума двох змін', call: 'total', want: '215' }, { name: 'друга зміна без випуску', call: "_vars({'second': 0}, 'total')", want: '120' }, { name: 'перша зміна без випуску', call: "_vars({'total': 0}, 'total')", want: '95' }],
+    right: ['total = 120\nsecond = 95\ntotal = total + second\nprint(total)', 'total = 120\nsecond = 95\ntotal += second\nprint(total)'], wrong: ['total = 120\nsecond = 95\ntotal + second\nprint(total)', 'total = 120\nsecond = 95\ntotal = second\nprint(total)', 'total = 120\nsecond = 95\nprint(total + second)'],
+    hints: ['Сам вираз total + second нічого не запам’ятовує.', 'Назва total має стояти і зліва від =, і справа.'],
+    explain: 'Спершу Python рахує праву частину зі старим total, а потім записує результат під тією самою назвою.',
+    then: {
+      kind: 'change', title: 'Третя зміна', text: 'Створи змінну third зі значенням 110 і додай до total також її. Виведи лише остаточну суму.', stdout: '325',
+      tests: [{ name: 'сума трьох змін', call: 'total', want: '325' }, { name: 'третя зміна без випуску', call: "_vars({'third': 0}, 'total')", want: '215' }],
+      explain: 'Змінну можна оновлювати скільки завгодно разів. У ній завжди останнє записане значення.',
+      right: ['total = 120\nsecond = 95\nthird = 110\ntotal = total + second\ntotal = total + third\nprint(total)', 'total = 120\nsecond = 95\nthird = 110\ntotal = total + second + third\nprint(total)'], wrong: ['total = 120\nsecond = 95\nthird = 110\ntotal = total + second\ntotal = third\nprint(total)', 'total = 120\nsecond = 95\nthird = 110\ntotal = total + second\nprint(total)'],
+    },
+  },
+  {
+    id: 'python-02-06', kind: 'code', title: 'Переплутані датчики', start: 'temp = 0.3\nvibration = 71.5\n',
+    text: 'Під час запису значення двох датчиків переплутали. Поміняй їх місцями: у temp має бути те, що зараз у vibration, і навпаки. Перші два рядки не змінюй, числа вдруге не вписуй.',
+    tests: [{ name: 'температура', call: 'temp', want: '71.5' }, { name: 'вібрація', call: 'vibration', want: '0.3' }, { name: 'інші числа, температура', call: "_vars({'temp': 1, 'vibration': 60}, 'temp')", want: '60' }, { name: 'інші числа, вібрація', call: "_vars({'temp': 1, 'vibration': 60}, 'vibration')", want: '1' }],
+    right: ['temp = 0.3\nvibration = 71.5\nspare = temp\ntemp = vibration\nvibration = spare', 'temp = 0.3\nvibration = 71.5\ntemp, vibration = vibration, temp'], wrong: ['temp = 0.3\nvibration = 71.5\ntemp = vibration\nvibration = temp', 'temp = 0.3\nvibration = 71.5\ntemp = 71.5\nvibration = 0.3', 'temp = 0.3\nvibration = 71.5\nspare = temp\nvibration = spare\ntemp = vibration'],
+    hints: ['Коли записуєш у temp нове значення, старе зникає. Спершу його треба десь зберегти.', 'Створи третю змінну, поклади туди temp, потім онови temp, а потім vibration.'],
+    explain: 'Третя змінна тримає старе значення, поки його місце займає нове. У Python є й короткий запис: temp, vibration = vibration, temp.',
+    then: {
+      kind: 'line', quote: 'temp = vibration', ask: 'Що вийде, якщо написати лише temp = vibration, а потім vibration = temp?', options: ['В обох змінних буде 71.5', 'В обох змінних буде 0.3', 'Значення поміняються місцями'],
+      explain: 'Після першого рядка старе значення temp уже втрачено, тому другий повертає у vibration її ж число.', proof: "(lambda d: (exec('t = 0.3; v = 71.5; t = v; v = t', d), d['t'] == 71.5 and d['v'] == 71.5)[1])({})",
+    },
+  },
+  // ---- заняття 2
+  {
+    id: 'python-02-07', kind: 'code', title: 'Якого типу значення?', start: "value = '340'\n",
+    text: 'Поклади в змінну kind тип змінної value. Код має працювати для будь-якого значення.',
+    tests: [{ name: 'текст', call: 'kind', want: 'str' }, { name: 'ціле число', call: "_vars({'value': 340}, 'kind')", want: 'int' }, { name: 'дробове число', call: "_vars({'value': 0.5}, 'kind')", want: 'float' }, { name: 'немає значення', call: "_vars({'value': None}, 'kind')", want: 'type(None)' }],
+    right: ["value = '340'\nkind = type(value)"], wrong: ["value = '340'\nkind = 'str'", "value = '340'\nkind = type('value')", "value = '340'\nkind = value"],
+    hints: ['Тип значення повертає type().', 'У дужках назва змінної без лапок.'],
+    explain: 'type() дивиться на саме значення. 340 у лапках це текст (str), хоч і складається з цифр.',
+    then: {
+      kind: 'line', quote: 'type(value)', ask: 'Який тип буде, якщо у value лежить 340.0 без лапок?', options: ['float', 'int', 'str'],
+      explain: 'Крапка робить число дробовим, навіть якщо після неї нуль.', proof: 'type(340.0) is float',
+    },
+  },
+  {
+    id: 'python-02-08', kind: 'code', title: 'Числа з файлу', start: "raw_qty = '340'\nraw_weight = '2.5'\n",
+    text: 'З файлу обидва значення прийшли текстом. Створи qty (ціле число з raw_qty), weight (дробове число з raw_weight) і total_weight: кількість помножена на вагу.',
+    tests: [{ name: 'загальна вага', call: 'total_weight', want: '850' }, { name: 'кількість це число', call: 'qty', want: '340' }, { name: 'вага однієї деталі', call: 'weight', want: '2.5' }, { name: 'нуль деталей', call: "_vars({'raw_qty': '0'}, 'total_weight')", want: '0' }],
+    right: ["raw_qty = '340'\nraw_weight = '2.5'\nqty = int(raw_qty)\nweight = float(raw_weight)\ntotal_weight = qty * weight"],
+    wrong: ["raw_qty = '340'\nraw_weight = '2.5'\nqty = raw_qty\nweight = raw_weight\ntotal_weight = qty * weight", "raw_qty = '340'\nraw_weight = '2.5'\nqty = int(raw_qty)\nweight = int(raw_weight)\ntotal_weight = qty * weight", "raw_qty = '340'\nraw_weight = '2.5'\nqty = 340\nweight = 2.5\ntotal_weight = qty * weight"],
+    hints: ['Для цілого і для дробового числа є дві різні команди.', 'int() для кількості, float() для ваги. Результат кожної збережи під новою назвою.'],
+    explain: 'Значення з CSV завжди приходять текстом. Їх перетворюють один раз на початку, а далі рахують уже з числами.',
+    then: {
+      kind: 'change', title: 'Кількість із крапкою', text: 'Нова програма записує кількість так: 340.0. Зміни raw_qty на \'340.0\'. У qty й далі має бути ціле число 340.',
+      tests: [{ name: 'загальна вага', call: 'total_weight', want: '850' }, { name: 'кількість ціла', call: 'type(qty)', want: 'int' }, { name: 'інша кількість із крапкою', call: "_vars({'raw_qty': '12.0'}, 'qty')", want: '12' }],
+      explain: 'int() не читає текст із крапкою. Спершу float() робить із нього 340.0, а int() відкидає дробову частину.',
+      right: ["raw_qty = '340.0'\nraw_weight = '2.5'\nqty = int(float(raw_qty))\nweight = float(raw_weight)\ntotal_weight = qty * weight"], wrong: ["raw_qty = '340.0'\nraw_weight = '2.5'\nqty = int(raw_qty)\nweight = float(raw_weight)\ntotal_weight = qty * weight", "raw_qty = '340.0'\nraw_weight = '2.5'\nqty = float(raw_qty)\nweight = float(raw_weight)\ntotal_weight = qty * weight"],
+    },
+  },
+  {
+    id: 'python-02-09', kind: 'code', title: 'Назва з номера', start: "machine_no = 3\nlabel = 'M' + machine_no",
+    text: 'Колега хоче отримати в label назву верстата M3, але код зупиняється з помилкою. Виправ другий рядок. У machine_no має лишитися число.',
+    tests: [{ name: 'верстат 3', call: 'label', want: "'M3'" }, { name: 'двозначний номер', call: "_vars({'machine_no': 12}, 'label')", want: "'M12'" }, { name: 'номер нуль', call: "_vars({'machine_no': 0}, 'label')", want: "'M0'" }, { name: 'номер лишився числом', call: 'machine_no', want: '3' }],
+    right: ["machine_no = 3\nlabel = 'M' + str(machine_no)", "machine_no = 3\nlabel = f'M{machine_no}'"], wrong: ["machine_no = 3\nlabel = 'M' + 'machine_no'", "machine_no = '3'\nlabel = 'M' + machine_no", "machine_no = 3\nlabel = 'M', machine_no"],
+    hints: ['Знак + з’єднує текст лише з текстом. Прочитай помилку: там названо обидва типи.', 'Перетвори номер на текст командою str() просто у виразі.'],
+    explain: 'Python не вгадує, чи потрібна сума, чи з’єднання. Тип перетворюють явно.',
+    then: {
+      kind: 'change', title: 'Додай лінію', text: 'Створи line_no зі значенням 1. Тепер label має виглядати так: L1-M3.',
+      tests: [{ name: 'лінія і верстат', call: 'label', want: "'L1-M3'" }, { name: 'інша лінія', call: "_vars({'line_no': 2}, 'label')", want: "'L2-M3'" }, { name: 'інший верстат', call: "_vars({'machine_no': 10}, 'label')", want: "'L1-M10'" }],
+      explain: 'Кожне число перетворюється окремо, а сталі частини тексту стоять у лапках.',
+      right: ["line_no = 1\nmachine_no = 3\nlabel = 'L' + str(line_no) + '-M' + str(machine_no)", "line_no = 1\nmachine_no = 3\nlabel = f'L{line_no}-M{machine_no}'"], wrong: ["line_no = 1\nmachine_no = 3\nlabel = 'L' + str(line_no) + 'M' + str(machine_no)", "line_no = 1\nmachine_no = 3\nlabel = 'L1-M' + str(machine_no)", "line_no = 1\nmachine_no = 3\nlabel = 'L' + str(line_no + machine_no)"],
+    },
+  },
+  {
+    id: 'python-02-10', kind: 'code', title: 'Є запис чи порожньо?', start: "note = ''\nstops = 0\n",
+    text: 'Створи has_note: True, якщо в note є хоч один символ, інакше False. Створи has_stops: True, якщо stops не нуль, інакше False.',
+    tests: [{ name: 'порожня примітка', call: 'has_note', want: 'False' }, { name: 'примітка є', call: "_vars({'note': 'шум'}, 'has_note')", want: 'True' }, { name: 'зупинок не було', call: 'has_stops', want: 'False' }, { name: 'дві зупинки', call: "_vars({'stops': 2}, 'has_stops')", want: 'True' }],
+    right: ["note = ''\nstops = 0\nhas_note = bool(note)\nhas_stops = bool(stops)", "note = ''\nstops = 0\nhas_note = note != ''\nhas_stops = stops != 0"], wrong: ["note = ''\nstops = 0\nhas_note = False\nhas_stops = False", "note = ''\nstops = 0\nhas_note = bool('note')\nhas_stops = bool('stops')", "note = ''\nstops = 0\nhas_note = note\nhas_stops = stops"],
+    hints: ['Будь-яке значення на True або False перетворює одна команда.', 'bool() від порожнього тексту і від нуля дає False.'],
+    explain: 'Порожній текст, 0 і None дають False. Майже все інше дає True.',
+    then: {
+      kind: 'line', quote: 'has_note =', ask: 'Що буде в has_note, якщо в note лежить один пробіл?', options: ['True', 'False', 'None'],
+      explain: 'Пробіл це теж символ, тому текст не порожній. Через такі пробіли порожні на вигляд поля проходять перевірку.', proof: "bool(' ') is True",
+    },
+  },
+  // ---- заняття 3
+  {
+    id: 'python-02-11', kind: 'code', title: 'Запитай верстат', stdin: ['M2'],
+    text: 'Постав запитання «Верстат: » через input() із пробілом у кінці. Відповідь збережи, а потім виведи «Обрано: » і цю відповідь. Введення вже підготовлено: M2.', stdout: 'Верстат: Обрано: M2',
+    tests: [{ name: 'інший верстат', call: "_main(['M4'])", want: "'Верстат: Обрано: M4'" }, { name: 'назва словом', call: "_main(['Press'])", want: "'Верстат: Обрано: Press'" }],
+    right: ["machine = input('Верстат: ')\nprint('Обрано:', machine)"], wrong: ["print('Верстат: Обрано: M2')", "machine = input('Верстат: ')\nprint('Обрано:', 'machine')", "machine = 'M2'\nprint('Верстат: Обрано:', machine)"],
+    hints: ['Текст запитання передають у дужках input().', 'Відповідь клади у змінну, а в print() передай дві частини через кому.'],
+    explain: 'input() виводить запитання без переходу на новий рядок. Тут введене не показується, тому відповідь коду стоїть одразу після запитання.',
+    then: {
+      kind: 'line', quote: 'input(', ask: 'Що буде у змінній, якщо людина просто натисне Enter?', options: ['Порожній текст', 'None', 'Число 0'],
+      explain: 'input() завжди повертає текст. Якщо нічого не ввели, цей текст порожній.', proof: "globals().update(_source='print(input() == str())') or _main(['']) == 'True'",
+    },
+  },
+  {
+    id: 'python-02-12', kind: 'code', title: 'Дивна сума', stdin: ['120', '95'], start: "first = input()\nsecond = input()\nprint('Разом:', first + second)",
+    text: 'Код має скласти випуск двох змін, а виводить 12095. Виправ його. Нових запитань не додавай.', stdout: 'Разом: 215',
+    tests: [{ name: 'інші числа', call: "_main(['5', '7'])", want: "'Разом: 12'" }, { name: 'нулі', call: "_main(['0', '0'])", want: "'Разом: 0'" }],
+    right: ["first = int(input())\nsecond = int(input())\nprint('Разом:', first + second)", "first = input()\nsecond = input()\nprint('Разом:', int(first) + int(second))"], wrong: ["first = input()\nsecond = input()\nprint('Разом:', int(first + second))", "first = input()\nsecond = input()\nprint('Разом:', 215)", "first = input()\nsecond = input()\nprint('Разом:', first, second)"],
+    hints: ['Якого типу значення повертає input()?', 'Кожну відповідь перетвори окремо, ще до додавання.'],
+    explain: 'Знак + для двох текстів з’єднує їх. Після int() це вже числа, і він додає.',
+    then: {
+      kind: 'change', title: 'Ще й різниця', text: 'Додай другий рядок виводу: «Різниця: » і перша зміна мінус друга.', stdout: 'Разом: 215\nРізниця: 25',
+      tests: [{ name: 'друга зміна більша', call: "_main(['5', '7'])", want: "'Разом: 12\\nРізниця: -2'" }],
+      explain: 'Якщо перетворити відповіді відразу, числами можна користуватися в усіх наступних рядках.',
+      right: ["first = int(input())\nsecond = int(input())\nprint('Разом:', first + second)\nprint('Різниця:', first - second)"], wrong: ["first = int(input())\nsecond = int(input())\nprint('Разом:', first + second)\nprint('Різниця:', second - first)", "first = input()\nsecond = input()\nprint('Разом:', int(first) + int(second))\nprint('Різниця:', first - second)"],
+    },
+  },
+  {
+    id: 'python-02-13', kind: 'code', title: 'Вага партії', stdin: ['340', '2.5'],
+    text: 'Прочитай двома input() без запитань кількість деталей (ціле число) і вагу однієї в кілограмах (може бути дробовою). Виведи вагу партії, як у зразку.', stdout: 'Вага: 850.0 кг',
+    tests: [{ name: 'легкі деталі', call: "_main(['10', '0.5'])", want: "'Вага: 5.0 кг'" }, { name: 'нуль деталей', call: "_main(['0', '2.5'])", want: "'Вага: 0.0 кг'" }],
+    right: ["qty = int(input())\nweight = float(input())\nprint('Вага:', qty * weight, 'кг')"], wrong: ["qty = int(input())\nweight = int(input())\nprint('Вага:', qty * weight, 'кг')", "qty = input()\nweight = input()\nprint('Вага:', qty * weight, 'кг')", "qty = int(input())\nweight = float(input())\nprint('Вага:', qty * weight)"],
+    hints: ['Перше введення ціле, друге дробове: перетворення різні.', 'У print() три частини через кому: текст, добуток, одиниця виміру.'],
+    explain: 'Ціле, помножене на дробове, дає дробове, тому у виводі 850.0.',
+    then: {
+      kind: 'line', quote: 'float(input())', ask: 'Яке введення зупинить цей рядок із ValueError?', options: ['2,5', '2.5', '3'],
+      explain: 'Python чекає крапку. Кома звична для нас, тому в даних таке трапляється часто.', proof: "_raises(lambda: float('2,5'), ValueError) and float('3') == 3",
+    },
+  },
+  {
+    id: 'python-02-14', kind: 'bug', title: 'Де код зупиниться?', text: 'Знайди рядок, який Python не зможе виконати.', code: "qty = int('120')\nnote = 'Партія '\nprint(note, qty)\nlabel = note + qty\nprint(label)", lines: [4], proof: { code: '' },
+    explain: 'print() приймає значення різних типів через кому. А + між текстом і числом дає TypeError.',
+  },
+  {
+    id: 'python-02-15', kind: 'code', title: 'Частка браку', stdin: ['200', '5'],
+    text: 'Прочитай двома input() без запитань, скільки деталей зроблено і скільки з них браку. Обидва числа цілі. Виведи, скільки відсотків становить брак, як у зразку: брак поділити на всі деталі й помножити на 100.', stdout: 'Брак, %: 2.5',
+    tests: [{ name: 'інша зміна', call: "_main(['50', '5'])", want: "'Брак, %: 10.0'" }, { name: 'без браку', call: "_main(['40', '0'])", want: "'Брак, %: 0.0'" }],
+    right: ["total = int(input())\nbad = int(input())\nprint('Брак, %:', bad / total * 100)"], wrong: ["bad = int(input())\ntotal = int(input())\nprint('Брак, %:', bad / total * 100)", "total = input()\nbad = input()\nprint('Брак, %:', bad / total * 100)", "total = int(input())\nbad = int(input())\nprint('Брак, %:', bad / total)"],
+    hints: ['Першим вводять загальну кількість, другим брак. Порядок input() має бути той самий.', 'Ділення це знак /. Діли брак на загальну кількість.'],
+    explain: 'Програма робить три кроки: читає й перетворює, рахує, виводить. Так само побудовані й великі скрипти.',
+    then: {
+      kind: 'change', title: 'Скільки придатних', text: 'Перед відсотком виведи ще рядок «Придатних: » і кількість деталей без браку.', stdout: 'Придатних: 195\nБрак, %: 2.5',
+      tests: [{ name: 'інша зміна', call: "_main(['50', '5'])", want: "'Придатних: 45\\nБрак, %: 10.0'" }],
+      explain: 'Обидва числа вже прочитано й перетворено, тому новий рядок це лише віднімання.',
+      right: ["total = int(input())\nbad = int(input())\nprint('Придатних:', total - bad)\nprint('Брак, %:', bad / total * 100)"], wrong: ["total = int(input())\nbad = int(input())\nprint('Брак, %:', bad / total * 100)\nprint('Придатних:', total - bad)", "total = int(input())\nbad = int(input())\nprint('Придатних:', total)\nprint('Брак, %:', bad / total * 100)"],
+    },
+  },
+  // ---- перевірка А
+  { id: 'python-02-a1', kind: 'code', title: 'Картка замовлення', text: 'Створи чотири змінні: order_id з цілим числом 1042, weight з дробовим числом 3.75, urgent з логічним значенням «так» і comment, у якій значення немає (None).',
+    tests: [{ name: 'номер', call: 'order_id', want: '1042' }, { name: 'вага', call: 'weight', want: '3.75' }, { name: 'терміновість', call: 'urgent', want: 'True' }, { name: 'коментаря немає', call: 'comment', want: 'None' }],
+    right: ['order_id = 1042\nweight = 3.75\nurgent = True\ncomment = None'], wrong: ["order_id = 1042\nweight = 3.75\nurgent = 'True'\ncomment = 'None'", "order_id = '1042'\nweight = '3.75'\nurgent = True\ncomment = None", 'order_id = 1042\nweight = 3.75\nurgent = true\ncomment = none'], explain: 'True і None пишуться з великої літери й без лапок. У лапках це був би звичайний текст.' },
+  { id: 'python-02-a2', kind: 'choice', text: 'Що виведе цей код?', code: "x = '5'\nprint(x * 2, int(x) * 2)", options: ['55 10', '10 10', '55 55', '10 55'], explain: 'Текст, помножений на число, повторюється. Після int() це вже множення чисел.' },
+  { id: 'python-02-a3', kind: 'code', title: 'Запас до межі', start: "raw = '18.5'\nlimit = 20\nreserve = limit - raw", text: 'У raw показ датчика, прочитаний із файлу. Код зупиняється з помилкою. Виправ його: у reserve має бути, скільки лишилося до межі limit. Перший рядок не змінюй.',
+    tests: [{ name: 'запас', call: 'reserve', want: '1.5' }, { name: 'показ дорівнює межі', call: "_vars({'raw': '20'}, 'reserve')", want: '0' }, { name: 'інший показ', call: "_vars({'raw': '0.5'}, 'reserve')", want: '19.5' }],
+    right: ["raw = '18.5'\nlimit = 20\nreserve = limit - float(raw)"], wrong: ["raw = '18.5'\nlimit = 20\nreserve = limit - int(raw)", "raw = '18.5'\nlimit = 20\nreserve = 1.5", "raw = '18.5'\nlimit = 20\nreserve = str(limit) - raw"], explain: 'Відняти текст від числа не можна. Значення дробове, тому потрібен float().' },
+  { id: 'python-02-a4', kind: 'code', title: 'Деталі в ящиках', stdin: ['3', '40'], text: 'Прочитай двома input() без запитань кількість ящиків і кількість деталей в одному. Обидва числа цілі. Виведи, скільки деталей разом, як у зразку.', stdout: 'Деталей: 120',
+    tests: [{ name: 'інші числа', call: "_main(['12', '5'])", want: "'Деталей: 60'" }, { name: 'жодного ящика', call: "_main(['0', '40'])", want: "'Деталей: 0'" }],
+    right: ["boxes = int(input())\nin_box = int(input())\nprint('Деталей:', boxes * in_box)"], wrong: ["boxes = input()\nin_box = int(input())\nprint('Деталей:', boxes * in_box)", "boxes = int(input())\nin_box = int(input())\nprint('Деталей:', boxes + in_box)", "print('Деталей:', 3 * 40)"], explain: 'Якщо не перетворити перше значення, вийде текст 3, повторений 40 разів.' },
+  { id: 'python-02-a5', kind: 'bug', title: 'Знайди рядок із помилкою', text: 'Код не запускається. Який рядок винен?', code: "max_temp = 90\nline-2 = 'L2'\nshift_b = 95\nprint(max_temp, shift_b)", lines: [2], proof: { code: '' }, explain: 'Дефіс у назві Python читає як мінус. Правильно: line_2.' },
+  { id: 'python-02-a6', kind: 'code', title: 'Залишок на складі', start: 'stock = 500\nused = 120\ndelivery = 200\n', text: 'Зі складу взяли used кілограмів і привезли delivery. Онови stock: у цій самій змінній має бути новий залишок.',
+    tests: [{ name: 'новий залишок', call: 'stock', want: '580' }, { name: 'нічого не взяли', call: "_vars({'used': 0}, 'stock')", want: '700' }, { name: 'склад був порожній', call: "_vars({'stock': 0}, 'stock')", want: '80' }],
+    right: ['stock = 500\nused = 120\ndelivery = 200\nstock = stock - used + delivery'], wrong: ['stock = 500\nused = 120\ndelivery = 200\nstock - used + delivery', 'stock = 500\nused = 120\ndelivery = 200\nstock = 580', 'stock = 500\nused = 120\ndelivery = 200\nstock = delivery - used'], explain: 'Права частина рахується зі старим stock, а потім результат стає новим значенням.' },
+  // ---- перевірка Б
+  { id: 'python-02-b1', kind: 'code', title: 'Зрозумілі назви', start: 'x = 8\ny = 45\nprint(x * y)', text: 'Перейменуй x на hours, а y на parts_per_hour. Добуток поклади в змінну total і виведи її.', stdout: '360',
+    tests: [{ name: 'випуск', call: 'total', want: '360' }, { name: 'інший темп', call: "_vars({'parts_per_hour': 10}, 'total')", want: '80' }, { name: 'нуль годин', call: "_vars({'hours': 0}, 'total')", want: '0' }],
+    right: ['hours = 8\nparts_per_hour = 45\ntotal = hours * parts_per_hour\nprint(total)'], wrong: ['x = 8\ny = 45\ntotal = x * y\nprint(total)', 'hours = 8\npartsPerHour = 45\ntotal = hours * partsPerHour\nprint(total)', 'hours = 8\nparts_per_hour = 45\nprint(hours * parts_per_hour)'], explain: 'Назви hours і parts_per_hour пояснюють формулу без коментаря.' },
+  { id: 'python-02-b2', kind: 'choice', title: 'Нуль у лапках', text: 'З CSV прочитано qty = \'0\'. Що дасть bool(qty)?', options: ['True', 'False', '0', 'None'], proof: { code: "bool('0')" }, explain: 'Це непорожній текст, тому True. Щоб перевірити саме число, спершу потрібен int().' },
+  { id: 'python-02-b3', kind: 'code', title: 'Скільки до межі', stdin: ['71.5'], start: 'MAX_TEMP = 90\n', text: 'Прочитай температуру через input() без запитання, вона може бути дробовою. Виведи, скільки градусів лишилося до MAX_TEMP, як у зразку.', stdout: 'До межі: 18.5',
+    tests: [{ name: 'інша температура', call: "_main(['60.25'])", want: "'До межі: 29.75'" }, { name: 'рівно межа', call: "_main(['90.0'])", want: "'До межі: 0.0'" }],
+    right: ["MAX_TEMP = 90\ntemp = float(input())\nprint('До межі:', MAX_TEMP - temp)"], wrong: ["MAX_TEMP = 90\ntemp = input()\nprint('До межі:', MAX_TEMP - temp)", "MAX_TEMP = 90\ntemp = int(input())\nprint('До межі:', MAX_TEMP - temp)", "MAX_TEMP = 90\ntemp = float(input())\nprint('До межі:', temp - MAX_TEMP)"], explain: 'Введене перетворює float(). Назва великими літерами показує, що межа стала.' },
+  { id: 'python-02-b4', kind: 'code', title: 'Дві помилки з типами', start: "line = 2\nstops = '4'\nlabel = 'Лінія L' + line\ntotal = stops + 1", text: 'У label має бути текст «Лінія L2», а в total число: stops плюс одна зупинка. Виправ два останні рядки, перші два не змінюй.',
+    tests: [{ name: 'назва лінії', call: 'label', want: "'Лінія L2'" }, { name: 'зупинок', call: 'total', want: '5' }, { name: 'інша лінія', call: "_vars({'line': 7}, 'label')", want: "'Лінія L7'" }, { name: 'зупинок не було', call: "_vars({'stops': '0'}, 'total')", want: '1' }],
+    right: ["line = 2\nstops = '4'\nlabel = 'Лінія L' + str(line)\ntotal = int(stops) + 1"], wrong: ["line = 2\nstops = '4'\nlabel = 'Лінія L' + str(line)\ntotal = stops + '1'", "line = 2\nstops = '4'\nlabel = 'Лінія L', line\ntotal = int(stops) + 1", "line = 2\nstops = '4'\nlabel = 'Лінія L' + int(line)\ntotal = int(stops) + 1"], explain: 'Для з’єднання потрібен текст, тому str(). Для додавання потрібне число, тому int().' },
+  { id: 'python-02-b5', kind: 'bug', title: 'Знайди рядок із помилкою', text: 'На якому рядку код зупиниться?', code: "qty = '95'\nplan = 100\nprint('Випуск:', qty)\nprint('План:', plan)\nprint('Лишилося:', plan - qty)", lines: [5], proof: { code: '' }, explain: 'Текст 95 можна вивести, але не можна відняти від числа. Потрібно plan - int(qty).' },
+  { id: 'python-02-b6', kind: 'code', title: 'Простій у годинах', stdin: ['M3', '120'], text: 'Прочитай двома input() без запитань назву верстата і простій у хвилинах (ціле число). Виведи простій у годинах, як у зразку. У годині 60 хвилин.', stdout: 'M3 простій, год: 2.0',
+    tests: [{ name: 'півтори години', call: "_main(['M1', '90'])", want: "'M1 простій, год: 1.5'" }, { name: 'без простою', call: "_main(['M2', '0'])", want: "'M2 простій, год: 0.0'" }],
+    right: ["machine = input()\nminutes = int(input())\nprint(machine, 'простій, год:', minutes / 60)"], wrong: ["machine = int(input())\nminutes = int(input())\nprint(machine, 'простій, год:', minutes / 60)", "machine = input()\nminutes = input()\nprint(machine, 'простій, год:', minutes / 60)", "machine = input()\nminutes = int(input())\nprint(machine, 'простій, год:', minutes)"], explain: 'Назва лишається текстом, а хвилини стають числом. Ділення / завжди дає дробове.' },
+]
+
+export const gaps = {
+  p005: [['print'], ['int'], ['str']],
+}
+export const outs: Record<string, string[]> = {
+  p015: ['421', '42 1', '42'],
+}
+
+export const topic: Topic = {
+  id: 'python-02', name: 'Змінні, input(), типи даних', sub: 'Зберігати значення, розрізняти типи й читати введення.', video: '52:01',
+  can: ['зберегти значення під зрозумілою назвою й оновити його', 'визначити тип і перетворити текст на число', 'написати програму, яка читає, рахує і виводить'],
+  atWork: 'Дані з CSV і форм приходять текстом. Якщо вчасно не перетворити їх на числа, звіт або зупиниться з помилкою, або тихо порахує не те.',
+  lessons: [
+    {
+      id: 'python-02-1', title: 'Змінні та їхні назви', file: '02_variables.py', video: '52:01',
+      tasks: ['python-02-01', 'python-02-02', 'python-02-03', 'p026', 'python-02-04', 'python-02-05', 'p028', 'python-02-06'],
+      theory: [
+        { title: 'Змінна дає значенню назву', text: 'Знак = записує значення справа під назвою зліва. Далі в коді пишеш назву, а Python підставляє значення.',
+          code: "machine = 'M1'\nqty = 340\nprice = 12.5\nprint(machine, qty)\nprint('Вартість:', qty * price)", tryIt: 'Зміни qty на 100 і запусти. Формулу правити не треба.', mistake: 'Назва змінної в лапках. Тоді це просто текст, а не значення змінної.' },
+        { title: 'Назва має пояснювати', text: 'Змінні пишуть малими літерами з підкресленням (snake_case), сталі значення великими (UPPER_CASE). У назві є літери, цифри й підкреслення, але перша не цифра.',
+          code: "MAX_TEMP = 90\nmachine_temp = 71.5\nprint('Межа:', MAX_TEMP)\nprint('Зараз:', machine_temp)", tryIt: 'Напиши в останньому рядку Machine_temp і прочитай помилку.', mistake: 'Пробіл або дефіс у назві. Дефіс Python читає як мінус.' },
+        { title: 'Нове значення замінює старе', text: 'Python спершу рахує праву частину, потім записує результат. Змінна може стояти з обох боків і навіть отримати значення іншого типу.',
+          code: "total = 120\nprint(total)\ntotal = total + 95\nprint(total)\ntotal = 'немає даних'\nprint(total)", tryIt: 'Додай перед останнім записом ще рядок total = total + 10 і print(total).', mistake: 'Рядок total + 95 без присвоєння. Python порахує суму й одразу її забуде.' },
+      ],
+    },
+    {
+      id: 'python-02-2', title: 'Типи й перетворення', file: '02_types.py', video: '52:01',
+      tasks: ['python-02-07', 'p014', 'p015', 'python-02-08', 'p016', 'python-02-09', 'p017', 'python-02-10'],
+      theory: [
+        { title: 'Тип визначає, що можна робити', text: 'Основні типи: int (ціле), float (дробове), str (текст), bool (True або False) і None (значення немає). Тип показує type().',
+          code: "print(type(340))\nprint(type(2.5))\nprint(type('340'))\nprint(type(True))\nprint(type(None))", tryIt: 'Прибери лапки навколо 340 у третьому рядку.', mistake: 'Вважати \'340\' числом. Лапки роблять із нього текст.' },
+        { title: 'Тип перетворюють явно', text: 'int(), float() і str() повертають нове значення потрібного типу. З CSV усе приходить текстом, тому числа перетворюють перед розрахунком.',
+          code: "raw = '42'\nqty = int(raw)\nprint(raw * 2)\nprint(qty * 2)\nprint(float('3.14'))\nprint('M' + str(3))", tryIt: "Заміни '42' на '42.5' і прочитай помилку. Потім заміни int на float.", mistake: 'Написати int(raw) без присвоєння. Сама змінна raw від цього не зміниться.' },
+        { title: 'bool() показує, чи є щось', text: 'False дають 0, порожній текст і None. Будь-який непорожній текст дає True, навіть слово False у лапках.',
+          code: "print(bool(0))\nprint(bool(''))\nprint(bool(None))\nprint(bool(5))\nprint(bool('0'))", tryIt: "Додай print(bool(' ')) з одним пробілом у лапках.", mistake: 'Плутати 0 і None. Нуль означає «виміряли, вийшло нуль», None означає «даних немає».' },
+      ],
+    },
+    {
+      id: 'python-02-3', title: 'input() і перша програма', file: '02_input.py', video: '52:01',
+      tasks: ['p005', 'p006', 'python-02-11', 'python-02-12', 'p018', 'python-02-13', 'python-02-14', 'python-02-15'],
+      theory: [
+        { title: 'input() повертає текст', text: 'Програма зупиняється й чекає відповіді. Текст у дужках це запитання. Тут відповіді вже підготовлено, кожен input() бере наступний рядок.', stdin: ['M2', '340'],
+          code: "machine = input('Верстат: ')\nqty = input('Кількість: ')\nprint()\nprint(machine, type(machine))\nprint(qty, type(qty))", tryIt: 'Додай рядок print(qty + 1) і прочитай помилку.', mistake: 'Чекати, що введене 340 стане числом саме. input() завжди повертає str.' },
+        { title: 'Прочитай, порахуй, виведи', text: 'Введене перетворюють відразу: int(input()) або float(input()). Далі програма працює вже з числами.', stdin: ['8', '45.5'],
+          code: "hours = int(input())\nper_hour = float(input())\ntotal = hours * per_hour\nprint('За зміну:', total)", tryIt: 'Заміни float на int у другому рядку і прочитай помилку.', mistake: 'Перетворити вже з’єднаний текст: int(a + b). Перетворюй кожне значення окремо.' },
+      ],
+    },
+  ],
+  checks: [
+    ['python-02-a1', 'python-02-a2', 'python-02-a3', 'python-02-a4', 'python-02-a5', 'python-02-a6'],
+    ['python-02-b1', 'python-02-b2', 'python-02-b3', 'python-02-b4', 'python-02-b5', 'python-02-b6'],
+  ],
+  weak: { 'python-02-a1': 2, 'python-02-a2': 2, 'python-02-a3': 2, 'python-02-a4': 3, 'python-02-a5': 1, 'python-02-a6': 1, 'python-02-b1': 1, 'python-02-b2': 2, 'python-02-b3': 3, 'python-02-b4': 2, 'python-02-b5': 2, 'python-02-b6': 3 },
+}

@@ -16,7 +16,11 @@ beforeAll(async () => {
   run = { python: (j) => runPython(py, j), sql: () => { throw new Error('тут лише Python') } }
 })
 const state = async (t: PyCode, code: string) => (await grade(toTask(t), code, run)).state
-const val = async (expr: string) => (await runPython(py, { code: `${HELPERS}\nprint(${expr})` })).stdout.trimEnd()
+// доказ бачить імпорти й файли розв’язку
+const val = async (expr: string, t?: PyCode) => {
+  const imports = t?.right[0].split('\n').filter((l) => /^(from|import) /.test(l)).join('\n') ?? ''
+  return (await runPython(py, { files: t?.files, api: t?.api, code: `${imports}\n${HELPERS}\nprint(${expr})` })).stdout.trimEnd()
+}
 
 test('перевірка: типи, дробові числа, помічники, рядок помилки', async () => {
   const t = (call: string, want: string, stdin?: string[]): PyCode => ({ id: 't', kind: 'code', lang: 'python', title: '', text: '', explain: '', stdin, tests: [{ name: 'a', call, want }], right: [], wrong: [] })
@@ -85,7 +89,7 @@ describe.each(PYTHON)('$name', (topic) => {
     if (n.kind === 'line') {
       expect(lineOf(t.right[0], n.quote)).toBeTruthy()
       expect(new Set(n.options).size).toBe(3)
-      return expect(await val(n.proof)).toBe('True')
+      return expect(await val(n.proof, t)).toBe('True')
     }
     const next = { ...t, ...n, kind: 'code' } as PyCode
     for (const c of n.right) expect(await state(next, c), c).toBe('ok')
