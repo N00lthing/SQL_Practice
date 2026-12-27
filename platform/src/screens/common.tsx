@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { SectionBar } from '../app/nav'
 import { ahead } from '../progress/today'
-import { GIT, num, PYTHON, PYTHON_TOPICS, SECTIONS, SQL, SQL_TOPICS, TOPICS, topicIds } from '../content'
+import { ENV, GIT, num, PYTHON, PYTHON_TOPICS, SECTIONS, SQL, SQL_TOPICS, TOPICS, topicIds } from '../content'
 import type { Lang, Topic } from '../content/types'
 import type { IngotState } from '../ui/ui'
 import { day, plus, topicState, type Day, type Progress } from '../progress/model'
@@ -49,7 +49,7 @@ export const gitState = (p: Progress, id: string) => topicState(p, id, { lessons
 const passed = (m: string) => m === 'silver' || m === 'gold'
 const ready = (p: Progress, topics: Topic[]) => topics.filter((t) => passed(stateOf(p, t).metal)).length
 /** Скільки тем розділу перевірено. */
-export const doneIn = (p: Progress) => ({ sql: ready(p, SQL), python: ready(p, PYTHON), git: GIT.filter((t) => passed(gitState(p, t.id))).length })
+export const doneIn = (p: Progress) => ({ sql: ready(p, SQL), python: ready(p, PYTHON) + Number(passed(gitState(p, ENV.id))), git: GIT.filter((t) => passed(gitState(p, t.id))).length })
 /** Скільки тем буде в розділах, яких ще немає: ці самі числа показують «Шлях» і рядок розділів. */
 export const SOON = { bi: 6, line: 4, auto: 4, docker: 1, project: 9 }
 

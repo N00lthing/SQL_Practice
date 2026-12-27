@@ -1,5 +1,5 @@
 import { Page } from '../app/nav'
-import { GIT, langOf, PYTHON, PYTHON_TOPICS, SECTIONS, SQL, SQL_TOPICS } from '../content'
+import { ENV, GIT, langOf, PYTHON, PYTHON_TOPICS, SECTIONS, SQL, SQL_TOPICS } from '../content'
 import type { Progress } from '../progress/model'
 import { useProgress } from '../progress/saved'
 import { Button, Ingot, type IngotState } from '../ui/ui'
@@ -11,7 +11,7 @@ const word = (done: number, ingots: IngotState[]) => (done ? `${done} перев
 
 function rows(p: Progress): [stage: string, about: string, rows: Row[]][] {
   const done = doneIn(p)
-  const sql = SQL_TOPICS.map((_, i) => ingotOf(p, SQL[i])), py = PYTHON_TOPICS.map((_, i) => ingotOf(p, PYTHON[i])), git = GIT.map((t) => gitState(p, t.id))
+  const sql = SQL_TOPICS.map((_, i) => ingotOf(p, SQL[i])), py = [...PYTHON.map((t) => ingotOf(p, t)), gitState(p, ENV.id)], git = GIT.map((t) => gitState(p, t.id))
   return [
     ['Старт', 'Етап 0', [soon('Чотири напрями роботи', 'Якість даних, виробництво, BI, автоматизація', 1)]],
     ['Основа', 'Етап 1, близько 125 годин', [
@@ -32,7 +32,7 @@ function rows(p: Progress): [stage: string, about: string, rows: Row[]][] {
 export function PathScreen() {
   const p = useProgress()
   // що далі, вирішує той самий порядок, що й на «Головній»
-  const now = nextStep(p) ? SECTIONS[langOf(nextStep(p)!.topic.id)].name : doneIn(p).git < GIT.length ? 'Git і GitHub' : undefined
+  const now = nextStep(p) ? SECTIONS[langOf(nextStep(p)!.topic.id)].name : doneIn(p).python < PYTHON_TOPICS.length ? 'Python' : doneIn(p).git < GIT.length ? 'Git і GitHub' : undefined
   const topics = now === 'SQL' ? SQL : PYTHON
   const begun = now === 'Git і GitHub' ? GIT.some((t) => gitState(p, t.id) !== 'none') : topics.some((t) => stateOf(p, t).metal !== 'none')
   return (

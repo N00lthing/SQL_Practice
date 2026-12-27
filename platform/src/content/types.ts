@@ -47,7 +47,7 @@ export const startCode = (t: CodeTask) => (isPy(t) ? t.start ?? '' : t.translate
 export type Theory = Data & { title: string; text: string; code: string; tryIt: string; mistake: string }
 export type Lesson = { id: string; title: string; file: string; video?: string; theory: Theory[]; tasks: string[] }
 /** Тема, яку проходять у своєму терміналі. code: команди, рядок із # означає дію руками. see: що видно, коли крок вийшов. */
-export type Step = { title: string; see: string; why: string; code: string }
+export type Step = { title: string; see: string; why: string; code: string; file?: { name: string; text: string } }
 export type WorkTopic = {
   id: string; name: string; short: string; about: string; result: string; steps: Step[]
   link: { label: string; example: string }; ask: string

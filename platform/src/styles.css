@@ -2175,3 +2175,8 @@ a.plate {
     height: 30px !important;
   }
 }
+
+/* у завданнях про вирівнювання важить кожен пробіл */
+.plate p {
+  white-space: pre-wrap;
+}

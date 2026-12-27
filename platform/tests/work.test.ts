@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { GIT, known } from '../src/content'
+import { known, WORK } from '../src/content'
 import { answer, empty, merge, parse, queue, topicState, type Progress } from '../src/progress/model'
 import { change, finish, left, linkOk, noWork, toggled } from '../src/progress/work'
 
@@ -45,4 +45,4 @@ test('копія: завершене не затирає новіша незак
   expect(parse(JSON.stringify(old)).work).toEqual({})
   expect(() => parse(JSON.stringify({ ...p, work: { [T]: { ...p.work[T], steps: [null] } } }))).toThrow()
 })
-test('питання після срібла є на платформі', () => { for (const t of GIT) for (const q of t.review) expect(known(q.id)).toBe(true) })
+test('питання після срібла є на платформі', () => { for (const t of WORK) for (const q of t.review) expect(known(q.id)).toBe(true) })

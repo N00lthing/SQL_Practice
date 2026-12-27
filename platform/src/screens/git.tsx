@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { Page } from '../app/nav'
-import { GIT, topicHref } from '../content'
+import { ENV, GIT, topicHref } from '../content'
 import type { WorkTopic } from '../content/types'
 import type { Work } from '../progress/model'
 import { dropFile, getFile, MAX_FILE, putFile } from '../progress/files'
@@ -113,7 +113,7 @@ export function GitTopicScreen({ topic }: { topic: WorkTopic }) {
   const p = useProgress()
   const w = p.work[topic.id] ?? noWork()
   const total = topic.steps.length, isDone = !!w.done, isGold = isDone && !!p.gold[topic.id]
-  const next = GIT[GIT.indexOf(topic) + 1]
+  const python = topic === ENV, next = python ? undefined : GIT[GIT.indexOf(topic) + 1]
   // у зарахованій темі поля записуються лише кнопкою, інакше срібло зникало б посеред набору
   const [form, setForm] = useState({ link: w.link, note: w.note })
   const [open, setOpen] = useState(() => (isDone ? [] : [topic.steps.findIndex((_, k) => !w.steps[k])]))
@@ -165,8 +165,8 @@ export function GitTopicScreen({ topic }: { topic: WorkTopic }) {
 
   return (
     <>
-      <Sections p={p} active="git" />
-      <Page title={topic.name} crumb={{ href: '#/git', text: 'Git і GitHub' }}
+      <Sections p={p} active={python ? 'python' : 'git'} />
+      <Page title={topic.name} crumb={python ? { href: '#/python', text: 'Усі теми Python' } : { href: '#/git', text: 'Git і GitHub' }}
         sub={isDone ? `Перевірено ${date.format(new Date(w.done!)).replace(' р.', '')}. Усі ${total} кроків позначено.` : `${total} кроків у твоєму терміналі. Познач крок, коли бачиш описаний результат.`}
         action={isDone && next ? <Button full href={topicHref(next.id)}>Далі: {next.short}</Button> : undefined}>
         <div class="git-split">
@@ -184,7 +184,7 @@ export function GitTopicScreen({ topic }: { topic: WorkTopic }) {
                       <button type="button" class="link" aria-expanded={shown} aria-controls={id} aria-label={`${shown ? 'Сховати' : 'Показати'} команди: крок ${i + 1}`}
                         onClick={() => setOpen(shown ? open.filter((x) => x !== i) : [...open, i])}>{shown ? 'Сховати' : 'Показати'} команди</button>
                     </div>
-                    {shown && <div id={id} class="git-panel"><p>{step.why}</p><Code shell code={step.code} /></div>}
+                    {shown && <div id={id} class="git-panel"><p>{step.why}</p><Code shell code={step.code} />{step.file && <section class="source"><h2>Файл {step.file.name}</h2><Code code={step.file.text} lang="python" /></section>}</div>}
                   </li>
                 )
               })}

@@ -1,9 +1,9 @@
 import { Page } from '../app/nav'
-import { num as numOf, SECTIONS, topicHref } from '../content'
+import { ENV, num as numOf, SECTIONS, topicHref } from '../content'
 import type { Lang } from '../content/types'
 import { useProgress } from '../progress/saved'
 import { Block, Button, Ingot, List, Steps } from '../ui/ui'
-import { nextStep, Out, plural, Sections, stateOf, video } from './common'
+import { gitState, nextStep, Out, plural, Sections, stateOf, video } from './common'
 
 const WORD = { none: 'не почато', learning: 'вчу', silver: 'перевірено', gold: 'закріплено' }
 
@@ -23,7 +23,8 @@ const ABOUT = {
 export function Section({ lang }: { lang: Lang }) {
   const p = useProgress()
   const { name: section, list, ready } = SECTIONS[lang], about = ABOUT[lang]
-  const next = nextStep(p, ready)?.topic ?? ready[0]
+  const env = lang === 'python' && !p.work[ENV.id]?.done ? ENV : undefined
+  const next = nextStep(p, ready)?.topic ?? env ?? ready[0]
   return (
     <>
       <Sections p={p} active={lang} />
@@ -33,6 +34,12 @@ export function Section({ lang }: { lang: Lang }) {
           {list.map(([name, time], i) => {
             const num = String(i + 1).padStart(2, '0')
             const topic = ready.find((t) => numOf(t.id) === num)
+            if (!topic && lang === 'python' && numOf(ENV.id) === num) { // тема з кроками в терміналі, без занять
+              const metal = gitState(p, ENV.id), step = ENV.steps.findIndex((_, k) => !p.work[ENV.id]?.steps[k])
+              return <a key={num} class={`tile ${metal === 'silver' || metal === 'gold' ? `plate plate-${metal}` : `card${metal === 'learning' ? ' card-hot' : ''}`}`} href={topicHref(ENV.id)} aria-label={`Тема ${num}, ${name}, ${WORD[metal]}`}>
+                <span class="tile-name"><span class="tile-num">{num}</span>{name}</span>
+                <span class="tile-foot"><span>У твоєму терміналі</span><span class="tile-state">{metal === 'learning' ? `Крок ${step < 0 ? ENV.steps.length : step + 1} з ${ENV.steps.length}` : ''}</span></span></a>
+            }
             const s = topic && stateOf(p, topic)
             const now = topic?.lessons.findIndex((l) => !p.lessons[l.id]) ?? -1
             const learning = s?.metal === 'learning'

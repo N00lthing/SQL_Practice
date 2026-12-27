@@ -1,7 +1,7 @@
 import { render } from 'preact'
 import { Page, TopNav, type NavSection } from './app/nav'
 import { useRoute } from './app/router'
-import { findLesson, GIT, known, TOPICS } from './content'
+import { findLesson, known, TOPICS, WORK } from './content'
 import { easeIn, OLD, queue } from './progress/model'
 import { broken, current, start, unsaved, update, useProgress } from './progress/saved'
 import { CheckScreen } from './screens/check'
@@ -24,7 +24,7 @@ function App() {
   const [a = '', b] = useRoute()
   const due = queue(useProgress(), new Date(), known).length
   const topic = TOPICS.find((t) => t.id === `${a}-${b}`)
-  const work = a === 'git' && GIT.find((t) => t.id === `git-${b}`)
+  const work = WORK.find((t) => t.id === `${a}-${b}`)
   const screen = work ? <GitTopicScreen key={b} topic={work} />
     : topic ? <TopicScreen topic={topic} />
     : a === '' ? <Home />

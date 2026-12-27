@@ -1,0 +1,1 @@
+import{t}from"./python.worker-C91KAmZQ.js";var e=/* @__PURE__ */ t(((t,e)=>{e.exports={}}));export default e();
