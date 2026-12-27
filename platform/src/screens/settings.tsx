@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { Page } from '../app/nav'
+import { install, useInstall } from '../app/install'
 import { go } from '../app/router'
 import { dropFiles } from '../progress/files'
 import { parse } from '../progress/model'
@@ -34,6 +35,7 @@ export function SettingsScreen() {
   const [said, setSaid] = useState<{ ok: boolean; text: string }>()
   const [hours, setHours] = useState(false)
   const [ready, setReady] = useState(false)
+  const app = useInstall()
   const can = 'serviceWorker' in navigator
   useEffect(() => { if (can) void navigator.serviceWorker.ready.then(() => setReady(true)) }, [])
   const read = (text: string) => {
@@ -63,6 +65,12 @@ export function SettingsScreen() {
           </ul></Block>
         </div>
         <div class="review-side">
+          <Block title="Програма">
+            {app === 'done' ? <Tag kind="ok">Встановлено</Tag> : app === 'can' ? <>
+              <p>Відкривається у власному вікні, зі значком серед інших програм. Прогрес той самий, що й у цьому браузері.</p>
+              <div><Button kind="line" onClick={() => void install()}>Встановити</Button></div>
+            </> : <p>Щоб встановити, відкрий цю сторінку в Chrome або Edge і знайди в меню браузера пункт «Встановити». Якщо програма вже є, цього пункту не буде.</p>}
+          </Block>
           <Block title="Видалення"><p>Перед видаленням запропонуємо зберегти копію.</p><div><Link className="link-fix" href="#/dani/vydalyty">Видалити весь прогрес</Link></div></Block>
         </div>
       </div>

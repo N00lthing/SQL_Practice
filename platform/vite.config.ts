@@ -10,7 +10,7 @@ const offline = {
     const code = readFileSync('tools/sw.js', 'utf8')
     const version = createHash('sha256').update(code + files.join() + readFileSync('dist/index.html')).digest('hex').slice(0, 12)
     const pyodide = JSON.parse(readFileSync('node_modules/pyodide/package.json', 'utf8')).version
-    writeFileSync('dist/sw.js', code.replace('__VERSION__', version).replace('__PYODIDE__', pyodide).replace('__FILES__', JSON.stringify(['./', ...files])))
+    writeFileSync('dist/sw.js', code.replace('__VERSION__', version).replace('__PYODIDE__', pyodide).replace('__FILES__', JSON.stringify(['./', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', ...files])))
   },
 }
 

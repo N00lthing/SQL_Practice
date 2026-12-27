@@ -14,6 +14,7 @@ import { ReviewHome, ReviewRun } from './screens/review'
 import { Section } from './screens/section'
 import { DeleteScreen, SettingsScreen } from './screens/settings'
 import { StartScreen } from './screens/start'
+import { watchInstall } from './app/install'
 import { TopicScreen } from './screens/topic'
 import './styles.css'
 import { Answer, Button } from './ui/ui'
@@ -54,5 +55,6 @@ start()
 update((p) => easeIn(p, new Date(), known))
 const p = current()
 if (!location.hash && p.settings.at === OLD && !Object.keys(p.tasks).length) location.replace('#/start')
+watchInstall()
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
 render(<App />, document.getElementById('app')!)
