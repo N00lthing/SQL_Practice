@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "site": "vite build && node tools/site.mjs",
     "test": "vitest run"
   },
   "dependencies": {
