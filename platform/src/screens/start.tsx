@@ -68,7 +68,7 @@ function Move({ again, onNext }: { again: boolean; onNext: () => void }) {
   }
   return (
     <>
-      {card('s', 'SQL-тренажер', 'Відкрий його, натисни «Експорт» і вибери тут збережений файл.')}
+      {card('s', 'SQL-тренажер', 'Відкрий цю сторінку в браузері, де був тренажер: прогрес знайдеться сам. Або вибери раніше збережений файл.')}
       {card('p', 'Python-тренажер', 'Відкрий його в Claude, натисни «Експорт», потім «Скопіювати».')}
       {error && <Answer tone="fix" title="Прогрес не прочитано"><p>{error}</p></Answer>}
       {paste
@@ -76,7 +76,7 @@ function Move({ again, onNext }: { again: boolean; onNext: () => void }) {
             <label class="field"><span>Скопійований текст</span><textarea rows={4} autoFocus spellcheck={false} value={text} onInput={(e) => setText(e.currentTarget.value)} /></label>
             <div class="row"><Button kind="line" type="submit" disabled={!text.trim()}>Прочитати текст</Button></div>
           </form>
-        : <p class="note">Файл SQL не зберігся? Натисни в тренажері «Скопіювати» і <Link onClick={() => setPaste(true)}>встав текст</Link>.</p>}
+        : <p class="note">Є скопійований текст прогресу? <Link onClick={() => setPaste(true)}>Встав його</Link>.</p>}
       <p class="note">Старі відповіді матимуть стан «Вчу». Срібло дає лише перевірка теми з кодом.</p>
       <div class="row">
         <Button disabled={!old.s && !old.p} onClick={() => { for (const p of [old.s, old.p]) if (p) join(p); onNext() }}>Перенести прогрес</Button>
@@ -90,7 +90,7 @@ function Move({ again, onNext }: { again: boolean; onNext: () => void }) {
 }
 
 const STEPS = [
-  { name: 'Прогрес', title: 'SQL і Python тепер на одній платформі', text: 'Перенеси прогрес зі старих тренажерів. Самі тренажери й дані в них не зміняться.' },
+  { name: 'Прогрес', title: 'SQL і Python тепер на одній платформі', text: 'Перенеси прогрес зі старих тренажерів. Старі дані не зміняться.' },
   { name: 'План тижня', title: 'Скільки часу є на тиждень?', text: 'За цим числом «Головна» показує, як іде тиждень. Змінити можна будь-коли.' },
   { name: 'Перший крок', title: 'З чого почнемо?', text: 'Почни з першої теми або з тієї, яку зараз вивчаєш. Готові відкриті в будь-якому порядку.' },
 ]
