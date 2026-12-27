@@ -57,7 +57,7 @@ export function ReviewHome() {
         : ever ? 'Усі завдання засвоєно.' : 'Завдання з’являться тут наступного дня після першого заняття.'}
       action={ids.length ? <Button full href={`${HOME}/zaraz`}>Почати повторення</Button> : go}>
       {names.map((name) => ({ name, n: ids.filter((id) => sectionName(id) === name).length })).map(({ name, n }) => n > 0 && <div key={name} class="plate plate-gold due"><h2>{name}</h2><p>{tasksText(n)}</p></div>)}
-      {!ids.length && done > 0 && <div class="track" role="img" aria-label={`Повторено: ${tasksText(done)}`}>{Array.from({ length: Math.min(done, 24) }, (_, i) => <Ingot key={i} state="gold" />)}</div>}
+      {!ids.length && done > 0 && <div class="track poured" role="img" aria-label={`Повторено: ${tasksText(done)}`}>{Array.from({ length: Math.min(done, 24) }, (_, i) => <Ingot key={i} state="gold" />)}</div>}
       <div class="review">
         {all.length > 0 && <Block title="Мої помилки">
           <Chips items={[`Усі ${all.length}`, `З допомогою ${helped.length}`]} value={chip} onChange={(i) => { setChip(i); setMore(false) }} />

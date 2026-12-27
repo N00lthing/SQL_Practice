@@ -120,6 +120,7 @@ export function GitTopicScreen({ topic }: { topic: WorkTopic }) {
   const [fileErr, setFileErr] = useState('')
   const [said, setSaid] = useState('')
   const input = useRef<HTMLInputElement>(null)
+  const [was] = useState(isDone)
   const [start] = useState(() => new Date().toISOString())
   useMinutes(() => update((x) => tickAt(x, { start }, 0.5)))
 
@@ -213,7 +214,7 @@ export function GitTopicScreen({ topic }: { topic: WorkTopic }) {
             </Card>
           </div>
           <aside class="git-side">
-            <Plate metal={isGold ? 'gold' : isDone ? 'silver' : 'bronze'}>
+            <Plate key={String(isDone)} poured={isDone && !was} metal={isGold ? 'gold' : isDone ? 'silver' : 'bronze'}>
               <h2>{isGold ? 'Золото: тему закріплено' : isDone ? 'Срібло: тему перевірено' : 'Має вийти'}</h2>
               <p>{isGold ? 'Через 21 день після срібла буде контрольна.' : isDone ? 'Через 7 днів прийде питання. Правильна відповідь дасть золото. Через 21 день буде контрольна.' : topic.result}</p>
             </Plate>

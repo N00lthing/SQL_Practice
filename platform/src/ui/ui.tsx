@@ -50,13 +50,14 @@ export function Card({ hot, children, class: cls }: CardProps) {
 
 export type PlateProps = {
   metal?: Metal;
+  poured?: boolean;
   title?: ComponentChildren;
   children?: ComponentChildren;
 };
 
-export function Plate({ metal = 'bronze', title, children }: PlateProps) {
+export function Plate({ metal = 'bronze', poured, title, children }: PlateProps) {
   return (
-    <div className={`plate plate-${metal}`}>
+    <div className={`plate plate-${metal}${poured ? ' poured' : ''}`}>
       {title && <h1 className="plate-title">{title}</h1>}
       {children !== undefined && <div className="plate-body">{children}</div>}
     </div>
@@ -67,14 +68,15 @@ export type IngotState = 'none' | 'learning' | 'bronze' | 'silver' | 'gold' | 's
 
 export type IngotProps = {
   state: IngotState;
+  poured?: boolean;
   w?: number;
   h?: number;
 };
 
-export function Ingot({ state, w = 36, h = 44 }: IngotProps) {
+export function Ingot({ state, poured, w = 36, h = 44 }: IngotProps) {
   return (
     <span
-      className={`ingot ingot-${state}`}
+      className={`ingot ingot-${state}${poured ? ' poured' : ''}`}
       style={{ width: `${w}px`, height: `${h}px` }}
       aria-hidden="true"
     />

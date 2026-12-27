@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact'
-import { useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { findCyrillic } from '../check/cyrillic'
 import { badCells } from '../check/compare'
 import { count, stopTitle, type Engines, type Grade } from '../check/grade'
@@ -60,7 +60,16 @@ export type Out =
   | { kind: 'grade'; grade: Grade }
   | { kind: 'stop'; title: string; text: string; line?: number; mono?: boolean; stdout?: string; help?: string }
 
-export function Output({ out, children, title }: { out: Out; children?: ComponentChildren; title?: string }) {
+type OutputProps = { out: Out; children?: ComponentChildren; title?: string }
+/** Результат запуску або перевірки. На малому екрані він нижче краю, тому підтягуємо його. still: приклад запустився сам, екран не рухаємо. */
+export function Output({ still, ...rest }: OutputProps & { still?: boolean }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!still) box.current!.querySelector('h2, h3, p')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [])
+  return <div class="output" ref={box}><Shown {...rest} /></div>
+}
+function Shown({ out, children, title }: OutputProps) {
   if (out.kind === 'run' && out.stdout !== undefined) return out.stdout.trim()
     ? <section class="rows" role="status"><h3>{title ?? 'Результат запуску'}</h3><Plain text={out.stdout} /></section>
     : <p class="note" role="status">Код виконано, але він нічого не вивів. Додай print(), щоб побачити значення.</p>
@@ -91,11 +100,12 @@ const Printed = ({ title, text }: { title: string; text: string }) => <section c
 export function useWork(lang: Lang) {
   const { engine, it } = TALK[lang]
   const [out, setOut] = useState<Out>()
+  const [n, setN] = useState(0) // номер запуску: той самий результат удруге теж має бути помітним
   const [busy, setBusy] = useState(false)
   const [typo, setTypo] = useState('')
   async function work(code: string, job: () => Promise<Out>) {
     if (busy) return
-    if (!code.trim()) return void (setTypo(''), setOut({ kind: 'stop', title: 'Поле порожнє', text: `Напиши ${it} і спробуй ще раз.` }))
+    if (!code.trim()) return void (setTypo(''), setN((x) => x + 1), setOut({ kind: 'stop', title: 'Поле порожнє', text: `Напиши ${it} і спробуй ще раз.` }))
     setBusy(true)
     let next: Out
     try { next = await job() } catch (e) {
@@ -107,6 +117,7 @@ export function useWork(lang: Lang) {
     const c = next.kind === 'run' || (next.kind === 'grade' && next.grade.state === 'ok') ? undefined : findCyrillic(code, lang)
     setTypo(c ? `У слові ${c.word} (рядок ${c.line}) українська літера «${c.letter}». Заміни її на латинську.` : '')
     setOut(next)
+    setN((x) => x + 1)
     setBusy(false)
     return next
   }
@@ -126,6 +137,6 @@ export function useWork(lang: Lang) {
   })
   const clear = () => { setOut(undefined); setTypo('') }
   const line = out?.kind === 'stop' ? out.line : out?.kind === 'grade' ? out.grade.line : undefined
-  return { out, busy, typo, line, work, run, clear }
+  return { out, n, busy, typo, line, work, run, clear }
 }
 export const Waiting = ({ lang }: { lang: Lang }) => <p class="note" role="status">Виконую {TALK[lang].it}. Перший запуск довший: вмикається {TALK[lang].engine}.</p>

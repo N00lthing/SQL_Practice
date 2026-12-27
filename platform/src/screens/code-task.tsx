@@ -96,7 +96,7 @@ export function CodeScreen(p: CodeProps) {
         )}
       </aside>
       {solution ? (
-        <main class="desk">
+        <main key="solution" class="desk">
           <div><h2 class="desk-title">Розв’язок</h2><p class="note">{diff ? 'Прочитай, що змінилося, а потім напиши все без підглядання.' : `Прочитай ${it}, а потім напиши його без підглядання.`}</p></div>
           <Code lang={lang} code={task.right[0]} mark={diff?.line} />
           <div class="card">
@@ -109,7 +109,7 @@ export function CodeScreen(p: CodeProps) {
           <div class="row"><Button onClick={() => { setSolution(undefined); setMemory(true); edit(startCode(task)); w.clear() }}>Сховати й написати з пам’яті</Button><p class="note">Завдання повернеться завтра як нове</p></div>
         </main>
       ) : (
-        <main class="desk">
+        <main key="code" class="desk">
           {memory && stage === 'code' && <h2 class="desk-title">Тепер напиши {it} із пам’яті</h2>}
           <div class="desk-head"><h2>{engine}</h2>{!line && <Link onClick={() => { edit(startCode(task)); if (stage === 'code') w.clear() }}>Скинути</Link>}</div>
           <Editor lang={lang} key={String(memory)} value={code} onChange={edit} onRun={run} tall bad={w.line} mark={line && lineOf(code, line.quote)} autoFocus />
@@ -125,7 +125,7 @@ export function CodeScreen(p: CodeProps) {
           </>}
           {change && !out && !gaveUp && <Answer tone="ok" title="Перший варіант правильний. Тепер зміни той самий код"><p><Rich text={task.explain} /></p>{ways}</Answer>}
           {gaveUp && <Answer tone="plain" title="Розв’язок"><Code lang={lang} code={change!.right[0]} /><p><Rich text={change!.explain} /></p></Answer>}
-          {out && <Output out={out}>
+          {out && <Output key={w.n} out={out}>
             {w.typo && <p>{w.typo}</p>}
             {good && <>
               <p><Rich text={goal.explain} /></p>

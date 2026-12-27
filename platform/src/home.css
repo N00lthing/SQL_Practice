@@ -375,6 +375,7 @@
   }
 
   .home-plate {
+    flex-basis: auto;
     min-height: 200px;
   }
 

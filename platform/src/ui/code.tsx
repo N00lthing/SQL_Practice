@@ -6,7 +6,7 @@ import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
 import { Compartment, EditorState } from '@codemirror/state'
 import { Decoration, drawSelection, EditorView, keymap, lineNumbers } from '@codemirror/view'
 import { highlightCode, tagHighlighter, tags } from '@lezer/highlight'
-import { useEffect, useRef } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 
 const paint = tagHighlighter([
   { tag: tags.keyword, class: 'c-key' },
@@ -88,7 +88,8 @@ export function Editor({ value, onChange, onRun, tall, bad, mark, autoFocus, lan
   const calls = useRef({ onChange, onRun })
   calls.current = { onChange, onRun }
 
-  useEffect(() => {
+  // до першого кадру, інакше кнопки під полем стрибають униз
+  useLayoutEffect(() => {
     const py = lang === 'python'
     const v = view.current = new EditorView({
       parent: box.current!, doc: value,

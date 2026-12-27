@@ -25,7 +25,7 @@ export function TheoryScreen({ lesson, n, onBack, onNext, next = 'Далі' }: {
         <div class="desk-head"><h2>Приклад можна змінювати</h2><Link onClick={() => { setCode(t.code); void w.run(t, t.code) }}>Скинути</Link></div>
         <Editor lang={lang} value={code} onChange={setCode} onRun={run} bad={w.line} />
         <div class="row"><Button kind="line" onClick={run} disabled={w.busy}>Запустити</Button><p class="note">{t.tryIt}</p></div>
-        {w.busy && !w.out ? <Waiting lang={lang} /> : w.out && <Output out={w.out} title="Результат">{w.typo && <p>{w.typo}</p>}</Output>}
+        {w.busy && !w.out ? <Waiting lang={lang} /> : w.out && <Output key={w.n} still={w.n === 1} out={w.out} title="Результат">{w.typo && <p>{w.typo}</p>}</Output>}
         <div class="desk-foot">{onBack ? <Button kind="line" onClick={onBack}>Назад</Button> : <span />}<Button onClick={onNext}>{next}</Button></div>
       </main>
     </div>

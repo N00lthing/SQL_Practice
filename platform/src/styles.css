@@ -32,6 +32,7 @@
   --bronze: linear-gradient(135deg, #DDA882, #CB9069, #BA7F58);
   --silver: linear-gradient(135deg, #E6E9EC, #BEC4CA, #A3AAB1);
   --gold: linear-gradient(135deg, #EBD08A, #CDA94F, #B8933B);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 *, *::before, *::after {
@@ -111,17 +112,10 @@ button:active:not(:disabled) {
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
-  transition: transform 100ms ease;
 }
 
 .btn:active:not(:disabled) {
   transform: scale(0.98);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn {
-    transition: none;
-  }
 }
 
 .btn-full {
@@ -271,15 +265,15 @@ button:active:not(:disabled) {
   background: var(--step-off);
 }
 
-.step-done-bronze {
+.step-done-bronze::after {
   background: var(--bronze);
 }
 
-.step-done-silver {
+.step-done-silver::after {
   background: var(--silver);
 }
 
-.step-done-gold {
+.step-done-gold::after {
   background: var(--gold);
 }
 
@@ -1765,11 +1759,14 @@ a.plate {
   }
 }
 
-/* рух: лише там, де щось щойно з'явилося або зараховано */
+/* рух: лише там, де щось щойно з'явилося, змінилося або зараховано */
 .answer,
 .tip,
-.desk > .card {
-  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+.git-panel,
+.desk > .card,
+.side > .plate,
+.output > :not(.answer) {
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
 
   @starting-style {
     opacity: 0;
@@ -1777,20 +1774,129 @@ a.plate {
   }
 }
 
+/* нове завдання або розв'язок */
+.split > .desk {
+  transition: opacity 180ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.git-side details::details-content {
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.git-side details[open]::details-content {
+  opacity: 1;
+}
+
+/* оцінено: колір приходить на вже вибраний варіант, сам вибір миттєвий */
+.option-ok,
+.option-fix,
+.option-off {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.git-check {
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+/* метал заливає смужку зліва */
 .step {
-  transition: background-color 200ms ease, border-color 200ms ease;
+  overflow: hidden;
+  position: relative;
+}
+
+.step::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 280ms var(--ease-out);
+}
+
+.step-done-bronze::after,
+.step-done-silver::after,
+.step-done-gold::after {
+  transform: none;
+}
+
+/* щойно здобутий метал: заняття, тема, повторення */
+.poured {
+  clip-path: inset(0);
+  transition: clip-path 600ms var(--ease-out) 120ms;
+
+  @starting-style {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.btn,
+.chip,
+a:is(.tile, .plate, .path-row, .home-rest-card, .home-skip-card) {
+  transition: transform 100ms ease, background-color 120ms ease, border-color 120ms ease, filter 120ms ease;
+}
+
+/* швидкий запуск не має блимати вимкненою кнопкою */
+.btn:disabled {
+  transition: transform 100ms ease, opacity 120ms ease 150ms;
+}
+
+a:is(.tile, .plate, .path-row, .home-rest-card, .home-skip-card):active {
+  transform: scale(0.99);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .answer,
   .tip,
-  .desk > .card {
+  .git-panel,
+  .desk > .card,
+  .side > .plate,
+  .output > :not(.answer) {
     transition: opacity 180ms ease;
 
     @starting-style {
       transform: none;
     }
   }
+
+  .step::after {
+    transition: none;
+  }
+
+  .poured {
+    transition: opacity 180ms ease;
+
+    @starting-style {
+      opacity: 0;
+      clip-path: inset(0);
+    }
+  }
+
+  .btn,
+  .chip,
+  a:is(.tile, .plate, .path-row, .home-rest-card, .home-skip-card) {
+    transition: background-color 120ms ease, border-color 120ms ease, filter 120ms ease;
+  }
+
+  :is(button, a):active {
+    transform: none !important;
+  }
+}
+
+/* смуга прокрутки не звужує вміст, коли з'являється */
+.side,
+.desk,
+html:has(.top-header) {
+  scrollbar-gutter: stable;
+}
+
+/* результат під краєм екрана підтягуємо разом із початком пояснення */
+.output :is(h2, h3, p) {
+  scroll-margin-bottom: 120px;
 }
 
 .ref-find {

@@ -73,7 +73,7 @@ export function Summary({ p, s, topic, lesson, n, onClose }: { p: Progress; s: S
       <Block title={`Тема ${topic.id.slice(-2)}: ${topic.name}`}>
         <div class="lessons lessons-low">
           {topic.lessons.map((l, i) => p.lessons[l.id]
-            ? <div key={l.id} class={`plate plate-bronze${l === lesson ? ' now' : ''}`}><h2>Заняття {i + 1}</h2><p>{l.title}</p><p class="down">{l === lesson ? <strong>Пройдено сьогодні</strong> : 'Пройдено'}</p></div>
+            ? <div key={l.id} class={`plate plate-bronze${l === lesson ? ' now poured' : ''}`}><h2>Заняття {i + 1}</h2><p>{l.title}</p><p class="down">{l === lesson ? <strong>Пройдено сьогодні</strong> : 'Пройдено'}</p></div>
             : <div key={l.id} class={`card${i === next ? ' card-hot' : ''}`}><h2>Заняття {i + 1}</h2><p>{l.title}</p><p class="down">{i === next ? 'Далі' : ''}</p></div>)}
           <div class={`card${next < 0 ? ' card-hot' : ' card-line'}`}><h2>Перевірка теми</h2><p>5 правильних із 6 дадуть срібло</p><p class="down">{next < 0 ? 'Далі' : `Після заняття ${topic.lessons.length}`}</p></div>
         </div>

@@ -82,7 +82,7 @@ function ExamCode({ task, draft, onDraft, onAnswer }: { task: CodeTask; draft: s
           <Link onClick={() => { if (!w.busy) onAnswer(false, 'Пропущено') }}>Пропустити</Link>
           <p class="note">{SKIP}</p>
         </div>
-        {w.busy && !w.out ? <Waiting lang={lang} /> : w.out && <Output out={w.out}>{w.typo && <p>{w.typo}</p>}</Output>}
+        {w.busy && !w.out ? <Waiting lang={lang} /> : w.out && <Output key={w.n} out={w.out}>{w.typo && <p>{w.typo}</p>}</Output>}
       </main>
     </div>
   )
@@ -124,7 +124,7 @@ function Result({ p, e, topic, home }: { p: Progress; e: Exam; topic: Topic; hom
           </>}
         </div>
       </div>
-      {pass && <Track p={p} lang={lang} />}
+      {pass && <Track p={p} lang={lang} fresh={first || (gold && gold === at) ? topic.id : undefined} />}
       <ol class="results">
         {e.tasks.map((id, i) => {
           const { task } = getTask(id)!, a = e.answers[i]
@@ -147,10 +147,11 @@ function Result({ p, e, topic, home }: { p: Progress; e: Exam; topic: Topic; hom
 }
 
 const WORD = { none: 'не почато', learning: 'вчу', silver: 'перевірено', gold: 'закріплено' }
-function Track({ p, lang }: { p: Progress; lang: Lang }) {
+/** fresh: тема, яка щойно отримала метал. */
+function Track({ p, lang, fresh }: { p: Progress; lang: Lang; fresh?: string }) {
   const { name: section, list, ready } = SECTIONS[lang]
   return <ul class="track" aria-label={`Теми ${section}`}>{list.map(([name], i) => {
     const t = ready.find((x) => Number(numOf(x.id)) === i + 1), metal = t ? stateOf(p, t).metal : 'none'
-    return <li key={name} title={`${name}: ${WORD[metal]}`}><Ingot state={metal} /><span class="sr">{name}: {WORD[metal]}</span></li>
+    return <li key={name} title={`${name}: ${WORD[metal]}`}><Ingot state={metal} poured={!!t && t.id === fresh} /><span class="sr">{name}: {WORD[metal]}</span></li>
   })}</ul>
 }

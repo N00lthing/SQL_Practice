@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Quick } from '../content/types'
 import type { Result } from '../progress/model'
 import { Code, Rich } from '../ui/code'
@@ -111,9 +111,25 @@ function Order({ title, items, placed, onChange, locked }: { title: string; item
     if (focus.current) (box.current!.querySelector<HTMLElement>(focus.current) ?? box.current!.querySelector<HTMLElement>('button:not(:disabled)'))?.focus()
     focus.current = ''
   }, [placed])
+  // рядки переїжджають зі старого місця на нове; перетягнутий уже під курсором
+  const from = useRef<Map<string, number> | undefined>(undefined)
+  const rows = () => [...box.current!.querySelectorAll<HTMLElement>('[data-k]')]
+  const change = (p: number[], held?: number) => {
+    from.current = new Map(rows().filter((e) => e.dataset.k !== String(held)).map((e) => [e.dataset.k!, e.getBoundingClientRect().top]))
+    onChange(p)
+  }
+  useLayoutEffect(() => {
+    const old = from.current
+    from.current = undefined
+    if (!old || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const all = rows()
+    all.forEach((e) => e.getAnimations().forEach((a) => a.cancel()))
+    all.map((e) => [e, (old.get(e.dataset.k!) ?? NaN) - e.getBoundingClientRect().top] as const)
+      .forEach(([e, y]) => { if (y) e.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }) })
+  }, [placed])
   const put = (item: number, at: number) => {
     const rest = placed.filter((k) => k !== item)
-    onChange([...rest.slice(0, at), item, ...rest.slice(at)])
+    change([...rest.slice(0, at), item, ...rest.slice(at)], drag.current)
   }
   const drop = (at: number) => (e: DragEvent) => {
     e.preventDefault()
@@ -128,12 +144,12 @@ function Order({ title, items, placed, onChange, locked }: { title: string; item
       <h3>{title}</h3>
       <ol>
         {placed.map((k, i) => (
-          <li key={k} class={`line ${locked ? (items[k] === items[i] ? 'option-ok' : 'option-fix') : ''}`} {...grab(k)} onDragOver={allow} onDrop={drop(i)}>
+          <li key={k} data-k={k} class={`line ${locked ? (items[k] === items[i] ? 'option-ok' : 'option-fix') : ''}`} {...grab(k)} onDragOver={allow} onDrop={drop(i)}>
             <span class="note mono">{i + 1}</span><span class="line-code mono">{items[k].trim()}</span>
             {!locked && <>
               <button type="button" class="mini" data-row={`${k}--1`} aria-label={`Вище: рядок ${i + 1}`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
               <button type="button" class="mini" data-row={`${k}-1`} aria-label={`Нижче: рядок ${i + 1}`} disabled={i === placed.length - 1} onClick={() => move(i, 1)}>↓</button>
-              <button type="button" class="mini" aria-label={`Прибрати: рядок ${i + 1}`} onClick={() => { focus.current = `[data-add="${k}"]`; onChange(placed.filter((x) => x !== k)) }}>×</button>
+              <button type="button" class="mini" aria-label={`Прибрати: рядок ${i + 1}`} onClick={() => { focus.current = `[data-add="${k}"]`; change(placed.filter((x) => x !== k)) }}>×</button>
             </>}
           </li>
         ))}
@@ -142,9 +158,9 @@ function Order({ title, items, placed, onChange, locked }: { title: string; item
       {left.length > 0 && !locked && <>
         <h3>Доступні рядки</h3>
         <ul>{left.map((k, i) => (
-          <li key={k} class="line line-free" {...grab(k)}><span class="line-code mono">{items[k].trim()}</span>
+          <li key={k} data-k={k} class="line line-free" {...grab(k)}><span class="line-code mono">{items[k].trim()}</span>
             <button type="button" class="mini mini-add" data-add={k} aria-label={`Додати: ${items[k].trim()}`}
-              onClick={() => { focus.current = `[data-add="${left[i + 1] ?? left[i - 1]}"]`; onChange([...placed, k]) }}>+</button></li>
+              onClick={() => { focus.current = `[data-add="${left[i + 1] ?? left[i - 1]}"]`; change([...placed, k]) }}>+</button></li>
         ))}</ul>
       </>}
       {!locked && <p class="note">Рядки можна перетягувати або переставляти кнопками й клавіатурою.</p>}
