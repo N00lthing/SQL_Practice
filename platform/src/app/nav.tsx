@@ -1,5 +1,7 @@
 import type { ComponentChildren } from 'preact';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Link } from '../ui/ui';
+import { slide } from './router';
 
 export type NavSection = 'home' | 'path' | 'review' | 'reference' | 'settings';
 
@@ -11,9 +13,19 @@ export type TopNavProps = {
 export function TopNav({ active, due }: TopNavProps) {
   const linkCls = (id: NavSection, extra?: string) =>
     ['nav-link', active === id ? 'nav-link-on' : '', extra ?? ''].filter(Boolean).join(' ');
+  const header = useRef<HTMLElement>(null);
+  const last = useRef<DOMRect>(undefined);
+
+  // риска переїжджає з попереднього пункту під новий
+  useLayoutEffect(() => {
+    const link = header.current!.querySelector('.nav-link-on')!;
+    const was = last.current, now = link.getBoundingClientRect();
+    last.current = now;
+    if (was) slide(link, { transform: `translateX(${was.x - now.x}px) scaleX(${was.width / now.width})` }, '::after');
+  }, [active]);
 
   return (
-    <header className="top-header">
+    <header className="top-header" ref={header}>
       <nav className="top-nav" aria-label="Головне меню">
         <a href="#/" className="nav-brand">
           Дата-тренажер

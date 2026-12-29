@@ -526,6 +526,7 @@ button:active:not(:disabled) {
 
 .nav-link-on::after {
   content: '';
+  transform-origin: left;
   position: absolute;
   left: 0;
   right: 0;
@@ -1847,6 +1848,11 @@ a:is(.tile, .plate, .path-row, .home-rest-card, .home-skip-card) {
 
 a:is(.tile, .plate, .path-row, .home-rest-card, .home-skip-card):active {
   transform: scale(0.99);
+}
+
+/* під час переходу вміст зсунутий на 16px: смуга прокрутки знизу не потрібна */
+#app {
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
