@@ -72,6 +72,7 @@ export function SettingsScreen() {
             </> : <p>Щоб встановити, відкрий цю сторінку в Chrome або Edge і знайди в меню браузера пункт «Встановити». Якщо програма вже є, цього пункту не буде.</p>}
           </Block>
           <Block title="Видалення"><p>Перед видаленням запропонуємо зберегти копію.</p><div><Link className="link-fix" href="#/dani/vydalyty">Видалити весь прогрес</Link></div></Block>
+          <Block title="Права й приватність"><p>Що лишається в браузері, чиї матеріали використано й за якими ліцензіями.</p><div><Link href="#/dani/prava">Переглянути</Link></div></Block>
         </div>
       </div>
     </Page>

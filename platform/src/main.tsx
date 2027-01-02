@@ -11,6 +11,7 @@ import { LessonScreen } from './screens/lesson'
 import { PathScreen } from './screens/path'
 import { ReferenceScreen } from './screens/reference'
 import { ReviewHome, ReviewRun } from './screens/review'
+import { RightsScreen } from './screens/rights'
 import { Section } from './screens/section'
 import { DeleteScreen, SettingsScreen } from './screens/settings'
 import { StartScreen } from './screens/start'
@@ -31,7 +32,7 @@ function App() {
     : a === '' ? <Home />
     : a === 'povtorennia' ? <ReviewHome />
     : a === 'dovidnyk' ? <ReferenceScreen />
-    : a === 'dani' ? (b ? <DeleteScreen /> : <SettingsScreen />)
+    : a === 'dani' ? (b === 'vydalyty' ? <DeleteScreen /> : b === 'prava' ? <RightsScreen /> : <SettingsScreen />)
     : a === 'shliakh' ? <PathScreen />
     : (a === 'sql' || a === 'python') && !b ? <Section key={a} lang={a} />
     : a === 'git' && !b ? <GitSection />
