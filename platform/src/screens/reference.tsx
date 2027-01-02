@@ -3,12 +3,13 @@ import { Page } from '../app/nav'
 import { useRoute } from '../app/router'
 import { topicHref } from '../content'
 import { ENTRIES, find, GIT_GROUPS, near, PYTHON_GROUPS, TEMPLATE_GROUPS, TOPIC_GROUPS, type Entry } from '../content/reference'
+import { RECENT } from '../progress/saved'
 import { Code } from '../ui/code'
 import { Block, Button, Card, Chips, Link } from '../ui/ui'
 import { plural } from './common'
 
 const KINDS: [string, Entry['kind']?][] = [['Усе'], ['Теорія', 'theory'], ['Шаблони', 'template'], ['Конспект відео', 'notes']]
-const RECENT = 'de.reference.recent', SHOW = 12
+const SHOW = 12
 const readRecent = (): string[] => { try { return JSON.parse(localStorage.getItem(RECENT) ?? '[]') } catch { return [] } }
 
 function Copy({ code }: { code: string }) {

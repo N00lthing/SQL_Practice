@@ -1,6 +1,14 @@
+import pyUrl from './python.worker.ts?worker&url'
+import sqlUrl from './sql.worker.ts?worker&url'
 import type { PyJob, PyOut, SqlJob, SqlOut } from './types'
 
 export class TooLong extends Error {}
+
+/** Потік з blob: бере правила безпеки (CSP) сторінки, тож код із чужої копії прогресу нічого не надішле на інший сайт. */
+const thread = (url: string) => {
+  const blob = URL.createObjectURL(new Blob([`import ${JSON.stringify(new URL(url, import.meta.url).href)}`], { type: 'text/javascript' }))
+  return new Worker(blob, { type: 'module' })
+}
 
 /** Один рушій в окремому потоці. Завислий код зупиняємо разом із потоком, наступний запуск створює новий. */
 class Runner<Job, Out> {
@@ -35,10 +43,8 @@ class Runner<Job, Out> {
   }
 }
 
-export const sql = new Runner<SqlJob, SqlOut>(
-  () => new Worker(new URL('./sql.worker.ts', import.meta.url), { type: 'module' }))
+export const sql = new Runner<SqlJob, SqlOut>(() => thread(sqlUrl))
 
-const py = new Runner<{ indexURL: string; job: PyJob }, PyOut>(
-  () => new Worker(new URL('./python.worker.ts', import.meta.url), { type: 'module' }))
+const py = new Runner<{ indexURL: string; job: PyJob }, PyOut>(() => thread(pyUrl))
 const indexURL = new URL('pyodide/', document.baseURI).href
 export const python = { run: (job: PyJob) => py.run({ indexURL, job }), stop: () => py.stop() }

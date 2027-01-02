@@ -33,7 +33,7 @@ test('немає місця для копії: оригінал не затер�
   expect(data.get(KEY)).toBe('{bad')
 })
 test('видалення стирає лише записи платформи', async () => {
-  data.set(KEY, '{bad'); data.set('sqlTrainer.v2', 'x')
+  data.set(KEY, '{bad'); data.set('sqlTrainer.v2', 'x'); data.set('de.reference.recent', '["join"]')
   const m = await load()
   m.wipe()
   expect(m.broken).toBe(false)

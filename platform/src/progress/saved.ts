@@ -2,6 +2,8 @@ import { useEffect, useState } from 'preact/hooks'
 import { empty, merge, parse, type Progress } from './model'
 
 const KEY = 'de.progress.v1'
+/** Останні пошуки в довіднику. */
+export const RECENT = 'de.reference.recent'
 let now: Progress = empty()
 /** Збережене не прочиталося: оригінал відкладено, показуємо про це повідомлення. */
 export let broken = false
@@ -37,9 +39,9 @@ export function start() {
 }
 export const current = () => now
 export const update = (change: (p: Progress) => Progress) => set(change(now), true)
-/** Стирає прогрес разом із відкладеним пошкодженим записом. Старих тренажерів не торкається. */
+/** Стирає прогрес разом із відкладеним пошкодженим записом і останніми пошуками. Старих тренажерів не торкається. */
 export function wipe() {
-  try { localStorage.removeItem(`${KEY}.broken`) } catch { /* сховище вимкнено: стирати нічого */ }
+  try { localStorage.removeItem(`${KEY}.broken`); localStorage.removeItem(RECENT) } catch { /* сховище вимкнено: стирати нічого */ }
   broken = locked = false
   set(empty(), true)
 }
